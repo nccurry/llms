@@ -6,11 +6,11 @@ Give developers and agents a repeatable way to tell whether a skill change impro
 
 - Status: Planned
 - Owner: @nccurry
-- Last updated: 2026-11-30, inspected `llms` at `1fb5057`.
+- Last updated: 2026-11-30, verified on `origin/main` at `2d29dd6`.
 - Next action: Prove Codex CLI isolation and skill loading with a disposable fixture before running scored trials.
 - Blocker: None
 - Depends on: Bootstrapped Task and Python, Git, and a working Codex CLI model session.
-- Current state: Existing fixtures and checkers can be reused. Live orchestration, independent grading, and comparison reports are planned.
+- Current state: The planning packet is published on `main`. All three implementation phases are planned. Existing fixtures and checkers can be reused.
 - Resume check: Read the requirements and run the P1 probes against the selected CLI and host.
 
 Where the work lives:
@@ -34,3 +34,4 @@ The requirements and their checks are in [SRD.md](SRD.md).
 ## Log
 
 - 2026-11-30 Created from the reviewed Task-driven benchmark proposal and the existing skill eval cases.
+- 2026-11-30 Published the planning packet on `main` at `2d29dd6`. The original plan used `llms` at `1fb5057`.
