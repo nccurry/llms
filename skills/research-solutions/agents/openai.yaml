@@ -1,0 +1,4 @@
+interface:
+  display_name: "Research Solutions"
+  short_description: "Compare approaches using independent evidence"
+  default_prompt: "Use $research-solutions to compare credible approaches and assess our current approach or recommend the best fit."

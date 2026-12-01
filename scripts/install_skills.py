@@ -78,6 +78,7 @@ MANAGED_SKILLS = [
     "plc-wrapup",
     "release-readiness",
     "repo-navigation",
+    "research-solutions",
     "resolve-review-comments",
     "resume-after-crash",
     "review-agent-session",
