@@ -23,6 +23,7 @@ descriptions. Some skills, including monitored implementation, require an explic
 |---|---|---|
 | Understand existing code | [repo-navigation](skills/repo-navigation/SKILL.md) | “Trace how configuration reaches the cache.” |
 | Reproduce a bug | [debug-and-reproduce](skills/debug-and-reproduce/SKILL.md) | “Reproduce this reload failure and fix its cause.” |
+| Research or check a solution | [research-solutions](skills/research-solutions/SKILL.md) | “Research alternatives and check this reload design against established practice.” |
 | Plan a larger change | [plc-planning](skills/plc-planning/SKILL.md) | “Plan config reloads. Include requirements, steps, and checks.” |
 | Improve a written plan | [review-and-fix-plc](skills/review-and-fix-plc/SKILL.md) | “Have a subagent review this plan, then fix supported findings.” |
 | Start one feature by hand | [plc-feature-start](skills/plc-feature-start/SKILL.md) | “Start this up in a new branch and worktree from main.” |
