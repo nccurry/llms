@@ -166,11 +166,11 @@ tasks:
       - task: test:agent-launchers
 
   test:tooling:
-    desc: Run the setup-script tests (agent config, skill installer, fake host); no network.
+    desc: Run the setup-script tests for agent config, skill installation, and tooling without network access.
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       LLMS_REQUIRE_PINNED_TOOLS: '{{.REQUIRE_PINNED_TOOLS | default ""}}'
-    cmd: '{{.PYTHON}} -m unittest tests.test_agent_setup tests.test_install_skills tests.test_fake_host tests.test_host_adapters tests.test_configure_end_to_end tests.test_tool_installers tests.test_windows_branches tests.test_install_powershell_modules tests.test_powershell_runners tests.test_ensure_mise_tools'
+    cmd: '{{.PYTHON}} -m unittest tests.test_agent_setup tests.test_install_skills tests.test_host_adapters tests.test_configure_end_to_end tests.test_tool_installers tests.test_windows_branches tests.test_install_powershell_modules tests.test_powershell_runners tests.test_ensure_mise_tools'
 
   test:agent-launchers:
     desc: Check pinned GitNexus launchers and emitted refresh commands.
@@ -286,7 +286,7 @@ tasks:
         vars: {REQUIRE_PINNED_TOOLS: '{{.REQUIRE_PINNED_TOOLS | default ""}}'}
 
   skills:test:
-    desc: Run skill script tests and every test under tests/, including setup and skill fixtures.
+    desc: Run skill script, setup, and tooling tests.
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       LLMS_REQUIRE_PINNED_TOOLS: '{{.REQUIRE_PINNED_TOOLS | default ""}}'
