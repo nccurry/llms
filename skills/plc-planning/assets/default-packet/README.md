@@ -14,6 +14,18 @@ boards show this.>
 - Current state: <one or two lines: what is done, merged, verified or waiting>
 - Resume check: <the first command to run and its expected result>
 
+<!-- Remove this guidance after filling in the plan.
+If final checks can run, keep Status as In progress and name the check in
+Next action, for example `Run final validation`. Keep the phase Merged
+until its checks pass on the merged code, then record Verified with evidence.
+If a phase is blocked, record the reason in its State cell, for example
+`Blocked — @alex needs to restore the test rig`. Continue other useful work
+if it can proceed. If no useful work can proceed, set Status to Blocked and
+record what will unblock the packet and who is responsible in Blocker.
+When work can resume, set Blocker to None, update Next action, and restore
+Planned or In progress based on whether work has started.
+-->
+
 <!-- Optional tags, only when requested or useful in the repository's vocabulary:
 - Tags: release: 1.0.0; kind: feature
 Omit the line when unused. -->
