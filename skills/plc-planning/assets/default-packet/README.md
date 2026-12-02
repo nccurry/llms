@@ -20,8 +20,10 @@ Next action, for example `Run final validation`. Keep the phase Merged
 until its checks pass on the merged code, then record Verified with evidence.
 If a check has to wait after merge, name it in the phase's State cell, for
 example `Merged — !12 @ abc1234, final validation waits for the test rig`.
-If implementation is blocked before merge, record the reason in the phase's
-State cell, for example `Blocked — @alex needs to provide the API fixture`.
+When the phase-state rules make a phase Blocked, record why in its State
+cell, for example `Blocked — @alex needs to provide the API fixture`. If
+only part of the phase is blocked, name that part and keep the phase state
+determined by those rules.
 If other useful work can proceed, use Planned or In progress based on whether
 work has started. If no useful work can proceed, set Status to Blocked and
 record what will unblock the packet and who is responsible in Blocker.
