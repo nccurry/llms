@@ -54,8 +54,10 @@ README as one file. These rules are its contract. Other skills link here rather 
   `Open question:` line stays a part of its phase.
 - **Merged is not Verified.** A phase whose parts have all merged, but whose
   checks have not passed on the merged code, stays Merged, its note naming
-  the checks still to pass. A check that does not exist because its work
-  was never built marks a part not started, not a check still to pass.
+  the checks still to pass. For a check that has to wait, write a note such as
+  `Merged — !12 @ abc1234, final validation waits for the test rig`.
+  A check that does not exist because its work was never built marks a part
+  not started, not a check still to pass.
 - **Older words.** Tools still accept these in older text; new text uses the
   words above.
   - For packets: Draft, Ready and Proposed (Planned); In-progress,
@@ -169,8 +171,10 @@ Use the ASCII hostname (Punycode) for an internationalized domain.
 - Owner is a `@handle`, or blank for the packet owner.
 - The State cell holds a phase state word and, after ` — `, a short note.
   Longer notes and follow-ups go below the table, not in rows.
-- Name a blocked phase's reason in its State note. Keep the packet at its
-  current Planned or In progress status if other useful work can proceed.
+- When implementation is blocked before merge, name the reason in the phase's
+  State note, for example `Blocked — @alex needs to provide the API fixture`.
+  If other useful work can proceed, the packet is Planned until work on a
+  phase starts, then In progress.
 - When a state changes, the note names the merge request or commit:
   `Merged — !12 @ abc1234`.
 - Verified and Live need evidence in the note: the check that passed and the
