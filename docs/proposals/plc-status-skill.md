@@ -1,5 +1,7 @@
 # Proposal: `plc-status` skill
 
+The evaluation notes below are historical. The synthetic skill eval suite was removed.
+
 Status, 2026-10-27: **superseded** by [checkpoint-and-wrap-up.md](checkpoint-and-wrap-up.md). `plc-status` is now `plc-checkpoint`, and `plc-wrapup` merges unfinished work too.
 Earlier status, 2026-10-24: built.
 - `plc-status` reports, then brings the PLC records up to date.

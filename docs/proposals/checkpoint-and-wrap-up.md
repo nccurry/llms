@@ -1,5 +1,7 @@
 # Proposal: one Status section, plc-checkpoint, and plc-wrapup
 
+The evaluation notes below are historical. The synthetic skill eval suite was removed.
+
 Status: built, 2026-10-27. Replaces [plc-status-skill.md](plc-status-skill.md).
 
 The start and wrap-up skills have since been renamed; this proposal uses
