@@ -171,10 +171,11 @@ Use the ASCII hostname (Punycode) for an internationalized domain.
 - Owner is a `@handle`, or blank for the packet owner.
 - The State cell holds a phase state word and, after ` — `, a short note.
   Longer notes and follow-ups go below the table, not in rows.
-- When implementation is blocked before merge, name the reason in the phase's
-  State note, for example `Blocked — @alex needs to provide the API fixture`.
-  If other useful work can proceed, the packet is Planned until work on a
-  phase starts, then In progress.
+- When the phase-state rules make a phase Blocked, name the reason in its State
+  note, for example `Blocked — @alex needs to provide the API fixture`. When
+  only part of a phase is blocked, name that part in the note and keep the
+  state determined by the phase-state rules. If useful work can proceed on
+  the packet, it is Planned until work on a phase starts, then In progress.
 - When a state changes, the note names the merge request or commit:
   `Merged — !12 @ abc1234`.
 - Verified and Live need evidence in the note: the check that passed and the
