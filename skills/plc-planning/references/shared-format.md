@@ -9,8 +9,8 @@ README as one file. These rules are its contract. Other skills link here rather 
 - **Packet status words:** Planned, In progress, Blocked, Complete,
   Archived, Superseded.
 - **Status follows the work:** Planned until work on a phase starts, then
-  In progress. Blocked, Complete, Archived and Superseded follow their own
-  rules.
+  In progress. A packet remains In progress while final checks can run. Use
+  Blocked only when no useful work on the packet can proceed.
 - **Approved:** what the user asked for or accepted, in the plan or the
   conversation. Anything an agent adds beyond it is an `Open question:`
   line until the user accepts it. There is no separate approval step.
@@ -118,6 +118,13 @@ made from one, keeps them as written here:
   Resume check. Keep each of these keys, and write `None` when one does not
   apply.
 - Status starts with a packet status word; a note may follow ` — `.
+- When final checks can run, name the check in Next action, for example
+  `Run final validation`. Record each phase's verification in its Phases row.
+- When the whole packet is Blocked, use Blocker to name the condition that will
+  let work resume and who is responsible, for example
+  `@alex needs to restore the test rig`. Once useful work can resume, set
+  Blocker to `None`, update Next action, and restore Planned if work has yet
+  to start or In progress if it has started.
 - Owner names every person by `@handle`; a team name may stay beside the
   handles.
 - Last updated starts with the date, as `YYYY-MM-DD`.
@@ -162,6 +169,8 @@ Use the ASCII hostname (Punycode) for an internationalized domain.
 - Owner is a `@handle`, or blank for the packet owner.
 - The State cell holds a phase state word and, after ` — `, a short note.
   Longer notes and follow-ups go below the table, not in rows.
+- Name a blocked phase's reason in its State note. Keep the packet at its
+  current Planned or In progress status if other useful work can proceed.
 - When a state changes, the note names the merge request or commit:
   `Merged — !12 @ abc1234`.
 - Verified and Live need evidence in the note: the check that passed and the
