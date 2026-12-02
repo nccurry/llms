@@ -307,9 +307,11 @@ of truth.
   parallel, in a stack, or replacing one another. Closed and replaced ones
   keep their rows, so the table keeps the history. Each phase's note in
   `## Phases` still names its merge request or commit.
-- Phase is an ID from the `## Phases` table. Merge request is `!12`, `#34`
-  or the full URL. State is `Open`, `Merged @ <commit>` or
-  `Closed — <reason>`.
+- Phase is an ID from the `## Phases` table. Use `!12` or `#34` for requests
+  in the plan’s repository. For a request in another repository, give its full
+  URL in the table, optionally as a Markdown link. In its phase note, use a
+  qualified label such as `service!12` or the full URL. State is `Open`,
+  `Merged @ <commit>` or `Closed — <reason>`.
 - When you open a merge request for a phase, add its row and a
   `Plan: <packet ID or slug> <phase>` line to its description, such as
   `Plan: PLC-012 P2`. Both are optional. When the plan lives in another
