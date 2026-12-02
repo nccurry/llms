@@ -68,7 +68,9 @@ Blank cells inherit PLC defaults. Omit the column when unused. -->
 <!-- A new plan has no merge requests yet: delete this section, and add it
 when the first one opens. It is optional: one row per merge request or pull
 request for a phase, closed and replaced ones included; a phase may have
-several. Merge request is `!12`, `#34` or the full URL. State is `Open`,
+several. Use `!12` or `#34` for requests in the plan’s repository. For a
+request in another repository, put its full URL in the table and use a
+label such as `service!12` in the phase note. State is `Open`,
 `Merged @ <commit>` or `Closed — <reason>`. A Note may say `stacked on !11`.
 Delete this note. -->
 | Phase | Merge request | State | Note |
