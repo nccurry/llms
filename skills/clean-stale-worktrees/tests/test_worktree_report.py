@@ -173,6 +173,48 @@ class WorktreeReportTest(unittest.TestCase):
         self.assertTrue(report["branches"][0]["refExists"])
         self.assertFalse(report["verified"])
 
+    def test_inventory_finds_unrecorded_checkout_and_output(self):
+        output = self.wt / "_output"
+        output.mkdir()
+        (output / "receipt").write_bytes(b"needed")
+        archive = self.wt / "bundle.tar"
+        archive.write_bytes(b"archive")
+        report = worktree_report.campaign_inventory(
+            str(self.repo), self.wt, [str(self.wt / "missing")], True
+        )
+        self.assertIn(str(self.wt / "merged"), report["unrecorded"])
+        self.assertIn(str(output), report["unrecorded"])
+        file_row = next(row for row in report["entries"] if row["path"] == str(archive))
+        self.assertEqual(file_row["usage"], {"apparentBytes": 7, "errors": []})
+        self.assertEqual(report["missing"], [str(self.wt / "missing")])
+        row = next(row for row in report["entries"] if row["path"] == str(output))
+        self.assertEqual(row["usage"], {"apparentBytes": 6, "errors": []})
+        self.assertFalse(row["registered"])
+        self.assertTrue((output / "receipt").is_file())
+
+    @unittest.skipIf(os.name == "nt", "Symlink creation requires Windows privileges")
+    def test_usage_does_not_follow_external_symlinks(self):
+        output = self.wt / "_output"
+        output.mkdir()
+        (output / "local").write_bytes(b"ok")
+        (output / "external").symlink_to(self.repo, target_is_directory=True)
+        (output / "file-link").symlink_to(self.repo / "a.txt")
+        self.assertEqual(worktree_report.disk_usage(output)["apparentBytes"], 2)
+        self.assertIsNone(worktree_report.disk_usage(output / "external")["apparentBytes"])
+
+    def test_inventory_rejects_out_of_scope_records(self):
+        with self.assertRaisesRegex(SystemExit, "inside the campaign"):
+            worktree_report.campaign_inventory(str(self.repo), self.wt, [str(self.repo)], False)
+
+    def test_usage_surfaces_incomplete_measurement(self):
+        def incomplete_walk(path, onerror):
+            onerror(PermissionError("unreadable directory"))
+            return iter(())
+
+        with patch.object(worktree_report.os, "walk", side_effect=incomplete_walk):
+            usage = worktree_report.disk_usage(self.wt)
+        self.assertEqual(usage["errors"], ["unreadable directory"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -241,7 +241,9 @@ With no plan, step 8's report is the record.
   pushed source revision, target, and owner so a later checkpoint can verify
   delivery and finish it.
 - **Skipped (another agent, failing checks):** keep the worktree and branch,
-  pending, with the reason.
+  pending, with the reason. Assess its output separately: remove expired
+  task-owned build output that no active check or recovery step needs; source
+  failures alone do not retain build caches. Honor other agents' ownership.
 
 ## 8. Report
 

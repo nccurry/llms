@@ -117,6 +117,11 @@ so under blind spots. Don't guess its state.
 
 ## 4. Tidy what is finished
 
+Before rewriting the checkout table, reconcile its prior rows with actual
+campaign Git registrations and disk folders, including detached and predecessor
+copies. A row leaves the table only after verified removal or an explicit
+transfer to another tracked owner. Assess retained build output separately.
+
 Start with cleanup left pending in Current Work or the prior handoff. Refresh
 the status of each named MR and recheck each hold. Run the
 [cleanup check](../clean-stale-worktrees/references/cleanup-check.md) within
