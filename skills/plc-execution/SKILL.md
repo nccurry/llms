@@ -133,6 +133,14 @@ only a required evidence record is missing, reconcile valid results into it;
 repeat execution only for missing, insufficient, or invalidated evidence.
 Required reviews, checks, and records cannot be waived by this rule.
 
+Before creating a checkout for an assignment or retry, inspect its existing
+ownership lane. Resume its clean checkout on the same branch when it represents
+the intended source and no other agent is using it. For read-only inspection,
+use an existing exact tree with its owner's agreement; coordinate any check
+that writes build output. Create another checkout when distinct revisions or
+concurrent writers need isolation. Never switch an unrelated checkout or reuse
+a folder for a different branch.
+
 Choose and record the integration route, target branch, worktree, and base
 before dispatch. Follow the user's choice, then established repository/session
 conventions. Ask if a material integration choice remains unresolved.

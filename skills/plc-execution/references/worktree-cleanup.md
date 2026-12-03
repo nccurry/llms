@@ -44,6 +44,20 @@ Inspect each checkout's local edits even when committed trees are identical.
 If delivery or source disposition remains uncertain, name the missing fact and
 continue independent work.
 
+## Before a large build
+
+Before a known large build or parallel build fan-out, check available space on
+the filesystem holding each actual output path. Where available, use the prior
+successful build's observed footprint to estimate additional space, accounting
+for concurrent builds and existing reusable output. Do not impose a fixed quota
+or add this preflight to small checks. If capacity is tight, remove previously
+released task-owned output under the existing cleanup rules, or reuse a
+compatible task-owned target after confirming ownership and no conflicting
+writers. Preserve active evidence and shared caches. If space remains
+insufficient or uncertain for the planned build, reduce fan-out or report the
+capacity blocker before launching it; do not start a duplicate build to retry
+a space failure.
+
 ## Clean output in retained checkouts
 
 Use the cleanup skill's artifact policy to remove task-owned output that is no
