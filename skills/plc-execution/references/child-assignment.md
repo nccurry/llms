@@ -61,8 +61,20 @@ Only PASS satisfies strict audit acceptance.
 
 A child may commit its branch but cannot merge/rebase shared branches. Push
 or open an MR only as authorized by the assigned integration route. Before
-release, report its final commit, needed modified/untracked/ignored files, and
-running processes. When the parent accepts the contribution into a retained
+release, include this record in the handoff, even when the commit is clean:
+
+```text
+Checkout: <absolute path>, HEAD <commit>
+Released: yes / no — <specific active check or recovery dependency>
+Processes still using it: <none or specific processes>
+Local files still needed: <none or exact paths and purpose>
+```
+
+Identify build directories outside the checkout too, including shared targets;
+release of a checkout does not release a target another writer still uses.
+Report unknown users as unresolved rather than declaring a release.
+
+When the parent accepts the contribution into a retained
 branch, obtain the child's release and account for needed local source and
 notes. The child stops its own writers; the parent closes the checkout during
 that handoff unless a named check or recovery step still needs it. Keep the

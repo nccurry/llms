@@ -257,32 +257,37 @@ affected checks. Carry the count across child handoffs and integration rather
 than starting it over. At the limit, continue authorized repairs and checks;
 report remaining findings or missing review evidence without claiming `PASS`.
 
-## Cleanup during execution
+## Cleanup at each delivery
 
-The parent owns cleanup, including after a child exits or is replaced. Invoking
-this workflow authorizes removal of task-owned output no longer needed for
-active work and temporary local branches and worktrees it creates once their
-delivery and removal checks pass, unless the user asks to keep them.
-Apply existing authorization without another cleanup question. This permission
-does not extend to unrelated checkouts, remote branches, or final integration.
+The parent owns cleanup, including after a child exits or is replaced. This
+workflow authorizes removal of expired task-owned output and eligible temporary
+local checkouts and branches it creates, unless the user asks to keep them.
+Apply that authorization without another cleanup question; it does not cover
+unrelated work, remote branches, or final integration.
 
-Before creating worktrees, read [the cleanup procedure](references/worktree-cleanup.md)
-and [worktree layout](../plc-feature-start/references/worktree-layout.md). Keep every
-checkout, review copy, and untracked output for this PLC under its campaign
-folder, and track each checkout in the Current Work block's "Where the work lives"
-table (or the existing work list) with its owner, path, branch/commit, and
-cleanup state across handoffs and compaction.
+Before creating the first checkout, read the
+[cleanup procedure](references/worktree-cleanup.md) and
+[worktree layout](../plc-feature-start/references/worktree-layout.md).
+After accepting a child contribution, after delivery, before creating a
+successor checkout, and before finishing:
 
-On resume and before replacing a child or creating another checkout, reconcile
-this task's existing checkouts and holds first. Reuse a released checkout for
-the same assignment and branch when suitable; retire eligible predecessors.
+1. Obtain the child's explicit checkout release and identify remaining files,
+   processes, and checks that need it. Stop assigning work there once released.
+2. Reconcile actual campaign registrations and disk folders with the existing
+   work record. Account for predecessors and detached/review copies; do not
+   drop a row while its checkout remains on disk.
+3. Remove eligible released checkouts and expired task-owned build output now,
+   following the cleanup procedure. Decide branch retention separately. An
+   open MR, failed check, or retained source does not retain all build output.
+4. Verify removals against Git and disk. For each remaining checkout or output
+   dependency, record its path, owner, specific active use, and release
+   condition. Report unresolved ownership or access without guessing.
 
-The parent runs the [cleanup check](../clean-stale-worktrees/references/cleanup-check.md)
-after accepting a child contribution, after each verified delivery, at phase
-close, and before finishing. Remove review and verification copies in the step
-that created them. Record what was removed and carry unresolved entries into
-the existing work record. Track checkout and branch cleanup separately so a
-branch waiting for delivery does not keep a released checkout on disk.
+Use the existing [report helper and cleanup check](../clean-stale-worktrees/references/cleanup-check.md)
+to collect facts and verify results. Keep source acceptance separate from
+resource cleanup: accepted code can proceed, but pending cleanup stays visible
+and must be revisited at the next delivery. Do not call cleanup complete from
+a clean Git status or a child handoff alone.
 
 ## Resolve decisions without needless interruptions
 

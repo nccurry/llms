@@ -4,6 +4,24 @@ Use this check for the assignment or campaign in scope after accepting work,
 after verifying a merge, and when resuming or replacing work. Use Git and the
 existing plan's Current Work block, work list, or handoff to track the work.
 
+For delivery cleanup, inventory actual campaign folders as well as recorded
+checkouts. The helper makes no removal decisions:
+
+```sh
+python3 "$cleanup_skill_dir/scripts/worktree_report.py" --path "<remaining checkout>" \
+  --campaign-root "<absolute campaign folder>" --disk-usage \
+  --recorded-checkout "<absolute checkout from the existing work record>"
+```
+
+Repeat `--recorded-checkout` for every retained path in the prior work record.
+Without those arguments, the helper inventories paths but does not reconcile
+records. Review `unrecorded` and `missing` before rewriting the record; classify
+output files and folders separately from checkouts. Inspect each entry's usage errors;
+a partial measurement is not a complete size. Apparent bytes can double-count
+hard links and do not measure reclaimable space. Custom Cargo targets outside
+the campaign require separate inspection and ownership checks. Do not delete
+by size, folder name, or missing ledger entry alone.
+
 1. **Find what is pending.** Match recorded paths and local branches against
    Git, including detached checkouts and branches with no checkout. Read each
    named PR or MR and check its target and source revision. Check later local
