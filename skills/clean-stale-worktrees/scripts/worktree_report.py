@@ -321,7 +321,13 @@ def disk_usage(path: Path) -> dict:
     return {"apparentBytes": total, "errors": errors}
 
 
-def campaign_inventory(start: str, root: Path, recorded: list[str] | None, sizes: bool) -> dict:
+def campaign_inventory(
+    start: str,
+    root: Path,
+    recorded: list[str] | None,
+    sizes: bool,
+    outputs: list[str] | None = None,
+) -> dict:
     """Inventory a campaign, including disk folders absent from Git or the record."""
     if not root.is_absolute() or root.is_symlink() or not root.is_dir():
         raise SystemExit("Use an existing absolute campaign directory that is not a symlink.")
@@ -335,10 +341,16 @@ def campaign_inventory(start: str, root: Path, recorded: list[str] | None, sizes
     }
     # Include output folders too: a campaign directory need not be a checkout.
     disk = {str(path) for path in root.iterdir()}
-    expected = set(recorded or [])
-    for path in expected:
+    checkouts = set(recorded or [])
+    output_paths = set(outputs or [])
+    expected = checkouts | output_paths
+    for path in checkouts:
         if not Path(path).is_absolute() or not Path(path).is_relative_to(root):
             raise SystemExit(f"Recorded path must be absolute and inside the campaign: {path}")
+    for path in output_paths:
+        if not Path(path).is_absolute():
+            raise SystemExit(f"Recorded output path must be absolute: {path}")
+    reconcile = recorded is not None or outputs is not None
     rows = []
     for name in sorted(registered | disk | expected):
         path = Path(name)
@@ -346,7 +358,9 @@ def campaign_inventory(start: str, root: Path, recorded: list[str] | None, sizes
             "path": name,
             "registered": name in registered,
             "onDisk": path.exists() or path.is_symlink(),
-            "recorded": name in expected if recorded is not None else None,
+            "recorded": name in expected if reconcile else None,
+            "recordedCheckout": name in checkouts,
+            "recordedOutput": name in output_paths,
         }
         if sizes and row["onDisk"]:
             row["usage"] = disk_usage(path)
@@ -354,8 +368,12 @@ def campaign_inventory(start: str, root: Path, recorded: list[str] | None, sizes
     return {
         "campaignRoot": str(root),
         "entries": rows,
-        "unrecorded": sorted((registered | disk) - expected) if recorded is not None else None,
-        "missing": sorted(expected - registered - disk),
+        "unrecorded": sorted((registered | disk) - expected) if reconcile else None,
+        "missing": [
+            row["path"]
+            for row in rows
+            if row["path"] in expected and not row["registered"] and not row["onDisk"]
+        ],
         "note": "Facts only; sizes are apparent bytes, not reclaimable space or deletion approval.",
     }
 
@@ -374,7 +392,19 @@ def main() -> int:
         "--campaign-root", type=Path, help="inventory this absolute campaign folder"
     )
     parser.add_argument(
-        "--recorded-checkout", action="append", default=None, metavar="ABSOLUTE_PATH"
+        "--recorded-checkout",
+        action="extend",
+        nargs="*",
+        default=None,
+        metavar="ABSOLUTE_PATH",
+        help="recorded checkout paths; pass without paths for an explicitly empty baseline",
+    )
+    parser.add_argument(
+        "--recorded-output",
+        action="append",
+        default=None,
+        metavar="ABSOLUTE_PATH",
+        help="task-owned output, including explicitly named external directories",
     )
     parser.add_argument("--disk-usage", action="store_true", help="measure campaign apparent bytes")
     args = parser.parse_args()
@@ -385,12 +415,16 @@ def main() -> int:
         if args.removed_checkout or args.removed_branch or args.format != "json":
             parser.error("Campaign inventory requires JSON and cannot verify removals.")
         report = campaign_inventory(
-            args.path, args.campaign_root, args.recorded_checkout, args.disk_usage
+            args.path,
+            args.campaign_root,
+            args.recorded_checkout,
+            args.disk_usage,
+            args.recorded_output,
         )
         print(json.dumps(report, indent=2))
         return 0
-    if args.recorded_checkout is not None or args.disk_usage:
-        parser.error("--recorded-checkout and --disk-usage require --campaign-root")
+    if args.recorded_checkout is not None or args.recorded_output is not None or args.disk_usage:
+        parser.error("Recorded paths and --disk-usage require --campaign-root")
     if args.removed_checkout or args.removed_branch:
         report = verify_removals(args.path, args.removed_checkout, args.removed_branch)
         print(json.dumps(report, indent=2))
