@@ -268,6 +268,11 @@ unrelated work, remote branches, or final integration.
 Before creating the first checkout, read the
 [cleanup procedure](references/worktree-cleanup.md) and
 [worktree layout](../plc-feature-start/references/worktree-layout.md).
+Record task-owned build/output paths in the existing work record when created
+or assigned, before expensive builds start: absolute path, owner, purpose, and
+release condition. Include custom targets outside the campaign. Shared caches
+remain outside task cleanup; record shared use as a dependency, not ownership.
+
 After accepting a child contribution, after delivery, before creating a
 successor checkout, and before finishing:
 

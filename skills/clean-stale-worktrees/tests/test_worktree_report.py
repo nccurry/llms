@@ -1,6 +1,8 @@
 import importlib.util
+import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -205,6 +207,51 @@ class WorktreeReportTest(unittest.TestCase):
     def test_inventory_rejects_out_of_scope_records(self):
         with self.assertRaisesRegex(SystemExit, "inside the campaign"):
             worktree_report.campaign_inventory(str(self.repo), self.wt, [str(self.repo)], False)
+
+    def test_cli_accounts_for_output_after_last_checkout(self):
+        campaign = self.wt.parent / "retired"
+        output = campaign / "_output"
+        output.mkdir(parents=True)
+        receipt = output / "gbxx.bundle"
+        receipt.write_bytes(b"retained GBxx input")
+        command = [
+            sys.executable,
+            str(SCRIPT),
+            "--path",
+            str(self.repo),
+            "--campaign-root",
+            str(campaign),
+            "--disk-usage",
+        ]
+        unknown = json.loads(subprocess.check_output(command, text=True))
+        self.assertIsNone(unknown["unrecorded"])
+        empty = json.loads(subprocess.check_output([*command, "--recorded-checkout"], text=True))
+        self.assertEqual(empty["unrecorded"], [str(output)])
+        retained = json.loads(
+            subprocess.check_output(
+                [*command, "--recorded-checkout", "--recorded-output", str(output)], text=True
+            )
+        )
+        self.assertEqual(retained["unrecorded"], [])
+        self.assertEqual(retained["missing"], [])
+        (row,) = retained["entries"]
+        self.assertTrue(row["recordedOutput"])
+        self.assertFalse(row["recordedCheckout"])
+        self.assertEqual(row["usage"]["apparentBytes"], len(b"retained GBxx input"))
+        self.assertEqual(receipt.read_bytes(), b"retained GBxx input")
+
+    def test_inventory_accounts_for_explicit_external_output(self):
+        output = self.repo.parent / "custom-target"
+        output.mkdir()
+        (output / "binary").write_bytes(b"built")
+        missing = self.repo.parent / "removed-target"
+        report = worktree_report.campaign_inventory(
+            str(self.repo), self.wt, None, True, [str(output), str(missing)]
+        )
+        row = next(row for row in report["entries"] if row["path"] == str(output))
+        self.assertTrue(row["recordedOutput"])
+        self.assertEqual(row["usage"]["apparentBytes"], 5)
+        self.assertEqual(report["missing"], [str(missing)])
 
     def test_usage_surfaces_incomplete_measurement(self):
         def incomplete_walk(path, onerror):

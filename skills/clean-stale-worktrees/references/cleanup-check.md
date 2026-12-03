@@ -14,12 +14,16 @@ python3 "$cleanup_skill_dir/scripts/worktree_report.py" --path "<remaining check
 ```
 
 Repeat `--recorded-checkout` for every retained path in the prior work record.
-Without those arguments, the helper inventories paths but does not reconcile
-records. Review `unrecorded` and `missing` before rewriting the record; classify
+Pass `--recorded-checkout` without paths when the record has no checkouts.
+Use repeated `--recorded-output <absolute path>` for retained task-owned output,
+including custom targets outside the campaign. For example, after removing the
+last checkout, `--recorded-checkout --recorded-output <campaign>/_output`
+accounts for deliberately retained output. Keep its owner, purpose and release
+condition in the existing work record; an argument is not proof of ownership.
+Without either recorded-path option, inventory does not reconcile records. Review `unrecorded` and `missing` before rewriting the record; classify
 output files and folders separately from checkouts. Inspect each entry's usage errors;
 a partial measurement is not a complete size. Apparent bytes can double-count
-hard links and do not measure reclaimable space. Custom Cargo targets outside
-the campaign require separate inspection and ownership checks. Do not delete
+hard links and do not measure reclaimable space. External output is inspected only when explicitly named; exclude shared caches. Do not delete
 by size, folder name, or missing ledger entry alone.
 
 1. **Find what is pending.** Match recorded paths and local branches against
