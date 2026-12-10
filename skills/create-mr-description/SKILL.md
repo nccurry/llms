@@ -45,27 +45,11 @@ change, omit empty sections, and keep necessary migration guidance visible.
   table; deployment changes may need a path/precedence table; a refactor may need
   a small old/new module layout. Show the consequence, not a dump of the diff.
   Verify names and syntax. Label illustrative or expected output when unobserved.
-- **Change breakdown:** Count added and deleted lines for the stated range using
-  Git numstat with rename detection or complete host diff statistics. Make the
-  kind of change explicit in every row: production code, test code/fixtures,
-  comments/docstrings only, user documentation, planning/evidence, developer
-  tooling, build/CI, deployment/config, or generated files/lockfiles. Feature or
-  module grouping is fine; use a separate `Kind` column or labels such as
-  `Production code — config reload` and `Test code — config reload`. A feature
-  name or path alone does not explain what kind of change the count represents.
-  Use only populated groups and enough detail to identify the affected code or
-  documents without turning the table into a per-file inventory.
-  Inspect the changed content, not just file extensions or directories: a source
-  file can contain only comment edits, and a test plan is documentation rather
-  than test code. Separate comment-only edits from production/test code when
-  practical; comments accompanying a code change can stay with that code.
-  Split mixed groups such as runtime code and docs, or Helm logic and value
-  comments, when the diff supports it. For inseparable mixed files or hunks,
-  state the kinds included (for example, `Mixed: production code + inline tests`)
-  and that counts cover both; do not guess a precise split or count lines twice.
-  Include file counts when useful. Note substantial moves, and list binary files
-  separately. Reconcile category totals with the diff; disclose incomplete counts.
-  Counts describe review scope, not complexity or quality.
+- **Change breakdown:** Include counts when requested, required, or helpful
+  to explain a large or stacked diff. Use Git numstat with rename detection
+  or complete host statistics for the stated review range. Group by useful
+  kinds of work, such as production code, tests, docs, and generated files.
+  Say when coverage is incomplete and count each hunk once.
 - **Validation:** Give commands actually run, results, and the behavior they
   establish. Separate regression/feature tests from lint and build checks.
   Identify the tested source and relevant environment: hardware, architecture,
@@ -124,7 +108,7 @@ remain visible. Report the review link and update result, or provide the draft.
 
 ## Compact example
 
-Illustrative only; the commands, results, and counts below are not real evidence.
+This example uses illustrative commands and results.
 
 ````markdown
 Invalid configuration could leave a reload partly applied. Reload now validates
@@ -136,16 +120,6 @@ the replacement first and keeps the active configuration when validation fails.
 $ app reload --config invalid.yaml
 Error: timeout must be greater than zero; active configuration unchanged.
 ```
-
-### Change breakdown
-
-| Area | Kind | Added | Deleted |
-| --- | --- | ---: | ---: |
-| Config reload validation | Production code | 64 | 21 |
-| Invalid reload and active-config preservation | Test code | 98 | 8 |
-| Reload API docstrings | Comments/docstrings only | 4 | 2 |
-| Reload usage guide | User documentation | 18 | 3 |
-| **Total** | | **184** | **34** |
 
 ### Validation
 

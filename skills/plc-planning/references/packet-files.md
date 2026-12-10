@@ -4,9 +4,7 @@
 
 A plan starts as the README alone. Add a file only when one of its
 triggers holds. Each trigger names a kind of information, not the size of
-the work. The counts in them are more than 8 requirements for SRD.md, more
-than 3 evidence records for IMPLEMENTATION_PLAN.md, and more than one
-requirement or phase using the same test data for FIXTURES.md.
+the work.
 
 - **SRD.md** when the work adds or deliberately changes a public contract:
   anything people or programs outside the code rely on, such as a CLI
@@ -19,16 +17,13 @@ requirement or phase using the same test data for FIXTURES.md.
   or a dependency that may not be ready, with an owner and a check. A
   question one person can answer is an `Open question:` line, not a risk.
   Also when `## Done when` would list more than 8 requirements.
-- **SADD.md** for a decision where another option was considered and
-  rejected, such as a different library or storage format, with the reason.
-  Also when the change alters how two or more modules or services connect,
-  adds a third-party dependency, adds or changes stored data (such as a
-  database table or file format), changes who can read or do what, sets a
-  performance target, or needs a data or configuration migration.
-- **IMPLEMENTATION_PLAN.md** when a phase needs written instructions beyond
-  its requirements and their checks: a prerequisite to confirm, ordered
-  steps, an exit criterion or a rollback plan. Also when a phase's evidence
-  needs more than 3 records below the `## Phases` table.
+- **SADD.md** when a consequential design decision needs its own explanation.
+  Examples include changed ownership between components, a new dependency,
+  storage or permission changes, a performance target, or a migration.
+  Keep a brief reason for a routine choice in the plan's design notes or log.
+- **IMPLEMENTATION_PLAN.md** when phases need room for ordered delivery,
+  prerequisites, rollback steps, or evidence that is hard to follow beside
+  the phase table. Keep short evidence records with their phases in the README.
 - **FIXTURES.md** when checks need test data the repository does not
   already hold, such as sample files, recorded API responses, expected CLI
   output or screenshots, and more than one requirement or phase uses it.

@@ -41,11 +41,6 @@ link to a shared method or environment immediately above it. Preserve exact
 source revisions and the distinction between supplied results and checks run
 by the current agent. Unrun required checks remain pending.
 
-Count records, not Markdown bullets, when applying the existing more-than-three
-evidence-record trigger for an implementation plan. One result split across
-several paragraphs remains one record. A heading or table does not hide how
-many results the packet holds.
-
 When updating a plan, keep information in its owning section. Replace current
 instructions in place; history belongs in the Log. Split growing explanations
 into descriptive subsections while retaining prior results, rationale and

@@ -5,13 +5,12 @@ description: Land or explicitly drop the selected work, update its plan, and cle
 
 # PLC Wrapup
 
-Land everything this work has in flight on `main`, record exactly what is
-finished and what isn't, and leave nothing behind on disk. Use it at the end
-of the work, or to stop for now with what exists merged.
+Close the selected work by verifying what reached its intended target,
+recording what remains, and cleaning up released task checkouts. Use the
+authorized delivery route for work that still needs to land. If the MRs
+have already merged, verify the outcome and finish the records and cleanup.
 
-It differs from `plc-checkpoint`, which only reports and tidies what is
-already merged. Here, unfinished work merges too, and the plan records what
-is left.
+Use `plc-checkpoint` to report progress or update a plan while work continues.
 
 Load [plain-english](../plain-english/SKILL.md) and
 [verify-before-claiming](../verify-before-claiming/SKILL.md) first.
@@ -107,8 +106,9 @@ branches and CI cost without delaying small, useful changes.
   ("merge it when green"), or, by default, leave it ready for review, and
   say so. Until the merge happens, treat it as left open.
 
-Unfinished work merges as it stands. That is the point of wrapping up for
-now: the plan records what's left, and the next session starts from `main`.
+If the user is wrapping up for now, deliver the parts covered by the
+requested route and its checks. Record the remaining work so the next
+session can pick it up.
 
 ## 4. Check the combined result
 
@@ -167,8 +167,10 @@ Keep any Code repositories section and its URL bullets when rewriting Current
 Work or moving the packet. The section stays outside Current Work and before
 Log, including when a finished packet moves to completed/.
 
-The plan is finished only when every requirement has passed its acceptance.
-Then, in this order:
+Check the result across the merged MRs against the approved outcome and its
+acceptance checks. Reuse valid evidence for the delivered source. Keep any
+unmet requirement visible in the plan. Once the required checks pass,
+finish the plan in this order:
 
 1. Check the phases before changing Status:
    `python3 <skills-dir>/plc-planning/scripts/format_check.py --packet <packet> --strict --lifecycle completed`.
