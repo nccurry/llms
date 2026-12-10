@@ -14,17 +14,22 @@ do not ask again for an already authorized action.
 ## Establish the scope and current state
 
 Read applicable repository instructions and user keep requests. Inspect the
-registered worktrees, local branches, and current checkout. Fetch the intended
-remote target before judging delivery; record its exact ref and commit. Main
-is the default unless the user chose another final destination. Local delivery
-and a merge into temporary integration do not establish remote main delivery.
+registered worktrees, local branches, and current checkout. For a repository-wide
+sweep, use one owning chat for all checkouts that share the same Git directory.
+If another chat is already sweeping it, coordinate the handoff before removing
+anything. Task owners can still release and clean up their assigned checkouts.
 
-Start with the read-only report. It lists facts for every registered checkout
-and makes no decisions:
+Start with the worktree report:
 
 ```sh
-uv run --script <skill-dir>/scripts/worktree_report.py --path . --fetch
+uv run --script <skill-dir>/scripts/worktree_report.py --path .
 ```
+
+For a preview, leave refs untouched. Use live host reads when cached refs
+are insufficient. For authorized removal, refresh the intended target
+before judging delivery and record its exact ref and commit. Use main when
+the user has not named a different destination. Local or integration merges
+do not prove delivery to remote main.
 
 Add `--reviews` to look up each branch's MR/PR with existing `glab` or `gh`
 authentication, and `--format table` for a readable summary. If `uv --version`
@@ -33,8 +38,8 @@ fails, ask before installing it, or gather the same facts with commands such as:
 ```sh
 git worktree list --porcelain
 git branch -vv
-git fetch --prune <remote>
-git rev-parse <target-ref>
+git ls-remote <remote> refs/heads/<target-branch>
+git rev-parse <local-target-ref>
 git -C <checkout> status --short --untracked-files=all --ignored
 git -C <checkout> diff --cached
 git -C <checkout> diff
@@ -166,9 +171,9 @@ Before deleting a local branch, recheck its exact commit and ensure no checkout
 uses it. Prefer `git branch -d <name>` for history-merged branches. Use `-D` only
 after independently confirming delivery or an authorized source disposition;
 never escalate a refusal without understanding it. A recovery copy alone is not
-proof of delivery. Remote branch deletion needs separate authorization, except
-that `plc-checkpoint` and `plc-wrapup` delete their own work's remote
-branches once proven merged into the remote's main.
+proof of delivery. Delete a remote branch only with the user's authorization
+or as part of an authorized delivery cleanup, and verify it merged into the
+intended remote target.
 
 Use the same [cleanup check](references/cleanup-check.md) after removing
 checkouts and branches, when handing off pending cleanup, and when resuming

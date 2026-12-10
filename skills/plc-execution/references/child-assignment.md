@@ -10,8 +10,9 @@ Every assignment includes:
   and any required user approval.
 - Owned files, APIs, and behavior. State allowed exceptions explicitly; the
   default does not permit fixes outside the assignment.
-- Integration route, target, and stopping point. For MR work, identify who
-  opens the MR and whether the requested endpoint is review or merge.
+- Integration route, target, and stopping point. For MR work, carry the
+  phase's benefit, proving check, and real prerequisites into the assignment.
+  Identify who opens the MR and whether the endpoint is review or merge.
 - Focused/project checks, required audit coverage, and reporting requirements.
 - Completion-map rows and the proof required for each.
 - Absolute paths to plain-english, design-for-change, and verify-before-claiming,

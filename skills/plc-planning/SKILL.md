@@ -33,17 +33,23 @@ Record the check's actual result only after running it.
 
 ## Workflow
 
-1. Find the repository's planning format.
-   - Read root and scoped `AGENTS.md` files.
-   - Look for planning guides, templates, and existing planning packages
-     anywhere in the repository. Search using relevant names such as `plan`,
-     `proposal`, `spec`, `requirements`, `design`, `architecture`,
-     `implementation`, `change`, `RFC`, `ADR`, `roadmap`, and `feature`; do
-     not rely on `PLC` alone.
-   - Treat a repository's documented packet shape as a template, even when it
-     is described in a README instead of separate template files.
+1. Start from discovery.
+   - Read the relevant repository instructions. Use existing discovery and
+     check the source or a representative example for facts that could change
+     the decision. Describe the result through the normal user workflow. For
+     a refactor, name a change or test the new design would make easier.
+   - Separate the required outcome from the suggested way to get there. Use
+     [design-for-change](../design-for-change/SKILL.md) to compare viable
+     choices when the design matters. Recommend what to build or keep and
+     why. If the existing behavior meets the need, record that result and
+     leave implementation out of the plan.
+   - Resolve facts before asking for decisions. Present the recommendation and
+     its consequence when a material choice remains. Carry the supported
+     conclusion, its evidence, and any open question into the plan.
 
-2. Choose the packet source.
+2. Choose the packet format.
+   - Find the repository's planning guide, template, or a representative
+     plan. A repository may describe its format in a README.
    - Every plan uses the [shared template](references/shared-format.md). If the
      repository specifies a template or planning workflow, use its file names,
      location, and extra required sections on top of it: the shared sections
@@ -111,13 +117,8 @@ Record the check's actual result only after running it.
      alone does not prove implementation is available. For moving upstream
      targets, date the inspected revision without silently fixing the
      product target to that snapshot.
-   - Before dividing work into phases, check the source and docs for answers
-     to questions that could change requirements, public behavior, or
-     acceptance. Group independent decisions the user needs to make. Give a
-     recommendation and a concrete behavior example for each, and ask
-     dependent questions after their prerequisites are settled. Record answers
-     in the existing requirements or design. When acceptance needs human
-     judgment, name the reviewer and the artifact they will inspect.
+   - Record decisions in the requirements or design. When acceptance depends
+     on human judgment, name the reviewer and what they will inspect.
    - Convert an active packet in an older shape to the shared template first,
      following [old-packet conversion](references/old-packet-migration.md).
      Don't add a second status block beside the old one.
@@ -142,11 +143,11 @@ Record the check's actual result only after running it.
      unused build output; name the active need for any retained output.
      Do not make live worktrees or ignored output the only location for
      information a successor needs.
-   - When a change affects a CLI, API, configuration, UI, or other public
-     surface, summarize the action, expected result, and compatibility in the
-     SRD. Add short expected-experience examples for each changed surface.
-     Include error, empty, or permission behavior when it matters. For
-     internal-only work, delete those SRD sections.
+   - When work adds or deliberately changes a public contract, describe the
+     action, expected result, and compatibility in the SRD. Use short
+     examples and include error, empty, or permission behavior when it
+     matters. A fix to an existing contract can keep its example and check
+     in the compact plan when no other file trigger applies.
    - Explain the chosen design, relevant alternatives, changed boundaries,
      data flow, interfaces, and test design. Identify fixed contracts, safety
      rules, and ownership boundaries; distinguish suggested implementations
@@ -156,12 +157,11 @@ Record the check's actual result only after running it.
      and result. Replace vague claims such as "works well" with pass/fail measures.
 
 5. Plan delivery and review.
-   - Name the selected delivery's concrete endpoint. Divide it into useful
-     phases, each proved by its requirements' checks. Write a phase's
-     prerequisite, ordered steps, other exit criterion or rollback plan only
-     when it has one, in IMPLEMENTATION_PLAN.md, as
-     [Adding files](references/packet-files.md#adding-files) says. Before expanding it, consider reuse,
-     deletion, or a narrower deliverable.
+   - Name the outcome the delivered work must produce. Divide it into phases
+     with checks that prove their contribution. For a planned MR, the phase
+     or work item should make its benefit, proving check, and actual
+     prerequisites clear. Record ordered steps or rollback details where the
+     work needs them, following [Adding files](references/packet-files.md#adding-files).
    - For work across packets or repositories, assign each shared acceptance
      obligation one owner. Children prove their contributions; the parent owns
      the integrated outcome. Name the authoritative contract and accepted
@@ -203,24 +203,10 @@ Record the check's actual result only after running it.
      required review domains and acceptance standards, and keep model choices,
      worker counts and scheduling in the execution workflow. Missing required
      evidence remains incomplete. Do not require this skill to interpret the plan.
-   - Run focused checks during implementation and broader checks at meaningful
-     integration/delivery boundaries. State which evidence a behavior, dependency,
-     environment change or discovered defect invalidates and why before repeating
-     the affected check or review. A changed commit hash alone does not invalidate
-     unaffected evidence; repository-required CI and post-merge checks still apply.
-     Failures keep dependent acceptance open while independent work may proceed.
-     If only a required record is missing, reconcile valid results into it first;
-     rerun only for missing, insufficient or invalidated evidence. Do not waive
-     required reviews, checks or records.
-   - Keep the audit bounded: at most three consecutive passes total, including
-     the initial pass, across handoffs and integration. Re-audit only for a
-     verified serious finding or substantial change that invalidates prior
-     review; repeat only affected specialists unless several domains require
-     the full suite. Verify routine repairs with diff inspection and affected
-     checks, preserving valid evidence. At the limit, stop audit delegation,
-     continue authorized repairs/checks, and report unresolved findings or
-     missing evidence without claiming `PASS`. Separate outside-scope debt
-     from required repairs; do not create unrelated cleanup.
+   - Choose checks that prove the behavior being delivered. Identify checks
+     needed on the combined or deployed result. Keep required CI and post-merge
+     checks. [audit-codebase](../audit-codebase/SKILL.md) owns audit selection,
+     evidence reuse, and repeat limits.
 
 6. Validate before handoff.
    - Check that every major requirement maps to design and tests.
@@ -252,20 +238,13 @@ content. Read the example that fits; neither is another required packet shape.
 
 ## Independent review
 
-An independent reader catches gaps the author can't see. Before handing a
-plan off, run [review-and-fix-plc](../review-and-fix-plc/SKILL.md), unless
-the user declines, when:
+Before handoff, run [review-and-fix-plc](../review-and-fix-plc/SKILL.md)
+when requested or required by the repo. Use it for a new plan or substantive
+update with a material design or public behavior decision, a significant
+risk, or a cross-phase dependency that could change delivery, unless the
+user declines. For a bounded fix, check the plan against the reproduced
+behavior and its acceptance check.
 
-- a plan is new, whatever its shape: one file, a README-only folder or a
-  full packet;
-- an update adds, changes or drops approved scope: a requirement or its
-  check, a public contract, a tracked risk, a design decision, or a phase or
-  its prerequisites, including a new SRD.md or SADD.md that
-  [Growing a packet](references/packet-files.md#growing-a-packet) adds for it.
-
-For an update, name the change, so the review covers it and the parts of the
-plan that depend on it. Skip the review when an update changes only the
-plan's records (Current Work, Log lines, phase states, evidence or links),
-only moves information into a new file, or records a gap in existing scope
-as its own phase row. Run it once per change; fixing its findings does not
-call for another review.
+For updates, review the changed decision and the work that depends on it.
+Record updates, file moves, and fixes from the same review need only the
+affected checks.

@@ -1,24 +1,17 @@
 ---
 name: plc-checkpoint
-description: Check the status of ongoing work, update its plan, and tidy finished checkouts without merging. Use for "where are we", "what's left", or "checkpoint" when the work will continue. Use plc-wrapup to land or close it.
+description: Review progress on active work. Status questions are read-only. An explicit checkpoint updates the existing plan. Use plc-wrapup to close the work.
 ---
 
 # PLC Checkpoint
 
-Bring a piece of work up to date and tell the user where it stands, at any
-point while it continues: mid-session, or the next morning in a new session.
-Three jobs, in this order:
+For "where are we?" or "what's left?", inspect the facts needed and report
+the status, remaining work, and blockers. Keep files, refs, worktrees, and
+tickets untouched. Skip steps 4 and 5.
 
-1. Find out what changed since the plan's Current Work block was last updated.
-2. Remove what is already finished, so worktrees don't pile up.
-3. Rewrite Current Work, so the next session starts from current state.
-
-It never merges, rebases, switches branches, or touches work in progress.
-Finishing work is `plc-wrapup`'s job.
-
-**Report only** when the user says so, for example "just tell me" or "don't
-change anything": skip steps 4 and 5 below and list what they would have
-changed.
+For "checkpoint this" or a request to update the plan, also run step 5.
+Run step 4 only when cleanup is requested or covered by the authorized
+delivery. Preserve active work. Use `plc-wrapup` to finish the campaign.
 
 Load [plain-english](../plain-english/SKILL.md) and
 [verify-before-claiming](../verify-before-claiming/SKILL.md) first.
@@ -36,8 +29,8 @@ Follow the shared [tag rules](../plc-planning/references/shared-format.md#tags) 
 
 Use the argument, the conversation, then the current branch. Otherwise look in
 the repo's plan folders the way [plc-planning](../plc-planning/SKILL.md) does.
-If several plans are in progress and none is named, give one headline line
-per plan, change nothing, and ask which one to expand.
+If several plans are in progress and none is named, give one headline per
+relevant plan. Ask which one only if an update or a deeper answer needs it.
 
 The plan is one of three kinds:
 
@@ -45,9 +38,8 @@ The plan is one of three kinds:
 - **A plan in another repo.** The repo's `AGENTS.md` or `CLAUDE.md`, or a
   pointer in the packet, says where. Read and update it there.
 - **No plan (ad-hoc work).** The conversation, the session's task list, and
-  git are the plan. Don't create a plan file unasked. When the work will
-  continue in a later session, offer to write a one-file plan with
-  `plc-planning`, so that session has a Current Work block to read.
+  Git hold the current state. Use `plc-planning` when the user wants a
+  durable plan.
 
 Name the campaign: the plan ID or slug used for its worktree folder and
 branches. Read the repo's `AGENTS.md` for its worktree layout, target branch,
@@ -64,7 +56,10 @@ sections; read those, and step 5 converts it to the shared template.
 
 ## 3. Gather what changed
 
-Fetch first, then collect facts. Record the commit each fact applies to.
+Check only the sources needed for the request. In a status report, use
+local refs, `git ls-remote`, and host queries. Label cached facts and any
+gaps. Fetch only when the checkpoint or authorized delivery needs refreshed
+local refs. Record the commit each fact applies to.
 
 1. **Every copy of the plan:** local `main`, `origin/main`, the integration
    branch, and each campaign worktree. A move between lifecycle folders
@@ -76,13 +71,13 @@ Fetch first, then collect facts. Record the commit each fact applies to.
 2. **Branches and worktrees.** Start from `git worktree list --porcelain`,
    not the campaign folder alone: older checkouts live in `.claude/worktrees`,
    `~/.codex/worktrees`, or elsewhere. For each one in this campaign: branch,
-   commits ahead of and behind its target, `git -C <path> status --short
-   --untracked-files=all`, and any lock (`git worktree list --porcelain` shows
-   `locked`). The read-only report in `clean-stale-worktrees` gathers the same
-   facts when `uv` is available:
+   commits ahead of and behind its target, `git --no-optional-locks -C <path>
+   status --short --untracked-files=all`, and any lock (`git worktree list --porcelain` shows
+   `locked`). The worktree report can gather the same facts. Set
+   `GIT_OPTIONAL_LOCKS=0` for the report in read-only mode:
 
    ```sh
-   uv run --script <skills-dir>/clean-stale-worktrees/scripts/worktree_report.py --path . --fetch --reviews --format table
+   uv run --script <skills-dir>/clean-stale-worktrees/scripts/worktree_report.py --path . --reviews --format table
    ```
 
 3. **PRs/MRs** with `gh` or `glab`: state, target, merge commit, CI, review,
@@ -91,9 +86,9 @@ Fetch first, then collect facts. Record the commit each fact applies to.
    use the work's own branches.
 4. **Checks.** For each part the plan calls verified, the check and the commit
    it ran on. A result from an older commit doesn't verify the current one.
-   For a Merged phase with no result on the target commit yet, name its
-   checks in the next action; run them, in a detached checkout of the
-   target, only when they are quick.
+   For a Merged phase awaiting a check on the target, name the check in the
+   next action. Run it only if the user requested validation or the current
+   delivery calls for it.
 5. **This conversation and child reports:** decisions, scope calls,
    approvals, and open questions since the work started.
 6. **Other plans the plan waits on**, from its `Depends on` line. For one in
@@ -116,6 +111,10 @@ If a source is unavailable (no host login, a path on another machine), say
 so under blind spots. Don't guess its state.
 
 ## 4. Tidy what is finished
+
+Use this step only for authorized cleanup. A checkpoint by itself updates
+the plan. Delete remote branches only when the user or delivery route
+authorizes it.
 
 Before rewriting the checkout table, reconcile its prior rows with actual
 campaign Git registrations and disk folders, including detached and predecessor
@@ -235,9 +234,8 @@ the plan Complete while a requirement lacks its evidence.
 Then run `python3 <skills-dir>/plc-planning/scripts/format_check.py --packet <packet> --strict`
 and fix what it reports in the parts you changed. When a finding needs the
 user's decision, such as a status that disagrees with the evidence, ask
-instead of guessing. When this update added, changed or dropped approved
-scope, such as a new requirement, run `plc-planning`'s
-[independent review](../plc-planning/SKILL.md#independent-review) on it.
+instead of guessing. For a scope change, apply `plc-planning`'s
+[independent review rule](../plc-planning/SKILL.md#independent-review).
 
 **Which copy, and where to commit:**
 
@@ -263,26 +261,17 @@ scope, such as a new requirement, run `plc-planning`'s
 
 ## 6. Report
 
-Follow [the report template](references/report-template.md): headline, what
-changed since the last status, next step, then where we are, done, in
-progress, left, scope added, decisions, open questions and blockers, what you
-can try now, tidied, drift and blind spots, records updated.
-
-- Split remaining work into "can start now" and "waiting on".
-- Explain project terms the user may not know in a few words.
-- For a brief or quick status, give only the headline, since last status,
-  next step, left, blockers, and records updated.
-
-When everything selected is done, or the user sounds ready to stop, offer
-`plc-wrapup`.
+Give the current state, what is left, and any blocker or material change.
+Use the [report template](references/report-template.md) for a detailed
+checkpoint. Include the records or cleanup that changed when relevant.
 
 ## Gotchas
 
 - The integration branch is not `main`. A child merged into integration is
   finished as a branch, but its requirement is not merged into `main`.
 - The plan copy in the main checkout often lags the active worktree's copy.
-- Local `main` often lags `origin/main`. Compare against the remote after
-  fetching; don't pull.
+- Local `main` and cached remote refs can lag the host. Use a live read when
+  the distinction matters.
 - "Verified" in a plan may refer to an older commit.
 - A dependency the plan calls "waiting" may already be on the other repo's
   `main`.

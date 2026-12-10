@@ -5,8 +5,9 @@ repository the PLC waits on. Fill in the placeholders.
 
 ---
 
-Check whether a dependency is already delivered. Only read: you may run
-`git fetch`, but do not edit files, commit, check out, pull, merge, or push.
+Check whether a dependency is already delivered. Read the available
+evidence and leave files, refs, and checkouts untouched. Fetch only if the
+calling workflow allows ref updates and needs the source.
 
 - Repository: `<path or remote URL>`
 - Target branch: `<usually main>`
@@ -15,14 +16,11 @@ Check whether a dependency is already delivered. Only read: you may run
 
 Steps:
 
-1. Run `git -C <path> fetch --quiet origin`. If the path is not available
-   locally, use `git ls-remote <url>` and the host's PR/MR tools instead.
-2. Look on `origin/<target>`, not the local branch, for the dependency:
-   - `git -C <path> log origin/<target> --oneline --grep "<ticket or name>"`
-   - `git -C <path> grep -n "<symbol>" origin/<target>`
-   - Its PR/MR state through `gh` or `glab`, when a host login works.
-3. If it is not on the target branch, look for an open branch or PR/MR that
-   adds it.
+1. Find the current target commit with `git ls-remote` or the host's tools.
+2. Inspect that commit locally if available or use the host's files and
+   PR/MR tools. Label evidence from a cached ref with the commit it covers.
+3. If the target lacks the dependency, look for an open branch or PR/MR
+   that adds it.
 
 Reply in this form:
 

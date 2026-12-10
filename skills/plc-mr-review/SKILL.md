@@ -11,9 +11,9 @@ handled, and the description matches the change. Merging is a separate
 step that happens only when the user asks.
 Use [merge policy](references/merge-policy.md) when recommending how to
 merge or when to push.
-For advice-only requests, read the MR, diff, project settings, and relevant
-CI results, then go straight to the report. Do not create a worktree, edit
-files, push, or merge.
+For review, audit, or merge advice, inspect the MRs and report what you
+found. Use steps 2 through 7 for readiness or repairs within the user's
+authorization.
 
 Load [plain-english](../plain-english/SKILL.md) and
 [verify-before-claiming](../verify-before-claiming/SKILL.md) first.
@@ -31,9 +31,14 @@ each fix lands before the MRs that build on it. An MR whose description says
 `Stacked on !N` or `Based on !N` is also part of a stack, even when every MR
 targets the default branch; keep that line true when you retarget or rebase.
 
-For each MR, note its source branch, target, head commit, CI state and open
-threads. Work in the checkout or worktree that already holds its branch;
-otherwise add a worktree for it. Never change the user's primary checkout.
+For each MR, verify its head, target, own diff, and prerequisites. Check
+that it delivers its stated purpose and that validation covers the current
+behavior. Reuse checks and review evidence that still apply. Use
+[audit-codebase](../audit-codebase/SKILL.md) when a combined audit is requested
+or required.
+
+For authorized repairs, reuse the worktree that already holds the branch or
+create one if needed. Keep the user's primary checkout untouched.
 
 ## 2. Get CI green
 

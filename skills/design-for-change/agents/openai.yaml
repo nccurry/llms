@@ -1,4 +1,4 @@
 interface:
   display_name: "Design for Change"
   short_description: "Build clear, adaptable, testable systems"
-  default_prompt: "Use $design-for-change to plan and implement this change."
+  default_prompt: "Use $design-for-change to assess the proposed change and recommend a design based on the outcome and current code."

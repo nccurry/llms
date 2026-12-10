@@ -1,7 +1,8 @@
 # plc-checkpoint report template
 
-Use these sections in this order. Write "None" for an empty section. Tables
-show the shape; use prose when a table would hold one row.
+Use this for a detailed checkpoint. Include sections that help the user
+understand or resume the work. A status question usually needs only the
+headline, remaining work, and blockers.
 
 ```markdown
 ## <Plan name>: <one-sentence headline>
@@ -58,9 +59,6 @@ File, repo, branch, and commit, with a one-line list of what changed. Or why
 nothing changed: report only, already current, another agent writing there,
 or waiting for the user's go-ahead to commit on the default branch.
 ```
-
-When everything selected is done, or the user sounds ready to stop, offer
-`plc-wrapup`.
 
 ## Filled example
 

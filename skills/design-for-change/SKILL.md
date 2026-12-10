@@ -1,19 +1,24 @@
 ---
 name: design-for-change
-description: "Plan, design, and implement changes with clear responsibilities, adaptable boundaries, and straightforward tests. Use before and during new work; not for retrospective audits."
+description: "Assess or design a proposed software change. Use during discovery, planning, or implementation when scope, ownership, or testability could change the approach."
 ---
 
 # Design for Change
 
-Use during planning and implementation. Build the smallest solution that stays clear and easy to change.
+Start with the outcome and what the code does today. Check whether the
+existing behavior meets the need. When a change is worthwhile, recommend a
+design and explain the tradeoff that matters.
 
-- Give each unit a clear job; group related behavior.
-- Favor loose coupling: add boundaries only for real variation or external dependencies. Keep core rules separate from UI, frameworks, storage, and transport when useful.
-- Keep abstractions non-leaky: APIs should not expose implementation or infrastructure details. Keep effects at the edges for testability.
-- Prefer direct local code over speculative layers, interfaces, or configuration.
-- Organize around ownership and the main flow; preserve the user's scope and conventions.
-- Consider two likely unrelated changes: keep their code and tests independent where practical, and avoid shared editing points or contract changes that force them to move together.
+- Use the existing path when it gives the behavior clear ownership and tests.
+- Use a focused refactor when a real problem, such as the same decision made
+  independently in two places, warrants it. Show what becomes easier to
+  change or test and what guarantees callers keep.
+- Group related rules under one owner. Keep effects at the edges where that
+  makes behavior easier to test. Add a boundary when code needs to vary
+  independently or isolate a dependency.
+- Consider compatibility, migration, and review cost. Preserve the user's
+  scope and the project's working conventions.
 
-Before finishing: Is the main flow obvious? Can a likely change stay local? Can key behavior be tested without infrastructure?
-
-This guides new work; it is not a retrospective audit or rewrite.
+Check the result through its normal entry point. For an internal refactor,
+show that the important behavior still holds and the intended improvement
+is real.

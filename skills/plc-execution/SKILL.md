@@ -55,10 +55,8 @@ superseded or contradictory instructions across the packet. On every plan
 update, follow `plc-planning`'s
 [Growing a packet](../plc-planning/references/packet-files.md#growing-a-packet) rule: when a
 trigger in its [Adding files](../plc-planning/references/packet-files.md#adding-files) rule
-holds for a file the plan lacks, including for what the update records, add
-that file instead of piling the information into Log lines or notes. When
-the update adds, changes or drops approved scope, run `plc-planning`'s
-[independent review](../plc-planning/SKILL.md#independent-review) on it.
+holds for a file the plan lacks, add that file. For a scope change, apply
+`plc-planning`'s [independent review rule](../plc-planning/SKILL.md#independent-review).
 Requirements and design describe approved behavior and adopted decisions.
 Keep current status, remaining work, and concise validation evidence in the
 plan's Current Work, its Phases table and the sections that own them. Record each result once and link
@@ -87,10 +85,10 @@ directory as the only home for implementation decisions or remaining work.
 ## Prepare the work and integration
 
 Read root/scoped `AGENTS.md` and `CLAUDE.md` files that exist, selected PLC files,
-source, and relevant product and design documentation. Use named goals in the
-owning project documents to
-interpret selected requirements; do not guess project facts or silently add
-deliverables. Raise material conflicts under the scope-change rule above.
+source, and relevant product and design documentation. Use discovery
+evidence to interpret the selected outcome. When the current source or a
+check exposes a material weakness in the plan, explain the consequence and
+recommend a viable alternative under the scope-change rule above.
 At setup and on resume, check whether directions found in old plans, TODOs,
 or tickets still apply to the selected requirements. Use the current plan and
 source to check relevance. Treat unrelated discoveries as follow-ups and
@@ -257,13 +255,6 @@ the prepared combined source:
    only after it is Merged into the final target and the checks for all its
    requirements passed on the merged code, even if the selected block was
    smaller.
-
-Use `audit-codebase`'s limit of three consecutive audit passes total, including
-the initial pass. Re-audit only for verified serious findings or substantial
-changes that invalidate prior review; routine fixes need diff inspection and
-affected checks. Carry the count across child handoffs and integration rather
-than starting it over. At the limit, continue authorized repairs and checks;
-report remaining findings or missing review evidence without claiming `PASS`.
 
 ## Cleanup at each delivery
 

@@ -1,6 +1,6 @@
 ---
 name: manage-tickets
-description: "Creates, links, updates and closes tickets in the project's tracker (Jira, GitHub or GitLab issues, or another) the way the project already does it, and keeps plans and tickets pointing at each other. Acts only when the user asks, gives a ticket key, or the project's rules or history show tickets are used; otherwise does nothing. Use when the user asks to file, link, update or close a ticket; the planning, start, MR and wrap-up skills also call it at their events."
+description: "File, link, update, or close work tickets. Use when asked, when work names a ticket, or when written project rules require ticket tracking."
 ---
 
 # Manage Tickets
@@ -19,16 +19,14 @@ Act only when one of these holds:
 - the user asks for a ticket action;
 - the user, the plan or the branch gives a ticket key, such as `PROJ-123`
   or `#42`;
-- the project's written rules or its history (step 2) show that its work
-  is tracked in tickets.
+- the project's written rules require ticket tracking for this work.
 
 Otherwise do nothing and say nothing about tickets. Never guess or make up
 a key: a key comes from the user, the plan, the branch, or the tracker
 itself.
 
-A write to a tracker is seen by other people. Make it when the user asked
-for it or the project's rules require it; otherwise propose it, with the
-exact text, and wait.
+Use the user's existing authorization for tracker writes. If a required
+write still needs approval, prepare the exact text and ask once.
 
 ## 2. Learn the project's style
 
@@ -43,8 +41,8 @@ Read these in order, and stop at the first that settles each question
 3. **History:** where the key sits in recent MR titles and commit
    subjects, `Refs:` or `Closes` trailers, branch names, and the user's
    recent tickets.
-4. **Ask once**, when nothing above settles it, and suggest recording the
-   answer in `AGENTS.md` so nobody has to ask again.
+4. **Ask once** if a required ticket action still depends on an unresolved
+   convention.
 
 Written rules win over history. When they disagree, for example rules that
 say commits carry no ticket keys while recent commits do, follow the rules

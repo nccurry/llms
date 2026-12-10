@@ -1,11 +1,13 @@
 # Merge-request integration
 
 Read only for an authorized MR/PR route. Follow the assignment's host, target,
-and creator. By default the child opens its branch against the recorded target
-after strict audit PASS and parent review. Use `create-mr-description` before
-opening the review. Refresh its description after published changes, rebases or
-target changes, material validation updates, and before final merge readiness.
-Keep the description tied to the current diff and applicable evidence.
+and creator. Before opening the MR, verify that its own diff serves the
+assigned purpose. Check its source, target, comparison base, and actual
+stack prerequisites. Report any final-target checks still pending.
+
+By default the child opens its branch against the recorded target after
+strict audit PASS and parent review. Use `create-mr-description` to write and
+refresh the description from the current diff and evidence.
 
 Use authenticated host tools to inspect reviews and CI at the current revision.
 Wait for pending required checks and reviews, then read their actual results.
