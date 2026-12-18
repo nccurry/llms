@@ -141,7 +141,7 @@ and Terra as worker. `$fable-managed-haiku-plc-execution` selects Fable as
 manager and Haiku as worker. The skill verifies the active manager; loading a
 skill cannot switch an unsupported host to another model.
 
-The current Codex IDs are `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`,
+The current Codex IDs are `gpt-6.3-astra`, `gpt-6.2-sol`, `gpt-6.1-terra`,
 and `gpt-6-luna`. Sol and Terra workers use medium effort; Luna uses max.
 Managed Codex skills check for newer available versions in the selected family
 before starting. Claude skills use the `opus`, `sonnet`, `haiku`, and `fable`

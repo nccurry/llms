@@ -13,7 +13,7 @@ Read and follow [PLC execution](../plc-execution/SKILL.md) and the
 Resolve missing sibling files from the installed `plc-execution` skill; report
 missing dependencies before dispatch.
 
-Use `gpt-6.2-astra` as the manager and `gpt-6.1-terra` with reasoning
+Use `gpt-6.3-astra` as the manager and `gpt-6.1-terra` with reasoning
 effort `medium` for implementation and repair children. Verify the newest
 available IDs in these families from the dispatch schema before starting.
 
