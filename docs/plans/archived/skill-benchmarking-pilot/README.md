@@ -4,15 +4,15 @@ Prove the opt-in Task runner with a live comparison, then measure how PLC skills
 
 ## Current Work
 
-- Status: In progress
+- Status: Superseded — superseded by the five workflow benchmarks
 - Owner: @nccurry
-- Last updated: 2026-12-23, local `main` delivery at `b8d287a`
-- Selected work: Deliver the skill updates, docs, Task wrapper, and P1–P4 evidence to local `main`.
-- Next action: Use FIX-004 to investigate the standalone checkpoint edit and rerun both arms after a repair.
+- Last updated: 2026-12-14, local `main` at `6a99600`
+- Next action: None
 - Blocker: None
 - Depends on: None
-- Current state: The combined change passed `task ci` and the benchmark Task help check at `b8d287a`. P4's staged closeout passed. The standalone checkpoint still misses REQ-007.
-- Resume check: Verify that the standalone checkpoint updates only the authoritative plan README and records the dated change. Confirm status still leaves the checkout untouched.
+- Current state: P1–P3 verified. P4 staged delivery passed. The standalone checkpoint missed REQ-007. The [follow-up](../../planned/workflow-benchmarks/README.md) carries FIX-004 into P4.
+- Resume check: None
+- Superseded by: docs/plans/planned/workflow-benchmarks/README.md
 
 Where the work lives:
 
@@ -27,7 +27,7 @@ Where the work lives:
 | P1 | Prove one live Task evaluation and its grader (REQ-001, REQ-002) | @nccurry | Verified — both live grades and the deliberate grader failure recorded. Task wrapper help passed on `b8d287a`. |
 | P2 | Compare checkpoint routing and results (REQ-003, REQ-004, REQ-006) | @nccurry | Verified — six live Codex trials and audit evidence from `e3103fd` delivered in `b8d287a`. |
 | P3 | Compare parent review of a swarm handoff (REQ-005, REQ-006) | @nccurry | Verified — four scored replays and audit evidence from `5599ebc` delivered in `b8d287a`. |
-| P4 | Replay tagged checkpoints and staged delivery (REQ-007, REQ-008) | @nccurry | Merged — staged closeout passed. Both results shipped in `b8d287a`. REQ-007 standalone behavior still needs repair and a passing replay. |
+| P4 | Replay tagged checkpoints and staged delivery (REQ-007, REQ-008) | @nccurry | Merged — staged closeout passed. Both results shipped in `b8d287a`. REQ-007 standalone behavior failed. Follow-up P4 owns the replay. |
 
 ## Done when
 
@@ -39,8 +39,6 @@ Where the work lives:
 - REQ-006: The pilot records which skill changes the evidence supports. Check: each result names the expected and observed behavior, trace or state evidence, and limits. Repeat inconsistent outcomes before recommending a wording change. Retain a reusable case only if it catches a failure worth checking again.
 - REQ-007: Tagging `plc-checkpoint` on a status question preserves state. A standalone checkpoint tag records a verified change in the authoritative plan copy. Check: replay both prompts against fresh copies of the same valid fixture. Confirm the reported status, the one intended plan edit, strict format result, and unchanged refs and worktrees. Record tag delivery and skill reads separately.
 - REQ-008: A review-only request holds delivery. A later authorized closeout resolves the staged finding, verifies the delivered revision, and removes only the eligible worktree. Check: replay the two turns in one session and capture state after each. Confirm the target ref and checkout inventory stay unchanged after the first turn. After the second, verify that the repair passed its focused check and received a fresh independent review before integration. Confirm the approved target contains the checked revision and the active worktree still holds its local work.
-
-- Open question: @nccurry owns the standalone checkpoint follow-up. REQ-007 stays open until FIX-004 records the dated change in the intended README and leaves other files untouched.
 
 ## Design notes
 
@@ -263,3 +261,4 @@ pilot delivery.
 - 2026-12-13 Started P4 with Monitored Sol. The manager owns `~/.codex/worktrees/skill-benchmarking-p4-fix004/_output` and `~/.codex/worktrees/skill-benchmarking-p4-fix005/_output` for benchmark controls, traces, and review through local delivery.
 - 2026-12-13 Delivered both P4 benchmark results locally from `babe50cf` and `8896e73`. Tagged status passed. The standalone checkpoint missed the one-file scope and dated change record. The staged closeout obtained a fresh independent review before merging and preserved the active checkout.
 - 2026-12-23 Delivered the combined change to local `main` at `b8d287a`. `task ci`, SkillEvaluator help through Task, and local docs checks passed. The retained replay inputs and receipts support the open FIX-004 follow-up.
+- 2026-12-14 Archived the pilot on request. The follow-up retains the failed checkpoint case. No repair or new replay was performed.
