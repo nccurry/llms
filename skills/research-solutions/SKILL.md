@@ -15,7 +15,7 @@ Use the conversation and relevant plans, code, configuration, or logs to pin dow
 - Use public terminology in public searches. Keep private project details in local or authorized internal sources.
 - Read multiple relevant, independent sources. Look across standards and industry guidance, vendor or maintainer documentation, research papers and white papers, and firsthand accounts from practitioners or domain experts. Choose sources for the claims they can support. Use the governing standard or versioned documentation for requirements and supported behavior. Use benchmarks, incident reports, and real implementations for observed outcomes, checking their methods and conditions. Use expert opinions and practitioner blogs to find tradeoffs and leads, and trace important factual claims to primary evidence.
 - Open the sources behind search results. Cross-check claims that could change the decision and trace apparent agreement back to its evidence. Reposts, shared benchmarks, and articles citing the same study count as one line of evidence. When sources disagree, check for differences in versions, workloads, assumptions, or incentives. If lookup is unavailable or independent evidence is scarce, use the sources you can inspect and say which claims you could not verify.
-- Scale the search to the decision. Look for distinct credible views that could change the outcome, and spend further effort on unresolved questions that matter to the user.
+- Scale the search to the decision. Look for distinct credible views that could change the outcome. Stop when another search is unlikely to change the decision or resolve a material uncertainty. Report any such uncertainty that remains.
 
 ## Compare and conclude
 

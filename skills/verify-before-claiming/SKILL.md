@@ -14,6 +14,8 @@ child report, or old test run does not prove that the current code passes.
   material result. Keep the revision or other scope of the evidence clear.
 - Separate what you observed from what you infer. State an inference as an
   inference when direct proof is unavailable.
+- If a write, push, merge, or removal has an unknown result, inspect the
+  destination before retrying. Repeat only work you can confirm is still needed.
 - For material validation claims, identify the tested source and relevant
   dependencies, platform/backend, and configuration. Check fresh outputs and
   required execution; filters or nested runners may need case identities/counts,

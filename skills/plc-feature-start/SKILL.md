@@ -1,6 +1,6 @@
 ---
 name: plc-feature-start
-description: Set up or resume a single feature branch and linked worktree, with or without a plan. Use for "start this plan", "create a feature worktree", or "pick up where we left off" when the user wants checkout setup. Managed PLC execution sets up its own worktrees.
+description: Set up or resume a single feature branch and linked worktree, with or without a plan. Use when the user asks for a branch, worktree, or isolated checkout. Managed PLC execution sets up its own worktrees.
 ---
 
 # PLC Feature Start

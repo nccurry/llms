@@ -56,7 +56,8 @@ required jobs and read their actual results.
 
 Run [resolve-review-comments](../resolve-review-comments/SKILL.md) on each
 MR's threads. It decides which to fix, replies, and which threads it may
-resolve; human threads stay open.
+resolve; human threads stay open. Tell it this workflow owns the description
+refresh in step 4.
 
 ## 4. Keep the description current
 

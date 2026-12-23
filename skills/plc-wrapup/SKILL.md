@@ -116,10 +116,11 @@ Before anything reaches `main`, run the repo's required checks on the
 combined result: the integration branch, or a local merge of every branch
 being delivered. Each branch passing alone doesn't prove they pass together.
 
-If a check fails, stop before merging. Report the failure and its likely
-cause, and ask whether to fix it, merge anyway, or leave it. Merging the
-branches that pass on their own is acceptable once you've said so; a failing
-combination reaches `main` only with the user's explicit go-ahead.
+If a required check fails, keep the affected delivery pending, including any
+dependent branches. Repair failures within the authorized scope and rerun the
+affected checks on the combined result. Ask when a repair needs a material
+decision. Delivering with a failed check requires the user's explicit exception
+and must follow the owning workflow's exception rules.
 
 For PLC work, also satisfy the owning workflow's gates (parent review,
 audits, CI, host review) at the final revision.
