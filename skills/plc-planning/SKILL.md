@@ -143,6 +143,11 @@ Record the check's actual result only after running it.
      unused build output; name the active need for any retained output.
      Do not make live worktrees or ignored output the only location for
      information a successor needs.
+   - For each requirement that can fail independently, name the observable
+     result and a check that would catch its absence. Use the existing
+     requirement or phase entry. Cover existing behavior the change could
+     break. If an unresolved fact could change the plan, name the smallest
+     check that would settle it.
    - When work adds or deliberately changes a public contract, describe the
      action, expected result, and compatibility in the SRD. Use short
      examples and include error, empty, or permission behavior when it

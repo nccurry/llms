@@ -11,45 +11,37 @@ design notes, build commands, and rules in the project they describe.
 
 ## Use the skills
 
-Describe what you want done. Call a skill with `$skill-name`
-in Codex or `/skill-name` in Claude Code. Agents can also choose skills from their
-descriptions. Some skills, including monitored implementation, require an explicit call.
+A **PLC** (Plan-Led Change) keeps the requirements, delivery phases, and checks
+together. In Codex, use `$skill-name`. In Claude Code, use `/skill-name`.
 
-![Skill workflow: investigate, plan, review the plan, build, audit and repair, then deliver and clean up. Plain English, clear design, and verified claims apply throughout.](docs/images/skill-workflow.svg)
+![A PLC phase goes through planning, implementation, and audit before review or delivery.](docs/images/skill-workflow.svg)
 
-### Pick the next step
+Plan → run one phase → audit and fix → stop for review or deliver → repeat.
 
-| When you want to… | Use | Example request |
-|---|---|---|
-| Understand existing code | [repo-navigation](skills/repo-navigation/SKILL.md) | “Trace how configuration reaches the cache.” |
-| Reproduce a bug | [debug-and-reproduce](skills/debug-and-reproduce/SKILL.md) | “Reproduce this reload failure and fix its cause.” |
-| Research or check a solution | [research-solutions](skills/research-solutions/SKILL.md) | “Research alternatives and check this reload design against established practice.” |
-| Plan a larger change | [plc-planning](skills/plc-planning/SKILL.md) | “Plan config reloads. Include requirements, steps, and checks.” |
-| Improve a written plan | [review-and-fix-plc](skills/review-and-fix-plc/SKILL.md) | “Have a subagent review this plan, then fix supported findings.” |
-| Start one feature by hand | [plc-feature-start](skills/plc-feature-start/SKILL.md) | “Start this up in a new branch and worktree from main.” |
-| Implement selected plan work | [monitored-sol-plc-execution](skills/monitored-sol-plc-execution/SKILL.md) | “Finish phase 1, including tests and docs. Open an MR; leave it unmerged.” |
-| Review a change thoroughly | [audit-codebase](skills/audit-codebase/SKILL.md) | “Audit this branch against main. Report findings without editing.” |
-| Tune a measured bottleneck | [performance-experiments](skills/performance-experiments/SKILL.md) | `$performance-experiments` “Try up to five changes to reduce config reload p95. Keep the compatibility checks green.” |
-| Learn from a difficult agent run | [review-agent-session](skills/review-agent-session/SKILL.md) | `$review-agent-session` “Review this PLC run for missed checks, repeated work, or scope drift.” |
-| Handle review feedback | [resolve-review-comments](skills/resolve-review-comments/SKILL.md) | “Check the PR feedback against the source and fix valid issues.” |
-| Get open MRs ready for review | [plc-mr-review](skills/plc-mr-review/SKILL.md) | “Get these MRs ready: CI green and comments resolved. Don’t merge.” |
-| Keep tickets in step with the work | [manage-tickets](skills/manage-tickets/SKILL.md) | “Link this plan to PROJ-123 and put the key in the MR title the way this repo does.” |
-| Write or refresh a review description | [create-mr-description](skills/create-mr-description/SKILL.md) | “Update the MR description with examples, change counts, and actual test results.” |
-| Catch up and save progress | [plc-checkpoint](skills/plc-checkpoint/SKILL.md) | “Where are we? Update the plan and tidy what’s merged.” |
-| Finish delivery | [plc-wrapup](skills/plc-wrapup/SKILL.md) | “Merge the approved MR, update the plan, and clean up this task’s worktrees.” |
-| Remove stale local work | [clean-stale-worktrees](skills/clean-stale-worktrees/SKILL.md) | “Remove finished worktrees. Keep unmerged work.” |
+### From plan to review
 
-A **PLC** (Plan-Led Change) records requirements, design, delivery phases, and
-checks. Small fixes can go straight from investigation to repair and testing.
+Send one prompt at a time.
 
-See [skill workflows](docs/skill-workflows.md) for plan examples, model choices,
-and the steps from implementation through delivery.
+```text
+$plc-planning Plan config reload. Cover what happens when the new config is invalid.
 
-Choose both models with `$astra-managed-terra-plc-execution` or
-`$fable-managed-haiku-plc-execution`, for example. The installer limits GPT
-execution variants to Codex and Claude execution variants to Claude Code.
-The [model selection table](docs/skill-workflows.md#choose-an-execution-model)
-lists all 12 manager/worker pairs and the monitored variants.
+$monitored-sol-plc-execution Implement P1 in a dedicated worktree.
+Run the checks, fix audit findings, and stop there for my review.
+
+$plc-checkpoint What’s left?
+```
+
+Ask “What’s left?” for a read-only status report. Send `$plc-checkpoint` on its
+own to update the plan.
+
+### Choose where to stop
+
+| Where | What to type |
+| --- | --- |
+| Draft PR | `$monitored-sol-plc-execution Implement P1 and open a draft PR for my review.` |
+| Direct delivery | `$plc-wrapup $clean-stale-worktrees Merge to main, verify it there, and remove this PLC’s finished worktrees.` |
+
+[Workflow guide](docs/skill-workflows.md) · [Model presets](docs/skill-workflows.md#choose-an-execution-model) · [Benchmarks](#run-an-agent-benchmark-on-demand)
 
 ## Set up a computer
 
@@ -182,6 +174,39 @@ under `piw:` and `skills:`.
 
 See [skill maintenance](docs/setup.md#maintain-installed-skills)
 for installer and validation commands.
+
+## Run an agent benchmark on demand
+
+Run `task --list` to see the `bench:` commands. They call upstream runners
+with the arguments after `--`. With no arguments, they show the runner's help.
+Install the runner and prepare its sandbox and model credentials according to
+its own instructions. These tasks are separate from `check` and `ci`.
+
+| Task | Runner and setup |
+| --- | --- |
+| `bench:terminal-bench:run`, `bench:swe-bench:run` | [Harbor](https://github.com/harbor-framework/harbor), with Terminal-Bench 2.1 or SWE-bench Verified selected |
+| `bench:harbor:run` | [Harbor](https://github.com/harbor-framework/harbor), for any supported dataset or local task |
+| `bench:skillsbench:run` | [BenchFlow](https://github.com/benchflow-ai/skillsbench#quick-start), from the SkillsBench checkout |
+| `bench:swe-skills:run` | [SWE-Skills-Bench](https://github.com/ControllableModel/SWE-Skills-Bench#quick-start), from its checkout and prepared Python environment |
+| `bench:swe-cowork:cli` | [SWE-CoWork](https://github.com/TokenWave-AI/swe-cowork-bench#quick-start), from its `release` directory |
+| `bench:distdebug:run`, `bench:distdebug:score` | [DistDebug-Bench](https://github.com/OrderLab/distdebug-bench#quick-start), with its Python package installed |
+| `bench:skill-evaluator:run` | SkillEvaluator, for live evals of a local skill |
+
+For example, run one Terminal-Bench oracle case to check the environment,
+or ask for help with the SWE-Skills-Bench run options:
+
+```sh
+task bench:terminal-bench:run -- --n-tasks 1 --agent oracle
+BENCH_DIR=/path/to/SWE-Skills-Bench task bench:swe-skills:run -- --help
+```
+
+Set the `BENCH_DIR` environment variable to an absolute path when the runner
+needs a different working directory. In PowerShell, use
+`$env:BENCH_DIR = 'C:/path/to/SWE-Skills-Bench'` before running Task. Set
+`BENCH_PYTHON` to the full path of the runner environment's
+interpreter if `python` on your PATH is a different one. Run Linux-only
+benchmarks from a Linux environment with Task available. Results, model
+selection, task limits, and costs follow the upstream runner's options.
 
 ## piw
 

@@ -200,8 +200,10 @@ implementation and audit delegation.
 
 Children edit only their assigned checkout and files, run focused checks,
 request audit of stabilized work, fix supported findings, and deliver a clean
-commit with current evidence. They do not merge/rebase shared branches. Pushes
-and MR creation require the assigned authorized route.
+commit with current evidence. At handoff, each child identifies which assigned
+PLC requirements its checks prove and which remain open. Children do not
+merge/rebase shared branches. Pushes and MR creation require the assigned
+authorized route.
 
 ## Strict independent audits
 
@@ -249,8 +251,10 @@ the prepared combined source:
    For UI changes inspect the rendered behavior against the design goals.
 3. Assign any needed repair to a child based on the latest integration commit;
    review and verify it before accepting it.
-4. Reconcile the completion map with current source and the user request.
-   Selected requirements need owners and current proof.
+4. Reconcile handoffs and the completion map with current source, the user
+   request, and the selected PLC requirements. Every selected requirement
+   needs an owner and current proof. Verify behavior that depends on multiple
+   contributions on the combined tree.
 5. Update PLC results only after their checks pass. Mark a phase Verified
    only after it is Merged into the final target and the checks for all its
    requirements passed on the merged code, even if the selected block was

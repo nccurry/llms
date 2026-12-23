@@ -1,0 +1,52 @@
+version: '3'
+
+vars:
+  BENCH_ARGS: '{{if .CLI_ARGS_LIST}}{{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}{{else}}--help{{end}}'
+  BENCH_RUN_DIR: '{{default .USER_WORKING_DIR (env "BENCH_DIR")}}'
+  BENCH_PYTHON: '{{default "python" .BENCH_PYTHON}}'
+
+tasks:
+  harbor:run:
+    desc: Run any Harbor dataset or local task.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: 'harbor run {{.BENCH_ARGS}}'
+
+  terminal-bench:run:
+    desc: Run Terminal-Bench 2.1 through Harbor.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: 'harbor run --dataset terminal-bench/terminal-bench-2-1 {{.BENCH_ARGS}}'
+
+  swe-bench:run:
+    desc: Run SWE-bench Verified through Harbor.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: 'harbor run --dataset swe-bench/swe-bench-verified {{.BENCH_ARGS}}'
+
+  skillsbench:run:
+    desc: Run a SkillsBench task with BenchFlow from its checkout.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: 'bench eval run {{.BENCH_ARGS}}'
+
+  swe-skills:run:
+    desc: Run SWE-Skills-Bench from its checkout.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: '{{shellQuote .BENCH_PYTHON}} main.py run {{.BENCH_ARGS}}'
+
+  swe-cowork:cli:
+    desc: Run a SWE-CoWork command from its release directory.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: './cowork {{.BENCH_ARGS}}'
+
+  distdebug:run:
+    desc: Run DistDebug-Bench with its configured Python environment.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: '{{shellQuote .BENCH_PYTHON}} -m distdebug_bench.run {{.BENCH_ARGS}}'
+
+  distdebug:score:
+    desc: Score saved DistDebug-Bench diagnoses.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: '{{shellQuote .BENCH_PYTHON}} -m distdebug_bench.score {{.BENCH_ARGS}}'
+
+  skill-evaluator:run:
+    desc: Run SkillEvaluator live cases for a local skill.
+    dir: '{{.BENCH_RUN_DIR}}'
+    cmd: 'skillevaluator tier3 evaluate {{.BENCH_ARGS}}'

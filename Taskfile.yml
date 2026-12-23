@@ -39,6 +39,7 @@ env:
   PATH: '{{.ROOT_DIR}}/.tools/bin{{if eq OS "windows"}};{{else}}:{{end}}{{.ROOT_DIR}}/.tools/mise/data/shims{{if eq OS "windows"}};{{default "C:/Windows" .SystemRoot}}/System32;{{default "C:/Windows" .SystemRoot}}/System32/WindowsPowerShell/v1.0;{{else}}:{{end}}{{default (env "PATH") (env "LLMS_ORIGINAL_PATH")}}'
 
 includes:
+  bench: ./bench/Taskfile.yml
   piw:
     taskfile: ./piw/Taskfile.yml
     dir: ./piw

@@ -17,8 +17,9 @@ user's scope and partial work.
 3. Trace the failing path and form a falsifiable explanation. Check inputs,
    ownership/state, boundaries, errors, and recent changes that could cause it.
    Before an experiment, state what result would support the suspected cause
-   and what would rule it out. Record the result and use it to choose the next
-   probe.
+   and what would rule it out. When evidence is weak, choose the probe that
+   best distinguishes the suspected cause from the strongest alternative.
+   Record the result and use it to choose the next probe.
 4. Apply the smallest coherent fix to the demonstrated cause. Follow project
    conventions for routine choices. Ask only if the repair needs a material
    unresolved requirement, public contract, data migration, security decision,

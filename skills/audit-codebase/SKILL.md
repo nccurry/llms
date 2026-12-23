@@ -85,7 +85,9 @@ Unavailable required review or evidence is `INCOMPLETE`, never `not applicable`.
 10. `test-quality-audit`: weak assertions, unrealistic fixtures, and flaky risk.
 11. `performance-audit`: measured or strongly evidenced runtime/resource costs.
 12. `plc-alignment-audit`: completed work against the PLC or plan guiding this
-    session; otherwise record why it does not apply.
+    session. Give the reviewer the selected requirements and ask which are
+    absent, partial, or supported by checks that would pass without the
+    promised behavior. If no plan guides the work, record why this does not apply.
 13. `docs-sync`: maintained documentation affected by the work.
 14. `application-security-review`: when the scope touches trust boundaries,
     authorization, untrusted input, secrets, execution, or sensitive data.
