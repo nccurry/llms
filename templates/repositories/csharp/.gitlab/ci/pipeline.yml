@@ -1,0 +1,15 @@
+check:
+  stage: test
+  timeout: 30 minutes
+  variables:
+    BUILD_JOBS: "2"
+    TEST_HOSTS: "1"
+    TEST_THREADS: "2"
+  script:
+    - npx --yes --package=@devcontainers/cli@0.93.0 devcontainer up --workspace-folder . --remove-existing-container
+    - npx --yes --package=@devcontainers/cli@0.93.0 devcontainer exec --workspace-folder . ./.tools/bin/mise exec -- task ci "BUILD_JOBS=$BUILD_JOBS" "TEST_HOSTS=$TEST_HOSTS" "TEST_THREADS=$TEST_THREADS"
+  artifacts:
+    when: always
+    paths:
+      - artifacts/test/
+      - artifacts/e2e/
