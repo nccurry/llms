@@ -41,9 +41,8 @@ if (!(Test-Path -LiteralPath $samplePath -PathType Leaf)) {
     throw "Criterion did not produce greeting samples. Rerun task bench. Report: $log"
 }
 $samples = Get-Content -LiteralPath $samplePath -Raw | ConvertFrom-Json
-if ($samples.times.Count -ne 10 -or $samples.iters.Count -ne 10 -or
-    ($samples.times | Where-Object { $_ -le 0 -or ![double]::IsFinite($_) }) -or
-    ($samples.iters | Where-Object { $_ -le 0 -or ![double]::IsFinite($_) })) {
+$invalidSamples = @($samples.times + $samples.iters | Where-Object { $_ -le 0 -or ![double]::IsFinite($_) })
+if ($samples.times.Count -ne 10 -or $samples.iters.Count -ne 10 -or $invalidSamples.Count -gt 0) {
     throw "Expected 10 positive Criterion samples. Rerun task bench. Report: $samplePath"
 }
 
