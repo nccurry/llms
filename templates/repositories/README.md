@@ -1,7 +1,13 @@
 # Repository starters
 
-- [Go console](go/README.md) contains a greeting CLI, local checks, a
-  devcontainer and CI examples.
+Each starter builds the same greeting CLI and includes local checks, a
+devcontainer and CI examples. Choose one directory to copy.
+
+| Starter | Directory | Build and test tools |
+| --- | --- | --- |
+| [Go](go/README.md) | `go` | Go modules, golangci-lint and go test |
+| [Rust](rust/README.md) | `rust` | Cargo, rustfmt and Clippy |
+| [C#](csharp/README.md) | `csharp` | .NET SDK and xUnit |
 
 ## Development loop
 
@@ -18,7 +24,9 @@ on the runner, environment and reports. Each copy works independently.
 
 Choose a destination outside this checkout that does not exist yet. Copy the
 starter contents, including dotfiles, so its README sits at the new root.
-Start from a clean source tree to avoid copying generated files.
+Start from a clean source tree to avoid copying generated files. The examples
+use Go. For Rust or C#, replace the final directory name in the source path
+with the directory from the table.
 
 On Linux, from the catalog repository root:
 
