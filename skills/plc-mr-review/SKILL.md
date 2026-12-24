@@ -31,11 +31,16 @@ each fix lands before the MRs that build on it. An MR whose description says
 `Stacked on !N` or `Based on !N` is also part of a stack, even when every MR
 targets the default branch; keep that line true when you retarget or rebase.
 
-For each MR, verify its head, target, own diff, and prerequisites. Check
+For each MR, identify whether the user wants advice, review readiness, or
+a merge. Verify its head, target, own diff, and prerequisites. Check
 that it delivers its stated purpose and that validation covers the current
 behavior. Reuse checks and review evidence that still apply. Use
 [audit-codebase](../audit-codebase/SKILL.md) when a combined audit is requested
 or required.
+
+For related MRs, check how the changes work together. When one changes,
+recheck affected assumptions and evidence in the others. Report any
+remaining integration work even if every MR has green CI.
 
 For authorized repairs, reuse the worktree that already holds the branch or
 create one if needed. Keep the user's primary checkout untouched.
@@ -70,14 +75,11 @@ its description with
 By default, leave each MR open and unmerged, and report it as ready, or
 say what still blocks it.
 
-Merge only when the user asks, and only the way they ask, using the
-repository's route (`glab`, `gh`, or the host's merge button):
-
-- **Merge now:** after required CI and approvals pass for the current source
-  and required combined result; use the existing train/queue when applicable.
-- **Merge when green:** set merge-when-pipeline-succeeds (GitLab) or
-  auto-merge (GitHub).
-- **Merge train:** add the MR to the train when the repository uses one.
+For an authorized merge, follow the [merge route](references/merge-policy.md#follow-the-merge-route)
+for both immediate and scheduled merges. "Merge now" means start that process
+once the required reviews and pre-queue checks pass. "Merge when green" means
+schedule it through the same route. Verify the required combined result before
+reporting success.
 
 For a stack, merge bottom up using the ancestry guidance in merge policy.
 Retarget or rebase each next MR as the host requires, carrying only its
@@ -121,7 +123,8 @@ that entry when this work resumes.
 
 ## 8. Report
 
-One row per MR: its link, CI state for the source and required combined
+Give one row per MR showing whether it reached the requested state.
+Include its link, CI state for the source and required combined
 result, threads fixed, answered and left open, whether the description changed,
 and whether it is ready, blocked (with why), merged (with the merge commit),
 or set to merge when green. Give the recommended or chosen merge method

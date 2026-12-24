@@ -106,6 +106,8 @@ Record the check's actual result only after running it.
 4. Write clear requirements and design.
    - Write each required behavior as a requirement with a permanent ID and a
      check, as the [requirements rules](references/shared-format.md#requirements-and-checks) describe.
+     Compare the requirements with the approved request. Look for outcomes
+     or constraints someone could miss while still passing every listed check.
    - Record scope, non-scope, risks, assumptions, and open questions. In a
      plan without SRD.md, scope limits go in the summary. A risk the plan
      must track and a prerequisite to confirm go where
@@ -167,8 +169,9 @@ Record the check's actual result only after running it.
      or work item should make its benefit, proving check, and actual
      prerequisites clear. Record ordered steps or rollback details where the
      work needs them, following [Adding files](references/packet-files.md#adding-files).
-   - For work across packets or repositories, assign each shared acceptance
-     obligation one owner. Children prove their contributions; the parent owns
+   - When several MRs, packets, or repositories contribute to one outcome,
+     describe how to check that the parts work together. Assign each shared
+     requirement one owner. Children prove their contributions and the parent owns
      the integrated outcome. Name the authoritative contract and accepted
      decision or revision each consumer follows. Depend on the needed capability,
      not every remaining phase of a sibling packet.
