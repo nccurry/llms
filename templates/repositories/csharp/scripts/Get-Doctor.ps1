@@ -17,8 +17,8 @@ $root = Split-Path -Parent $PSScriptRoot
 
 $missing = @()
 if (Get-Command git -CommandType Application -ErrorAction SilentlyContinue) {
-    $gitRoot = & git -C $root rev-parse --show-toplevel 2>$null
-    if ($LASTEXITCODE -eq 0 -and $gitRoot -and (Resolve-Path -LiteralPath $gitRoot).Path -eq $root) {
+    $gitPrefix, $insideWorkTree = & git -C $root rev-parse --show-prefix --is-inside-work-tree 2>$null
+    if ($LASTEXITCODE -eq 0 -and !$gitPrefix -and $insideWorkTree -eq 'true') {
         $branch = & git -C $root symbolic-ref --quiet --short HEAD
         $branchStatus = $LASTEXITCODE
         if ($branchStatus -gt 1) { throw 'Unable to read the Git branch. Run git status to inspect this checkout.' }

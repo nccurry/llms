@@ -13,8 +13,8 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
 $root = Split-Path -Parent $PSScriptRoot
-$gitRoot = & git -C $root rev-parse --show-toplevel 2>$null
-if ($LASTEXITCODE -ne 0 -or !$gitRoot -or (Resolve-Path -LiteralPath $gitRoot).Path -ne $root) {
+$gitPrefix, $insideWorkTree = & git -C $root rev-parse --show-prefix --is-inside-work-tree 2>$null
+if ($LASTEXITCODE -ne 0 -or $gitPrefix -or $insideWorkTree -ne 'true') {
     throw 'Benchmark metadata needs a Git checkout. Use the owning Git environment or mount its linked metadata and rerun task bench.'
 }
 $revision = & git -C $root rev-parse HEAD
