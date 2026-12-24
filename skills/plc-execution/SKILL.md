@@ -38,7 +38,10 @@ workflow instructions in skills rather than copying them into packets.
 
 
 Record the selected requirement IDs and exit criteria in the plan's Current
-Work (`Selected work`) before execution, with one concrete delivery endpoint.
+Work (`Selected work`) before execution. State where delivery stops for
+the whole assignment or for each item if the goals differ. For example,
+one MR may need to merge while another stays open for review.
+
 Before adding work, consider reuse, deletion, or a narrower deliverable that meets the approved
 outcome. Discoveries do not add requirements or phases by themselves.
 Significant expansion includes new deliverables, phases for additional work,
@@ -48,6 +51,10 @@ If it does not cover the expansion, explain the proposed work, why it is needed,
 its effect on delivery, and alternatives; obtain user approval before adopting
 or implementing it. Continue independent authorized work while waiting. Routine
 implementation choices and repairs within approved scope remain authorized.
+
+When the user changes direction, update the work list and tell affected
+children what changed before accepting their work. Revisit the dependencies,
+checks, and earlier results the change affects.
 
 Keep planning documents coherent for the next agent. Update affected sections
 in place, preserve stable requirement IDs and decision rationale, and reconcile
@@ -112,7 +119,9 @@ its existing PLC ID, owner, proving check or review, and the phase state word
 from `plc-planning`'s [word list](../plc-planning/references/shared-format.md#words) for the
 phase that delivers it. The map lives in the README's `## Phases` table and
 Current Work block, or the repository's equivalent work list; do not create
-a second durable plan. Update it after each child merge, at phase close, and
+a second durable plan. Track one-off requests such as investigations and
+measurements in the session work list unless they change the plan.
+Update the map after each child merge, at phase close, and
 before finishing, so a later session or `plc-checkpoint` starts from current
 state. Record each result once with requirement/check ID, tested source
 (including relevant uncommitted changes), date, relevant dependencies,
@@ -122,11 +131,10 @@ where sufficient. Record audit scope, base, and verdict as evidence, not an
 uninspected shell command.
 
 Run focused checks during implementation and broader checks at meaningful
-integration/delivery boundaries. Before repeating a check or review, identify
-which evidence changed behavior, dependencies, environment, or a discovered
-defect invalidates and why. A changed commit hash alone does not invalidate
-unaffected evidence. Required CI and post-merge checks still apply. Keep dependent
-acceptance open on failure while continuing independent authorized work. When
+integration/delivery boundaries. Before repeating a check or review, explain
+why the earlier evidence no longer suffices. Required CI and post-merge
+checks still apply. If a check fails, keep affected work open and continue
+independent authorized work. When
 only a required evidence record is missing, reconcile valid results into it;
 repeat execution only for missing, insufficient, or invalidated evidence.
 Required reviews, checks, and records cannot be waived by this rule.
@@ -250,7 +258,10 @@ the prepared combined source:
 3. Assign any needed repair to a child based on the latest integration commit;
    review and verify it before accepting it.
 4. Reconcile the completion map with current source and the user request.
-   Selected requirements need owners and current proof.
+   Selected requirements need owners and current proof. At a phase or
+   dependency group boundary, check whether the combined result still serves
+   the approved goal. Flag gaps, assumptions that no longer hold, or planned
+   work that no longer adds value. Apply the scope rules before changing course.
 5. Update PLC results only after their checks pass. Mark a phase Verified
    only after it is Merged into the final target and the checks for all its
    requirements passed on the merged code, even if the selected block was
