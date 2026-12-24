@@ -1,0 +1,28 @@
+[vars]
+mise_version = "2026.11.12"
+mise_sha256_linux_x64 = "9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
+mise_sha256_windows_x64 = "706fecc47fba7e4da63f59dccd3262502c59e4699035548f1113df95fcfca96e"
+mise_sha256_windows_exe = "b3ee11b9e33e22e982070bfbbbd31c31dada01b8f9f01dbe3566b80170e961a4"
+mise_sha256_windows_shim = "0eb15bdbaab789c7ba3bd24f7043999133d3be8e34762bb8402a971dce7722d9"
+
+[settings]
+activate_aggressive = true
+auto_install = false
+exec_auto_install = false
+not_found_auto_install = false
+not_found_system_fallback = false
+lockfile_platforms = ["linux-x64", "windows-x64"]
+idiomatic_version_file_enable_tools = ["rust"]
+
+[env]
+CARGO_HOME = "{{ env.STARTER_CARGO_HOME | default(value=xdg_data_home ~ '/mise/starter-rust/cargo') }}"
+RUSTUP_HOME = "{{ env.STARTER_RUSTUP_HOME | default(value=xdg_data_home ~ '/mise/starter-rust/rustup') }}"
+
+[tools]
+task = "3.54.0"
+cargo-deny = "0.22.3"
+powershell = "7.6.7"
+shellcheck = "0.11.0"
+shfmt = "3.15.0"
+actionlint = "1.7.12"
+lychee = "0.24.2"

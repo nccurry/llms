@@ -1,0 +1,2 @@
+# Use the default RustSec database. Set db-urls and db-path to test a mirror.
+[advisories]
