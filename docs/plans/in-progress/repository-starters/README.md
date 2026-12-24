@@ -6,22 +6,19 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-24, `main` at `fe35d4f`
-- Selected work: P3 at 870de95. Sol owns Rust and C# separately for REQ-001 through REQ-009 and REQ-011 through REQ-013. The parent owns FIX-001 through FIX-005, FIX-007 through FIX-010 and FIX-012 through FIX-014 on the combined copies. Integrate locally on ncurry/starters-p3 for review before delivery to main.
-- Next action: Qualify both new copies against the Go command contract.
+- Last updated: 2026-12-24, `main` at `870de95`
+- Selected work: P3 covers REQ-001 through REQ-009 and REQ-011 through REQ-013. The Rust and C# starters are integrated locally on `ncurry/starters-p3`.
+- Next action: Review P3 for delivery to main. Recheck the template tree and host discovery after merging.
 - Blocker: None
 - Depends on: None
-- Current state: P1 and P2 are verified on main at `fe35d4f`. Native, container and GitHub checks passed, including deliberate failures. GitLab CI Lint passed the expanded configuration and rejected a missing include.
-- Resume check: `git ls-files templates` should show the agent templates and the Go starter. Compare the Go catalog with the pilot evidence in IMPLEMENTATION_PLAN.md.
+- Current state: P1 and P2 are verified on main. P3 passed native, container and provider checks. See [qualification results](IMPLEMENTATION_PLAN.md#rust-and-c-qualification).
+- Resume check: Compare `git rev-parse HEAD:templates` with `815e464a57a0d2b82d1df454224a20c50e316494` and inspect `git diff main...HEAD -- templates`.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p3 | ncurry/starters-p3 from 870de95 | @nccurry | In progress — integration for main |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/rust | ncurry/starter-rust from 072c083 | Sol | In progress — Rust for main via integration |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/csharp | ncurry/starter-csharp from 072c083 | Sol | In progress — C# for main via integration |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/review-p3 | Detached at 59f2944 | @nccurry | In progress — combined review for main via integration |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p3 | ncurry/starters-p3 from 870de95 | @nccurry | Implemented — review until delivery to main or release |
 
 ## Phases
 
@@ -29,7 +26,7 @@ Where the work lives:
 | --- | --- | --- | --- |
 | P1 | Prove the copy and development loop with Go | @nccurry | Verified — `fe35d4f`, [native checks](IMPLEMENTATION_PLAN.md#native-evidence) and [final review](IMPLEMENTATION_PLAN.md#final-review) |
 | P2 | Run the Go checks in the devcontainer and CI | @nccurry | Verified — `fe35d4f`, [container, GitHub and GitLab checks](IMPLEMENTATION_PLAN.md#provider-evidence) |
-| P3 | Apply the contract to Rust and C# | @nccurry | In progress |
+| P3 | Apply the contract to Rust and C# | @nccurry | Implemented — `7dc1330`, [qualification results](IMPLEMENTATION_PLAN.md#rust-and-c-qualification) |
 | P4 | Exercise a packaged Godot C# game | @nccurry | Planned |
 | P5 | Qualify all copies and pilot incremental adoption | @nccurry | Planned |
 
@@ -50,3 +47,4 @@ The requirements and their checks are in [SRD.md](SRD.md).
 - 2026-12-24 Integrated the Go pilot and removed the implementation, guide and review checkouts. See [qualification results](IMPLEMENTATION_PLAN.md#go-pilot-review-and-qualification).
 - 2026-12-24 Completed the remaining P2 provider check with GitLab CI Lint. P1 and P2 await delivery to main.
 - 2026-12-24 Delivered P1 and P2 in `fe35d4f`. The merged tree matched the tested candidate. Host PowerShell analysis and the strict packet check passed.
+- 2026-12-24 Integrated P3 locally. The implementation and review checkouts were removed. The two source branches remain local. @nccurry retains the campaign logs and local test caches under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output` for review until delivery.
