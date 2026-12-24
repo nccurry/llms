@@ -210,3 +210,17 @@ The reviewed candidate `9d5d954` contains templates tree `e44d8da`. Each pilot u
 - The review kept one scene, one simulation and the existing Task surface. No additional framework, package or setup command was needed. The host passed `task check` and the strict packet check.
 
 The merge in `f892395` preserved the tested templates subtree `e44d8da`. P5 remains planned.
+
+## P5 qualification and adoption
+
+### Adoption pilot
+
+The [adoption guide](../../../../templates/repositories/ADOPTION.md) adds a capability checklist and one worked example. In a disposable Windows repository, the build accepted both `stable` and the typo `porview`. Only the CI script checked the release channel. The pilot added `task check` and changed `ci.ps1` to call it. The build and validator stayed unchanged.
+
+| Command | Before, valid then invalid | After, valid then invalid then restored |
+| --- | --- | --- |
+| `pwsh -NoProfile -File ./build.ps1` | 0, 0 | 0, 0, 0 |
+| `task check` | Unavailable | 0, 201, 0 |
+| `pwsh -NoProfile -File ./ci.ps1` | 0, 7 | 0, 201, 0 |
+
+The build always printed `built out/release.txt` with CRLF, left stderr empty and wrote `release built` with LF. Task wrapped the validator's exit 7 as 201. Both entry points preserved the diagnostic naming the typo and both allowed values. Only **Commands** moved from gap to proven. The CI entry ran locally. No existing project changed. FIX-011 used `a9a58bc`, `26c938d`, `b2fdf5d`, `990c2d5` and `b75656b` in the disposable history. The restored tree matched the adopted one.

@@ -7,7 +7,7 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 - Status: In progress
 - Owner: @nccurry
 - Last updated: 2026-12-24, P5 started from `87b6889`
-- Selected work: P5 covers REQ-001 through REQ-013. Sol owns the adoption checklist and FIX-011. A second Sol worker checks Windows. The parent owns integrated FIX-001 through FIX-010 and FIX-012 through FIX-014 and independent review. Deliver the tested copies, checklist and pilot results locally on `ncurry/starters-p5` for review before merging to main.
+- Selected work: P5 covers REQ-001 through REQ-013. The guide and FIX-011 pilot are integrated. Windows qualification is recorded separately. The parent owns integrated FIX-001 through FIX-010 and FIX-012 through FIX-014 and independent review. Deliver the tested copies, checklist and pilot results locally on `ncurry/starters-p5` for review before merging to main.
 - Next action: Verify each standalone copy, the first edit, linked worktrees and the disposable adoption pilot.
 - Blocker: None
 - Depends on: P1 through P4 on main, templates tree `e44d8da`.
@@ -19,7 +19,6 @@ Where the work lives:
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
 | C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p5 | ncurry/starters-p5 from 87b6889 | @nccurry | In progress — P5 integration for main |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/adoption | ncurry/starters-adoption from P5 setup | Sol | In progress — guide and pilot for P5 |
 | C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/windows5 | ncurry/starters-windows5 from P5 setup | Sol | In progress — disposable Windows qualification for P5 |
 
 The parent owns pilot output under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output/p5` and Linux trials under `/home/ncc/llms-wt/repository-starters/_output/p5-87b6889` until the results are recorded. Earlier tool caches are shared dependencies.
