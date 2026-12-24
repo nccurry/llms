@@ -38,7 +38,10 @@ workflow instructions in skills rather than copying them into packets.
 
 
 Record the selected requirement IDs and exit criteria in the plan's Current
-Work (`Selected work`) before execution, with one concrete delivery endpoint.
+Work (`Selected work`) before execution. State where delivery stops for
+the whole assignment or for each item if the goals differ. For example,
+one MR may need to merge while another stays open for review.
+
 Before adding work, consider reuse, deletion, or a narrower deliverable that meets the approved
 outcome. Discoveries do not add requirements or phases by themselves.
 Significant expansion includes new deliverables, phases for additional work,
@@ -48,6 +51,10 @@ If it does not cover the expansion, explain the proposed work, why it is needed,
 its effect on delivery, and alternatives; obtain user approval before adopting
 or implementing it. Continue independent authorized work while waiting. Routine
 implementation choices and repairs within approved scope remain authorized.
+
+When the user changes direction, update the work list and tell affected
+children what changed before accepting their work. Revisit the dependencies,
+checks, and earlier results the change affects.
 
 Keep planning documents coherent for the next agent. Update affected sections
 in place, preserve stable requirement IDs and decision rationale, and reconcile
@@ -112,7 +119,9 @@ its existing PLC ID, owner, proving check or review, and the phase state word
 from `plc-planning`'s [word list](../plc-planning/references/shared-format.md#words) for the
 phase that delivers it. The map lives in the README's `## Phases` table and
 Current Work block, or the repository's equivalent work list; do not create
-a second durable plan. Update it after each child merge, at phase close, and
+a second durable plan. Track one-off requests such as investigations and
+measurements in the session work list unless they change the plan.
+Update the map after each child merge, at phase close, and
 before finishing, so a later session or `plc-checkpoint` starts from current
 state. Record each result once with requirement/check ID, tested source
 (including relevant uncommitted changes), date, relevant dependencies,
@@ -122,11 +131,10 @@ where sufficient. Record audit scope, base, and verdict as evidence, not an
 uninspected shell command.
 
 Run focused checks during implementation and broader checks at meaningful
-integration/delivery boundaries. Before repeating a check or review, identify
-which evidence changed behavior, dependencies, environment, or a discovered
-defect invalidates and why. A changed commit hash alone does not invalidate
-unaffected evidence. Required CI and post-merge checks still apply. Keep dependent
-acceptance open on failure while continuing independent authorized work. When
+integration/delivery boundaries. Before repeating a check or review, explain
+why the earlier evidence no longer suffices. Required CI and post-merge
+checks still apply. If a check fails, keep affected work open and continue
+independent authorized work. When
 only a required evidence record is missing, reconcile valid results into it;
 repeat execution only for missing, insufficient, or invalidated evidence.
 Required reviews, checks, and records cannot be waived by this rule.
@@ -140,7 +148,9 @@ concurrent writers need isolation. Never switch an unrelated checkout or reuse
 a folder for a different branch.
 
 Choose and record the integration route, target branch, worktree, and base
-before dispatch. Follow the user's choice, then established repository/session
+before dispatch. For remote delivery, check the
+[merge policy](../plc-mr-review/references/merge-policy.md) before choosing
+between direct and MR integration. Follow the user's choice, then established repository/session
 conventions. Ask if a material integration choice remains unresolved.
 When starting a new integration from main, the parent runs
 [Sync main](../plc-feature-start/SKILL.md#sync-main) once before creating
@@ -151,9 +161,7 @@ whether final delivery is local or remote before selecting its cleanup proof ref
 - Direct integration: the parent merges child branches into the chosen target.
 - MR/PR integration: branches receive host review and CI. Read
   [the MR procedure](references/merge-request-integration.md) when this route
-  applies, including its review, comment-resolution, and CI gates. Use
-  [merge policy](../plc-mr-review/references/merge-policy.md) to choose how
-  to merge and when to push. When you
+  applies, including its review, comment-resolution, and CI gates. When you
   open an MR for a phase, consider adding its row and the description's
   `Plan:` line, as `plc-planning`'s
   [Merge requests](../plc-planning/references/shared-format.md#merge-requests) rule suggests.
@@ -254,7 +262,10 @@ the prepared combined source:
 4. Reconcile handoffs and the completion map with current source, the user
    request, and the selected PLC requirements. Every selected requirement
    needs an owner and current proof. Verify behavior that depends on multiple
-   contributions on the combined tree.
+   contributions on the combined tree. At each phase or dependency group
+   boundary, check whether the combined result still serves
+   the approved goal. Flag gaps, assumptions that no longer hold, or planned
+   work that no longer adds value. Apply the scope rules before changing course.
 5. Update PLC results only after their checks pass. Mark a phase Verified
    only after it is Merged into the final target and the checks for all its
    requirements passed on the merged code, even if the selected block was

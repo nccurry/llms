@@ -7,6 +7,20 @@ description: Check completed implementation against the PLC document or plan gui
 
 If the current work has no guiding PLC document or plan, report `not applicable`.
 
-Otherwise, read the plan and the implementation in the audit scope. For each requirement, design choice, and phase whose state word comes after In progress in `plc-planning`'s word list, or that is included in the work completed so far, check that the code and tests match it. Report missing, partial, or conflicting work with the plan reference and implementation evidence. Do not treat planned future work as a gap.
+Identify the plan version and phases in scope. Cover work completed so far,
+including finished parts of an ongoing phase and phases beyond In progress
+in `plc-planning`'s word list. Leave future work out.
 
-Identify the plan version and completed phases checked. Map relevant requirements to implementation and verification evidence, distinguishing implemented, verified, incomplete, and conflicting work. Keep acceptance pending when required integration evidence is pending. Completing an assigned requirement is acceptance evidence, not an audit discovery. If the plan or implementation evidence is unavailable, name the blind spot. Return findings to `audit-codebase` using its severity and confidence rules; leave the aggregate verdict to that skill.
+- Match each relevant requirement and design decision to the code and tests.
+  Report missing, partial, or conflicting work with evidence from both.
+- Check the reverse too. Flag significant changes in behavior or complexity
+  that the approved work does not justify. Allow routine implementation choices.
+- Across MRs, check that the parts work together and preserve earlier
+  guarantees. Look for gaps that individual MR reviews could miss.
+- Say what the evidence proves for each requirement. Distinguish implemented
+  from verified. Keep acceptance open when a required integration check is
+  pending. Name any missing plan, source, or evidence.
+
+Meeting a requirement is acceptance evidence, not an audit finding.
+Use `audit-codebase`'s severity and confidence rules and leave the overall
+verdict to that skill.

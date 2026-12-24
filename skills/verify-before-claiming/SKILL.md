@@ -11,7 +11,15 @@ validation, and the current plan for its requirements. A plan, MR description,
 child report, or old test run does not prove that the current code passes.
 
 - Check the relevant source or run the smallest useful check before stating a
-  material result. Keep the revision or other scope of the evidence clear.
+  material result. Ask whether the check could catch the failure you care
+  about. Before relying on an empty result, confirm the check ran over the
+  intended inputs. When the decision matters, try a known match if practical.
+- For counts, timings, and comparisons, check what was measured, the units,
+  and what was excluded. Explain differences that affect the comparison.
+  Label estimates.
+- Reuse earlier results when they still apply. If the source, inputs,
+  dependencies, environment, or requirements changed, identify which
+  conclusions need fresh evidence. Keep the original test revision clear.
 - Separate what you observed from what you infer. State an inference as an
   inference when direct proof is unavailable.
 - If a write, push, merge, or removal has an unknown result, inspect the
@@ -31,6 +39,10 @@ child report, or old test run does not prove that the current code passes.
   evidence. Do not turn a missing log into a claim that a test passed or failed.
 - When sources disagree, inspect the source that governs the question. Surface
   any unresolved conflict that changes the work or its acceptance.
+
+Before calling substantial work complete, reread the request and later
+changes. Check each requested outcome and constraint against what you
+delivered. Finish any missing authorized work or explain what prevents it.
 
 Give enough evidence for another person to check important conclusions, such as
 a file and revision, a command and result, or a CI job. Ordinary local coding

@@ -78,9 +78,9 @@ and integration branches, in the campaign folder or anywhere else
 Use the user's words, then the plan's recorded route, then the repo's
 `AGENTS.md` convention.
 
-Read [merge policy](../plc-mr-review/references/merge-policy.md) before
-choosing how to merge and when to push. Use it to account for dependent
-branches and CI cost without delaying small, useful changes.
+Check the [merge route](../plc-mr-review/references/merge-policy.md#follow-the-merge-route)
+before any remote delivery. If a queue is required, use the PR/MR route
+within the user's authorization. Leave local-only work local.
 
 - **Direct:** merge in a checkout made for it, never in the user's primary
   checkout, which may be dirty, on another branch, or hold their own
@@ -101,10 +101,8 @@ branches and CI cost without delaying small, useful changes.
   [merge-request-integration](../plc-execution/references/merge-request-integration.md).
   Use `create-mr-description` to draft or refresh each description before
   opening it and after the source, target, or checks change.
-  Do what the user asks: merge now ("merge it"), set the host's
-  merge-when-pipeline-succeeds or auto-merge so it merges once CI is green
-  ("merge it when green"), or, by default, leave it ready for review, and
-  say so. Until the merge happens, treat it as left open.
+  Follow [the requested merge timing](../plc-mr-review/SKILL.md#5-leave-it-ready-or-merge-when-asked).
+  Treat scheduled and queued reviews as open until they merge.
 
 If the user is wrapping up for now, deliver the parts covered by the
 requested route and its checks. Record the remaining work so the next
