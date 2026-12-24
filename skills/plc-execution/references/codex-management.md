@@ -20,42 +20,26 @@ integration. A reported PASS or passing CI does not replace that review.
 
 ## Choose child models
 
-Use the manager and worker model IDs named by the wrapper. Before dispatch
-and acceptance, verify the active parent from runtime information; recheck
-on follow-up turns and after recovery. A requested ID does not prove which
-model ran. If the parent differs, ask the user to select the required manager
-through the host's supported model controls. Do not claim that loading a skill
-switches the parent or launch a separate CLI session to bypass model controls.
-If runtime information cannot establish the model, report that limit before
-dependent dispatch or acceptance. Pause those steps until selection is verified.
-
-Use the wrapper's worker and effort for implementation and repairs. Keep the
-selected pair across phases and compaction unless the user changes it. Serious
-defects receive evidence-based repair and renewed parent review under that
-same pair; these managed variants have no automatic escalation.
+Use the wrapper's exact manager ID, worker ID, and worker effort unless the
+user specifies otherwise. Ask for a switch only if the host explicitly
+reports a conflicting active manager for this turn. If the exact version
+is unknown, continue without claiming a mismatch or a verified match.
+`list_agent_models` lists child options and cannot identify the active manager.
+Keep the selected pair across phases, repairs, and recovery.
 
 Use bounded subagents rather than user-facing tasks. Keep tightly coupled work
 together. The parent owns delegation and may finish small remaining changes
 under the same checks. Tell children not to spawn further agents.
 
-With `collaboration.spawn_agent`, set the prescribed `model`,
+With `collaboration.spawn_agent`, pass the exact prescribed `model`,
 `reasoning_effort`, and `fork_turns="none"`; a full-history fork inherits the
 parent's model. Supply the base skill's complete assignment, absolute working
 skill paths and load instructions, audit coverage, and decision rules because
-the child has no inherited history.
-
-Use the newest available version within each selected family, respecting any
-user-pinned version. The wrapper records the IDs available when it was written;
-check the live dispatch schema before work and update the selection if a newer
-version of that same family is available. Keep the parent's configured effort
-unless the user requests a change. Record requested and actual models/effort,
-and label unavailable runtime information as unknown.
-
-Check the dispatch schema. If the required model/effort is unavailable, report
-it and ask for an alternative before affected dispatch. Do not silently use a
-different model or claim unsupported settings. These prescriptions apply to
-implementation and repair children; audit reviewers inherit the parent's
-current model unless the user separately prescribes a reviewer model.
+the child has no inherited history. If the host rejects the selected model or
+effort, report the error and ask for an alternative. Do not silently substitute.
+Audit reviewers inherit the parent's model unless the user specifies another.
+Keep the parent's configured effort unless the user requests a change. Record
+requested and actual models when exposed; otherwise label actual models unknown.
 
 ## Strict handoff audit
 
