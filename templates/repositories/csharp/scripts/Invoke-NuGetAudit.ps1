@@ -13,7 +13,7 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
 $dotnetArgs = @('restore', $Solution, '--configfile', 'NuGet.Config', '--locked-mode',
-    '--force-evaluate', '--no-http-cache', "-maxcpucount:$env:STARTER_BUILD_JOBS",
+    '--force', '--no-http-cache', "-maxcpucount:$env:STARTER_BUILD_JOBS",
     '-p:NuGetAudit=true', '-p:NuGetAuditMode=all', '-p:NuGetAuditLevel=low')
 $diagnostics = & dotnet @dotnetArgs 2>&1
 $code = $LASTEXITCODE

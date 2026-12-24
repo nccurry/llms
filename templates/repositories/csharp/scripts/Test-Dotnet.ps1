@@ -17,6 +17,7 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
+$dotnet = (Get-Command dotnet -CommandType Application -TotalCount 1).Source
 
 $folder = if ($Suite -eq 'e2e') { 'e2e' } else { 'test' }
 $artifactRoot = Join-Path (Split-Path -Parent $PSScriptRoot) "artifacts/$folder"
@@ -28,7 +29,7 @@ $dotnetArgs = @('test', $Solution, '--no-restore', '-c', 'Release', "-maxcpucoun
 if ($Suite -eq 'e2e') {
     $env:STARTER_E2E_BINARY = (Resolve-Path -LiteralPath $Binary).Path
     $env:STARTER_E2E_REPORTS = $runPath
-    $env:STARTER_E2E_DOTNET = (Get-Command dotnet -CommandType Application).Source
+    $env:STARTER_E2E_DOTNET = $dotnet
     $dotnetArgs += @('--no-build', '--filter', 'Suite=E2E')
     $rerun = 'task test:e2e'
 }
@@ -40,7 +41,7 @@ else {
 $dotnetArgs += @('--', 'RunConfiguration.TreatNoTestsAsError=true',
     "RunConfiguration.MaxCpuCount=$env:STARTER_TEST_HOSTS", "xUnit.MaxParallelThreads=$env:STARTER_TEST_THREADS")
 "$Suite workers: BUILD_JOBS=$env:STARTER_BUILD_JOBS TEST_HOSTS=$env:STARTER_TEST_HOSTS TEST_THREADS=$env:STARTER_TEST_THREADS"
-& dotnet @dotnetArgs
+& $dotnet @dotnetArgs
 $code = $LASTEXITCODE
 if ($code -ne 0) {
     [Console]::Error.WriteLine("The $Suite suite failed. Rerun $rerun. Reports: $runPath")

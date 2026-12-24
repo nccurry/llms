@@ -12,8 +12,9 @@ print one greeting to stdout and exit zero with empty stderr. A missing name
 prints usage to stderr, leaves stdout empty and exits 2. Each invocation runs
 the published DLL using the pinned .NET host, with a fresh profile and no
 inherited credentials. It can run without network access after setup and
-build. The test gives each invocation five seconds and stops a running process
-tree on timeout or cancellation. It allows up to one second to drain output.
+build. The test gives each invocation five seconds and stops the process
+tree on timeout or cancellation. It uses a process group on Linux and a Job
+Object on Windows. It allows up to one second to drain output.
 
 The required suites run through VSTest with the xUnit v3 adapter. Unit tests
 exclude the `Suite=E2E` trait and the end-to-end suite selects it. An empty test

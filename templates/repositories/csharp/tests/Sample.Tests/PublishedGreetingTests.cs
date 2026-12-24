@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 using System.Text;
 using Xunit;
 
@@ -49,6 +50,11 @@ public sealed class PublishedGreetingTests
                 startInfo.Environment["SystemRoot"] = Environment.GetEnvironmentVariable("SystemRoot");
             }
 
+            if (OperatingSystem.IsLinux())
+            {
+                ProductProcess.IsolateOnLinux(startInfo);
+            }
+
             int exitCode = await RunProduct(startInfo, stdoutPath, stderrPath, statusPath, testCancellation);
             var stdout = await File.ReadAllTextAsync(stdoutPath, Encoding.UTF8, testCancellation);
             var stderr = await File.ReadAllTextAsync(stderrPath, Encoding.UTF8, testCancellation);
@@ -73,9 +79,27 @@ public sealed class PublishedGreetingTests
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(testCancellation, timeout.Token);
         using var capture = new CancellationTokenSource();
+        using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, context =>
+        {
+            context.Cancel = true;
+            stop.Cancel();
+        });
+        using var terminate = OperatingSystem.IsLinux()
+            ? PosixSignalRegistration.Create(PosixSignal.SIGTERM, context =>
+            {
+                context.Cancel = true;
+                stop.Cancel();
+            })
+            : null;
+        using var job = ProductProcess.CreateWindowsJob();
 
         stop.Token.ThrowIfCancellationRequested();
         using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Unable to start the published application.");
+        if (OperatingSystem.IsWindows() && job is not null)
+        {
+            ProductProcess.AttachToWindowsJob(process, job);
+        }
+
         var completion = Task.WhenAll(
             process.WaitForExitAsync(capture.Token),
             process.StandardOutput.BaseStream.CopyToAsync(stdout, capture.Token),
@@ -86,10 +110,7 @@ public sealed class PublishedGreetingTests
         }
         catch (OperationCanceledException) when (stop.IsCancellationRequested)
         {
-            if (!process.HasExited)
-            {
-                process.Kill(entireProcessTree: true);
-            }
+            ProductProcess.Stop(process, job);
 
             var reason = timeout.IsCancellationRequested ? "Application exceeded its 5-second deadline." : "Application check was cancelled.";
             await File.WriteAllTextAsync(statusPath, reason, CancellationToken.None);
@@ -106,6 +127,13 @@ public sealed class PublishedGreetingTests
             throw new TimeoutException($"{reason} See {statusPath}.");
         }
 
+        catch
+        {
+            ProductProcess.Stop(process, job);
+            throw;
+        }
+
+        ProductProcess.Stop(process, job);
         await File.WriteAllTextAsync(statusPath, $"Exit code: {process.ExitCode}{Environment.NewLine}", testCancellation);
         return process.ExitCode;
     }

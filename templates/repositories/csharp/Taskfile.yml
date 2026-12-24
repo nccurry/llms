@@ -56,7 +56,7 @@ tasks:
       - task: workers
       - '{{.MISE}} lock --check'
       - '{{.PWSH}} scripts/Test-PackageLocks.ps1 -Solution {{.SOLUTION}}'
-      - '{{.DOTNET}} restore {{.SOLUTION}} --configfile NuGet.Config --locked-mode --force-evaluate "-maxcpucount:$STARTER_BUILD_JOBS"'
+      - '{{.DOTNET}} restore {{.SOLUTION}} --configfile NuGet.Config --locked-mode --force "-maxcpucount:$STARTER_BUILD_JOBS"'
 
   format:
     desc: Format C#, Bash and PowerShell source
@@ -152,8 +152,8 @@ tasks:
   sdk:
     internal: true
     preconditions:
-      - sh: '{{.DOTNET}} --version'
-        msg: The pinned .NET SDK is missing or does not match global.json. Run task setup.
+      - sh: '{{.PWSH}} scripts/Test-DotnetSdk.ps1'
+        msg: The pinned .NET SDK failed validation. Run task doctor for the diagnostic.
 
   workers:
     internal: true

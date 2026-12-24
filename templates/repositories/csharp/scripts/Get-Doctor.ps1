@@ -42,14 +42,14 @@ $mise = Join-Path $root ".tools/bin/mise$(if ($IsWindows) { '.exe' })"
 $version = & $mise --version
 if ($LASTEXITCODE -ne 0 -or !$version) { throw 'Unable to read the mise version. Rerun bootstrap to repair mise.' }
 "mise: $version"
+& (Join-Path $PSScriptRoot 'Test-DotnetSdk.ps1') -Report
 $tools = [ordered]@{
-    task            = '--version'
-    dotnet          = '--version'
-    pwsh            = '--version'
-    shellcheck      = '--version'
-    shfmt           = '--version'
-    actionlint      = '--version'
-    lychee          = '--version'
+    task       = '--version'
+    pwsh       = '--version'
+    shellcheck = '--version'
+    shfmt      = '--version'
+    actionlint = '--version'
+    lychee     = '--version'
 }
 foreach ($tool in $tools.Keys) {
     $path = & $mise which $tool 2>$null
