@@ -88,6 +88,7 @@ public sealed class HeadlessGameTests
                 const int initialCount = 0;
                 const int expectedCount = 1;
                 Assert.Equal(initialCount, json.RootElement.GetProperty("before").GetInt32());
+                Assert.Equal(initialCount.ToString(CultureInfo.InvariantCulture), json.RootElement.GetProperty("initialDisplay").GetString());
                 Assert.Equal(expectedCount, json.RootElement.GetProperty("after").GetInt32());
                 Assert.Equal(expectedCount.ToString(CultureInfo.InvariantCulture), json.RootElement.GetProperty("display").GetString());
             }

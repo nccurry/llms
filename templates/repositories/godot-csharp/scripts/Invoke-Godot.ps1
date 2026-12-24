@@ -16,8 +16,14 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 . (Join-Path $PSScriptRoot 'GodotTools.ps1')
 
-$editor = Get-GodotEditor
-Set-GodotProfile
+Get-GodotEditor | Out-Null
+$env:XDG_DATA_HOME = $GodotProfile
+$env:XDG_CONFIG_HOME = $GodotProfile
+$env:XDG_CACHE_HOME = $GodotProfile
+if ($IsWindows) {
+    $env:APPDATA = $GodotProfile
+    $env:LOCALAPPDATA = $GodotProfile
+}
 $project = Join-Path (Split-Path -Parent $PSScriptRoot) 'game'
 $editorArgs = @('--path', $project)
 switch ($Mode) {
@@ -30,11 +36,8 @@ switch ($Mode) {
     }
 }
 
-# The Windows console wrapper forwards editor diagnostics for terminal commands.
-if ($IsWindows -and $Mode -ne 'Run') {
-    $editor = $GodotConsole
-}
-& $editor @editorArgs
+# The Windows console wrapper waits for Godot and forwards its diagnostics.
+& $GodotConsole @editorArgs
 $code = $LASTEXITCODE
 if ($code -ne 0) {
     [Console]::Error.WriteLine("Godot $Mode failed. Review its diagnostic and rerun task ci.")

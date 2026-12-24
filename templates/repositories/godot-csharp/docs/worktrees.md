@@ -13,7 +13,7 @@ cd "../linked trial"
 Doctor identifies the current root and Git revision when Git metadata is
 accessible. Tool downloads can be shared. Built executables, run profiles and
 reports live under the active checkout, so builds in a sibling can proceed
-independently.
+independently. Run one Godot build or export at a time in each checkout.
 
 On a Linux Docker host, open a trusted local linked checkout in the
 devcontainer by mounting the common Git directory at the same absolute path.

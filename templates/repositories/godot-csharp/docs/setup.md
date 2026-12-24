@@ -6,8 +6,8 @@
   devcontainer uses Debian trixie. Install Bash, Git, curl, GNU core utilities,
   util-linux, ICU and OpenSSL.
 - On Windows x64, use Git, `curl.exe` and either Windows PowerShell 5.1 or
-  PowerShell 7 to start bootstrap. The pins include a native Windows Lychee
-  binary.
+  PowerShell 7 to start bootstrap. The mise .NET installer also needs
+  Windows PowerShell on PATH.
 
 First setup needs network access for tool installation and dependency restore.
 
@@ -47,7 +47,9 @@ on PATH. Replace the solution name if you renamed the project.
 dotnet restore Sample.slnx --configfile NuGet.Config --force-evaluate "-p:RestoreLockedMode=false"
 ```
 
-Review each changed `packages.lock.json`. Run `task deps:restore` to fetch
+Review each changed `packages.lock.json`. If game or Core dependencies
+changed, [refresh the export locks](#godot-setup-and-updates) as well.
+Run `task deps:restore` to fetch
 the recorded dependencies and `task deps:check` to verify them. Both use
 locked mode and share the same checks.
 
