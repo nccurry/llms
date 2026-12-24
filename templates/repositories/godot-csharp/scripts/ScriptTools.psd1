@@ -1,0 +1,10 @@
+@{
+    PSScriptAnalyzer = @{
+        Version = '1.25.0'
+        SHA256  = '14E634C828EB98EFB9F40B2918BA90F139ED5ECCDF663A2A747736D996995D60'
+    }
+    Pester           = @{
+        Version = '5.7.1'
+        SHA256  = '4A27904C6814A5FBE4758F8E49861F6A1994AEE77B71165A5C43C0371BA6C580'
+    }
+}
