@@ -6,22 +6,21 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-24, P5 started from `87b6889`
-- Selected work: P5 covers REQ-001 through REQ-013. The guide and FIX-011 pilot are integrated. Windows qualification is recorded separately. The parent owns integrated FIX-001 through FIX-010 and FIX-012 through FIX-014 and independent review. Deliver the tested copies, checklist and pilot results locally on `ncurry/starters-p5` for review before merging to main.
-- Next action: Verify each standalone copy, the first edit, linked worktrees and the disposable adoption pilot.
+- Last updated: 2026-12-24, P5 integrated locally
+- Selected work: P5 covers REQ-001 through REQ-013 across all four starters and the adoption guide.
+- Next action: Review the P5 branch before delivery to main. Confirm the merged templates and repeat checks affected by any intervening changes.
 - Blocker: None
 - Depends on: P1 through P4 on main, templates tree `e44d8da`.
-- Current state: The four starters are ready for combined qualification. See the [final P4 review](IMPLEMENTATION_PLAN.md#p4-and-dependency-refresh-final-review).
-- Resume check: Confirm the starter directories match the reviewed revision before reusing results.
+- Current state: P5 is implemented on `ncurry/starters-p5`. See [qualification and adoption](IMPLEMENTATION_PLAN.md#p5-qualification-and-adoption).
+- Resume check: Compare `git rev-parse HEAD:templates` with `ac38be259e25b52ec953dcda1eec854d91996053`.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p5 | ncurry/starters-p5 from 87b6889 | @nccurry | In progress — P5 integration for main |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/windows5 | ncurry/starters-windows5 from P5 setup | Sol | In progress — disposable Windows qualification for P5 |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p5 | ncurry/starters-p5 from 87b6889 | @nccurry | Locked for review until delivery to main or release |
 
-The parent owns pilot output under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output/p5` and Linux trials under `/home/ncc/llms-wt/repository-starters/_output/p5-87b6889` until the results are recorded. Earlier tool caches are shared dependencies.
+@nccurry retains P5 receipts and replay inputs under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output/p5` until delivery to main or release. Earlier tool caches are shared dependencies. The local branches `ncurry/starters-adoption` and `ncurry/starters-windows5` remain available until delivery.
 
 ## Phases
 
@@ -31,7 +30,7 @@ The parent owns pilot output under `C:/Users/ncurry/Programming/github.com/nccur
 | P2 | Run the Go checks in the devcontainer and CI | @nccurry | Verified — `fe35d4f`, [container, GitHub and GitLab checks](IMPLEMENTATION_PLAN.md#provider-evidence) |
 | P3 | Apply the contract to Rust and C# | @nccurry | Verified — `0423fad`, [qualification results](IMPLEMENTATION_PLAN.md#rust-and-c-qualification) and [final review](IMPLEMENTATION_PLAN.md#p3-final-review) |
 | P4 | Exercise a packaged Godot C# game | @nccurry | Verified — `f892395`, [qualification results](IMPLEMENTATION_PLAN.md#godot-c-qualification) and [final review](IMPLEMENTATION_PLAN.md#p4-and-dependency-refresh-final-review) |
-| P5 | Qualify all copies and pilot incremental adoption | @nccurry | In progress |
+| P5 | Qualify all copies and pilot incremental adoption | @nccurry | Implemented — `be3d9de`, [qualification results](IMPLEMENTATION_PLAN.md#p5-qualification-and-adoption) |
 
 ## Done when
 
@@ -56,3 +55,4 @@ The requirements and their checks are in [SRD.md](SRD.md).
 - 2026-12-24 Refreshed all four copies in `1f83c37` and recorded the new baseline separately from the earlier hosted checks.
 - 2026-12-24 Delivered P4 and the refresh in `f892395`. The templates match the tested tree. The P4 integration checkout was removed.
 - 2026-12-24 Started P5 in a separate worktree.
+- 2026-12-24 Integrated P5 locally in `be3d9de`. Removed both child checkouts after release. The adoption pilot and Linux trials were disposable. Main remains at `87b6889`.
