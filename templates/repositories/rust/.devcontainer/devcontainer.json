@@ -1,5 +1,5 @@
 {
-  "name": "Go development",
+  "name": "Rust development",
   "build": { "dockerfile": "Dockerfile", "context": "." },
   "containerUser": "developer",
   "remoteUser": "developer",
