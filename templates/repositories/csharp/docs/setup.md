@@ -3,7 +3,8 @@
 ## Native setup
 
 - On Linux x64, use glibc 2.39 or newer for the pinned Lychee binary. The
-  devcontainer uses Debian trixie. Install Bash, Git, curl, GNU core utilities, ICU and OpenSSL. The .NET SDK and PowerShell use these runtime libraries.
+  devcontainer uses Debian trixie. Install Bash, Git, curl, GNU core utilities,
+  util-linux, ICU and OpenSSL.
 - On Windows x64, use Git, `curl.exe` and either Windows PowerShell 5.1 or
   PowerShell 7 to start bootstrap. The pins include a native Windows Lychee
   binary.
@@ -27,7 +28,8 @@ rerun the same script.
 
 When changing a pin under `[tools]` in `mise.toml`, run `mise lock` using the
 local mise executable and review the resulting `mise.lock` before committing
-both files. Keep the exact .NET SDK patch version identical in `global.json` and the mise pin.
+both files. Keep the exact .NET SDK patch version identical in
+global.json and the mise pin.
 
 When updating mise itself, update the bootstrap `mise_version` under
 `[vars]` along with `mise_sha256_linux_x64` for the Linux executable and
@@ -50,7 +52,8 @@ the recorded dependencies and `task deps:check` to verify them. Both use
 locked mode and share the same checks.
 
 Run `task deps:audit` separately. It reads the audit sources in `NuGet.Config`.
-Unavailable advisory data and known vulnerabilities each fail the audit. Run the product tests
+Unavailable advisory data and known vulnerabilities each fail the audit.
+Run the product tests
 offline after setup and build to verify the executable without downloads.
 
 ## Devcontainer and GitHub
