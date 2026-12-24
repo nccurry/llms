@@ -140,7 +140,9 @@ concurrent writers need isolation. Never switch an unrelated checkout or reuse
 a folder for a different branch.
 
 Choose and record the integration route, target branch, worktree, and base
-before dispatch. Follow the user's choice, then established repository/session
+before dispatch. For remote delivery, check the
+[merge policy](../plc-mr-review/references/merge-policy.md) before choosing
+between direct and MR integration. Follow the user's choice, then established repository/session
 conventions. Ask if a material integration choice remains unresolved.
 When starting a new integration from main, the parent runs
 [Sync main](../plc-feature-start/SKILL.md#sync-main) once before creating
@@ -151,9 +153,7 @@ whether final delivery is local or remote before selecting its cleanup proof ref
 - Direct integration: the parent merges child branches into the chosen target.
 - MR/PR integration: branches receive host review and CI. Read
   [the MR procedure](references/merge-request-integration.md) when this route
-  applies, including its review, comment-resolution, and CI gates. Use
-  [merge policy](../plc-mr-review/references/merge-policy.md) to choose how
-  to merge and when to push. When you
+  applies, including its review, comment-resolution, and CI gates. When you
   open an MR for a phase, consider adding its row and the description's
   `Plan:` line, as `plc-planning`'s
   [Merge requests](../plc-planning/references/shared-format.md#merge-requests) rule suggests.
