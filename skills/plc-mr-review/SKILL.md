@@ -31,11 +31,16 @@ each fix lands before the MRs that build on it. An MR whose description says
 `Stacked on !N` or `Based on !N` is also part of a stack, even when every MR
 targets the default branch; keep that line true when you retarget or rebase.
 
-For each MR, verify its head, target, own diff, and prerequisites. Check
+For each MR, identify whether the user wants advice, review readiness, or
+a merge. Verify its head, target, own diff, and prerequisites. Check
 that it delivers its stated purpose and that validation covers the current
 behavior. Reuse checks and review evidence that still apply. Use
 [audit-codebase](../audit-codebase/SKILL.md) when a combined audit is requested
 or required.
+
+For related MRs, check how the changes work together. When one changes,
+recheck affected assumptions and evidence in the others. Report any
+remaining integration work even if every MR has green CI.
 
 For authorized repairs, reuse the worktree that already holds the branch or
 create one if needed. Keep the user's primary checkout untouched.
@@ -117,7 +122,8 @@ that entry when this work resumes.
 
 ## 8. Report
 
-One row per MR: its link, CI state for the source and required combined
+Give one row per MR showing whether it reached the requested state.
+Include its link, CI state for the source and required combined
 result, threads fixed, answered and left open, whether the description changed,
 and whether it is ready, blocked (with why), merged (with the merge commit),
 or set to merge when green. Give the recommended or chosen merge method

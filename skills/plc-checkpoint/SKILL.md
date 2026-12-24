@@ -84,8 +84,9 @@ local refs. Record the commit each fact applies to.
    for this work's branches and open MRs whose description has a `Plan:`
    line for this plan, or whose branch name carries its ID. With no plan,
    use the work's own branches.
-4. **Checks.** For each part the plan calls verified, the check and the commit
-   it ran on. A result from an older commit doesn't verify the current one.
+4. **Checks.** For each part the plan calls verified, identify the check and
+   the commit it ran on. Use `verify-before-claiming` to decide which results
+   still apply. Name any missing or failed check separately from unfinished code.
    For a Merged phase awaiting a check on the target, name the check in the
    next action. Run it only if the user requested validation or the current
    delivery calls for it.
@@ -175,7 +176,7 @@ rewriting Current Work; it stays outside that block and before Log. When work
 spans repositories or the plan is stored separately, add known code repository
 URLs if the section is missing. Do not guess URLs or use board aliases.
 
-Preserve the selected scope and delivery endpoint in Current Work. Record the
+Preserve the selected scope and delivery goals in Current Work. Record the
 delivered revision and link to the checks and review evidence that apply to
 it. State what is waiting on CI, review, merge, or another named check, and the
 next action within the user's authorization. Carry forward the recorded model
