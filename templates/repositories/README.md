@@ -1,19 +1,21 @@
 # Repository starters
 
-Each starter builds the same greeting CLI and includes local checks, a
-devcontainer and CI examples. Choose one directory to copy.
+Choose one directory to copy. Go, Rust and C# build the same greeting CLI.
+Godot C# builds a counter game. All four include local checks, a devcontainer
+and CI examples.
 
 | Starter | Directory | Build and test tools |
 | --- | --- | --- |
 | [Go](go/README.md) | `go` | Go modules, golangci-lint and go test |
 | [Rust](rust/README.md) | `rust` | Cargo, rustfmt and Clippy |
 | [C#](csharp/README.md) | `csharp` | .NET SDK and xUnit |
+| [Godot C#](godot-csharp/README.md) | `godot-csharp` | Godot .NET, xUnit and Linux export |
 
 ## Development loop
 
 Bootstrap installs the pinned tools through mise and runs `task setup`.
 Use `task doctor` to diagnose the checkout, `task check` during development
-and `task ci` to include the executable tests that run in CI. Benchmarks
+and `task ci` to include the product tests that run in CI. Benchmarks
 and live dependency audits run separately.
 
 When extending a copy, put commands in its Taskfile. Move branching and
@@ -25,8 +27,8 @@ on the runner, environment and reports. Each copy works independently.
 Choose a destination outside this checkout that does not exist yet. Copy the
 starter contents, including dotfiles, so its README sits at the new root.
 Start from a clean source tree to avoid copying generated files. The examples
-use Go. For Rust or C#, replace the final directory name in the source path
-with the directory from the table.
+use Go. For another starter, replace the final directory name in the source
+path with the directory from the table.
 
 On Linux, from the catalog repository root:
 
