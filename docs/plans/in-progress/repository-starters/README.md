@@ -6,26 +6,26 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-24, `main` at `f7f6d5a`
-- Selected work: P1 and P2 only, REQ-001 through REQ-005, REQ-007 through REQ-009 and REQ-011 through REQ-013 plus the Go bench in REQ-006. Deliver the reviewed Go pilot to main. P3 through P5 remain planned.
-- Next action: Check the merged template tree against the reviewed revision and record delivery.
+- Last updated: 2026-12-24, `main` at `fe35d4f`
+- Selected work: P1 and P2 only, REQ-001 through REQ-005, REQ-007 through REQ-009 and REQ-011 through REQ-013 plus the Go bench in REQ-006. The Go pilot is on main. P3 through P5 remain planned.
+- Next action: When P3 starts, apply the shared command contract to Rust and C#.
 - Blocker: None
 - Depends on: None
-- Current state: The Go pilot and final review fixes are on `ncurry/starter-pilot` at `2b629e2`. Native, container and GitHub checks passed, including deliberate failures. GitLab CI Lint passed the expanded configuration and rejected a missing include.
+- Current state: P1 and P2 are verified on main at `fe35d4f`. Native, container and GitHub checks passed, including deliberate failures. GitLab CI Lint passed the expanded configuration and rejected a missing include.
 - Resume check: `git ls-files templates` should show the agent templates and the Go starter. Compare the Go catalog with the pilot evidence in IMPLEMENTATION_PLAN.md.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| Go pilot integration | ncurry/starter-pilot from f7f6d5a | @nccurry | Implemented — held for review until merged to main or released |
+| None | — | — | — |
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Prove the copy and development loop with Go | @nccurry | Implemented |
-| P2 | Run the Go checks in the devcontainer and CI | @nccurry | Implemented |
+| P1 | Prove the copy and development loop with Go | @nccurry | Verified — `fe35d4f`, [native checks](IMPLEMENTATION_PLAN.md#native-evidence) and [final review](IMPLEMENTATION_PLAN.md#final-review) |
+| P2 | Run the Go checks in the devcontainer and CI | @nccurry | Verified — `fe35d4f`, [container, GitHub and GitLab checks](IMPLEMENTATION_PLAN.md#provider-evidence) |
 | P3 | Apply the contract to Rust and C# | @nccurry | Planned |
 | P4 | Exercise a packaged Godot C# game | @nccurry | Planned |
 | P5 | Qualify all copies and pilot incremental adoption | @nccurry | Planned |
@@ -46,3 +46,4 @@ The requirements and their checks are in [SRD.md](SRD.md).
 - 2026-12-24 Started P1 and P2 in a separate worktree.
 - 2026-12-24 Integrated the Go pilot and removed the implementation, guide and review checkouts. See [qualification results](IMPLEMENTATION_PLAN.md#go-pilot-review-and-qualification).
 - 2026-12-24 Completed the remaining P2 provider check with GitLab CI Lint. P1 and P2 await delivery to main.
+- 2026-12-24 Delivered P1 and P2 in `fe35d4f`. The merged tree matched the tested candidate. Host PowerShell analysis and the strict packet check passed.
