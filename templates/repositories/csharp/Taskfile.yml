@@ -1,0 +1,172 @@
+version: '3'
+
+vars:
+  PRODUCT: Sample
+  MISE: './.tools/bin/mise{{exeExt}}'
+  PWSH: '{{.MISE}} exec -- pwsh -NoProfile -NonInteractive -File'
+  DOTNET: '{{.MISE}} exec -- dotnet'
+  SOLUTION: '{{.PRODUCT}}.slnx'
+  PROJECT: 'src/{{.PRODUCT}}/{{.PRODUCT}}.csproj'
+  BINARY: './artifacts/bin/{{.PRODUCT}}.dll'
+
+env:
+  MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
+  MISE_AUTO_INSTALL: 'false'
+  MISE_EXEC_AUTO_INSTALL: 'false'
+  DOTNET_CLI_HOME: '{{.ROOT_DIR}}/.tools/dotnet-home'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  MSBUILDDISABLENODEREUSE: '1'
+  UseSharedCompilation: 'false'
+  STARTER_BUILD_JOBS: '{{.BUILD_JOBS | default "2"}}'
+  STARTER_TEST_HOSTS: '{{.TEST_HOSTS | default "1"}}'
+  STARTER_TEST_THREADS: '{{.TEST_THREADS | default "2"}}'
+
+tasks:
+  default:
+    desc: List available commands
+    cmds:
+      - task --list
+
+  doctor:
+    desc: Report tools, checkout and worker limits
+    cmds:
+      - task: workers
+      - '{{.PWSH}} scripts/Get-Doctor.ps1'
+
+  setup:
+    desc: Install locked tools and restore dependencies
+    cmds:
+      - task: workers
+      - '{{.MISE}} lock --check'
+      - '{{.MISE}} install --locked'
+      - '{{.PWSH}} scripts/Install-ScriptTools.ps1'
+      - task: doctor
+      - task: deps:restore
+
+  deps:restore:
+    desc: Restore the recorded NuGet dependencies
+    cmds:
+      - task: deps:check
+
+  deps:check:
+    desc: Check tool and NuGet locks without updating them
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.MISE}} lock --check'
+      - '{{.PWSH}} scripts/Test-PackageLocks.ps1 -Solution {{.SOLUTION}}'
+      - '{{.DOTNET}} restore {{.SOLUTION}} --configfile NuGet.Config --locked-mode --force "-maxcpucount:$STARTER_BUILD_JOBS"'
+
+  format:
+    desc: Format C#, Bash and PowerShell source
+    cmds:
+      - task: sdk
+      - '{{.DOTNET}} format whitespace {{.SOLUTION}} --no-restore'
+      - '{{.MISE}} exec -- shfmt -i 2 -w bootstrap.sh scripts/*.sh'
+      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format'
+
+  format:check:
+    desc: Check formatting without writing
+    cmds:
+      - task: sdk
+      - '{{.DOTNET}} format whitespace {{.SOLUTION}} --no-restore --verify-no-changes'
+      - '{{.MISE}} exec -- shfmt -i 2 -d bootstrap.sh scripts/*.sh'
+      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format-check'
+
+  lint:
+    desc: Check C#, shell scripts and the GitHub workflow
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.DOTNET}} format style {{.SOLUTION}} --no-restore --verify-no-changes --severity warn'
+      - '{{.DOTNET}} format analyzers {{.SOLUTION}} --no-restore --verify-no-changes --severity warn'
+      - '{{.MISE}} exec -- shellcheck bootstrap.sh scripts/*.sh'
+      - '{{.MISE}} exec -- actionlint .github/workflows/check.yml'
+      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode lint'
+
+  build:
+    desc: Build the solution and publish the sample
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.DOTNET}} build {{.SOLUTION}} --no-restore -c Release "-maxcpucount:$STARTER_BUILD_JOBS"'
+      - '{{.DOTNET}} publish {{.PROJECT}} --no-build --no-restore -c Release -o artifacts/bin'
+
+  run:
+    desc: Build and run the sample with arguments after --
+    cmds:
+      - task: build
+      - '{{.DOTNET}} {{.BINARY}} {{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}'
+
+  test:
+    desc: Run the xUnit unit tests
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.PWSH}} scripts/Test-Dotnet.ps1 -Suite unit -Solution {{.SOLUTION}}'
+
+  docs:check:
+    desc: Check local docs links and Task command references
+    cmds:
+      - '{{.PWSH}} scripts/Test-Docs.ps1'
+
+  check:
+    desc: Run dependency, format, lint, build, unit and docs checks
+    cmds:
+      - task: workers
+      - task: deps:check
+      - task: format:check
+      - task: lint
+      - task: build
+      - task: test
+      - task: docs:check
+
+  test:e2e:
+    desc: Publish and exercise the sample in an isolated process
+    cmds:
+      - task: build
+      - task: test:product
+
+  ci:
+    desc: Run all required checks including the external process test
+    cmds:
+      - task: check
+      - task: test:product
+
+  bench:
+    desc: Save repeated measurements and benchmark metadata
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.PWSH}} scripts/Measure-Greeting.ps1 -Project benchmarks/{{.PRODUCT}}.Benchmarks/{{.PRODUCT}}.Benchmarks.csproj'
+
+  deps:audit:
+    desc: Scan NuGet dependencies against live vulnerability data
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.PWSH}} scripts/Test-PackageLocks.ps1 -Solution {{.SOLUTION}}'
+      - '{{.PWSH}} scripts/Invoke-NuGetAudit.ps1 -Solution {{.SOLUTION}}'
+
+  sdk:
+    internal: true
+    run: once
+    preconditions:
+      - sh: '{{.PWSH}} scripts/Test-DotnetSdk.ps1'
+        msg: The pinned .NET SDK failed validation. Run task doctor for the diagnostic.
+
+  workers:
+    internal: true
+    preconditions:
+      - sh: 'exit {{if regexMatch "^[1-9][0-9]{0,8}$" (.BUILD_JOBS | default "2")}}0{{else}}2{{end}}'
+        msg: BUILD_JOBS must be a positive integer below one billion. Run task doctor BUILD_JOBS=2.
+      - sh: 'exit {{if regexMatch "^[1-9][0-9]{0,8}$" (.TEST_HOSTS | default "1")}}0{{else}}2{{end}}'
+        msg: TEST_HOSTS must be a positive integer below one billion. Run task doctor TEST_HOSTS=1.
+      - sh: 'exit {{if regexMatch "^[1-9][0-9]{0,8}$" (.TEST_THREADS | default "2")}}0{{else}}2{{end}}'
+        msg: TEST_THREADS must be a positive integer below one billion. Run task doctor TEST_THREADS=2.
+
+  test:product:
+    internal: true
+    cmds:
+      - '{{.PWSH}} scripts/Test-Dotnet.ps1 -Suite e2e -Solution {{.SOLUTION}} -Binary "{{.BINARY}}"'

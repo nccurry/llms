@@ -109,3 +109,39 @@ The review at `2b629e2` retained one Taskfile and independent copies. Keep the c
 - The copy guide initializes `main` to match the GitHub push trigger. The docs check previously missed a typo containing digits. It now rejects `task test:e2e2` and incorrect case, then passes after restoration.
 - A renamed Linux copy passed setup, launch, doctor, CI, ten benchmark samples, a controlled dependency audit and formatting without a tracked change.
 - The unrenamed Windows copy passed bootstrap, launch, doctor and CI. On Linux the mistyped command also failed the aggregate check, then the restored copy passed CI. The final pass reused the earlier hosted results for the unchanged provider definitions.
+
+## Rust and C# qualification
+
+The starters pin Rust 1.101.0 and .NET SDK 10.0.405. P3 started from `870de95` on 2026-12-24. Rust `1185d81` and C# `cc269a3` were integrated in `7dc1330`. The templates subtree `815e464` matches the combined review. The Go starter is unchanged. Each copy owns its Taskfile and scripts and needs no catalog checkout after copying.
+
+### Native and worktree checks
+
+| Fixtures | Observations |
+| --- | --- |
+| FIX-001, FIX-002 | Activated sample and Orchard copies passed bootstrap and CI on Linux and Windows, including paths with spaces and Ω. Repeating setup left tracked files clean. Corrupt downloads failed before the sentinel ran and interrupted installs recovered. The Windows C# corruption probe substituted a fixture download client. |
+| FIX-003, FIX-004 | Both expose the same 17 public tasks as Go. Missing SDK diagnostics led to successful repair with `task setup`. Controlled advisory sources passed and cold outages failed separately. Stale dependencies failed without rewriting locks. Formatting, lint, test and docs faults failed the required checks. Pester checked argument boundaries, an invalid executable and exit 7. |
+| FIX-005, FIX-007 | Offline Linux processes produced exact ASCII, Unicode and usage results from an empty directory. The copied .NET publish directory contained no project files. A changed product, incorrect output with exit zero and BOM-only C# stderr all failed. Linux timeouts stopped each child tree in about five seconds, even with the C# parent gone. Interrupts stopped both products while siblings passed. Windows timeout checks also found no surviving child. |
+| FIX-008 | Linux recorded 10 Criterion samples and 15 BenchmarkDotNet measurements for Ada. Windows also produced native measurements. Each report includes units, revision, mode, command, OS, CPU and tool versions. Counts vary by run. |
+| FIX-010, FIX-012, FIX-013 | Edited greetings and tests agreed in concurrent worktrees. Only the checkout with a stale expectation failed. A typo in a documented command and a broken link failed validation. Native and container linked checkouts passed. With Git metadata inaccessible, doctor warned, build and test passed, and benchmarking refused to run. The pointer stayed unchanged. |
+| FIX-014 | Environment and Task overrides reached doctor. Invalid limits stopped before builds. Both CI examples use two build workers and two test threads. C# also limits test hosts to one. No background scheduling was needed. |
+
+The final activated Windows copies passed `task ci` at `0436341` (Rust, local GNU toolchain) and `e4b8b9b` (C#). Linux reruns passed at `937fb8b` and `fc7dce6`. Rust ran two unit cases, a separate doctest and the process contract. C# ran two unit and three published process cases. Both stacks also ran two helper tests.
+
+### CI comparison
+
+FIX-009 used identical standalone commits for native Linux, a cold non-root devcontainer and GitHub Actions. Both GitHub jobs passed each baseline. Changing only the expected Ada greeting passed `task check` and failed `task ci` at the same product test locally and in CI. Job logs retained the assertions. GitHub storage quota prevented separate artifact uploads.
+
+| Stack | Passing commit and run | Failing commit and run | GitLab CI Lint |
+| --- | --- | --- | --- |
+| Rust | `b170ae6` / `51630676760` | `7657f28` / `51631073028` | `b35d77e` |
+| C# | `e258dff` / `51630694969` | `7a4722d` / `51631077294` | `b55690d` |
+
+GitLab matched the activated root and include byte for byte. Each dry run returned one required job invoking `task ci`, no warnings and no runner jobs. Later repairs left both provider definitions unchanged. Native and container CI passed again after those repairs. The hosted runs above cover the earlier revisions.
+
+### Review findings and repairs
+
+The combined audit passed after one specialist review of staged tree `84283b3` and focused checks of the repairs through tree `3b57ddf`. No rendered UI is involved. Host discovery remained at 66 tasks and PowerShell analysis passed on 44 files.
+
+- Rust reads the executable path from Cargo's UTF-8 output. An explicit target triple and an OEM-encoded Windows background job both found the new product. A failing binary test and empty unit and doctest suites were caught. The deadline now includes launch. Benchmark checks reject empty reports and zero measurements. Keep Criterion's `sample.json` filename when renaming the crate.
+- C# checks SDK agreement and preserves locked packages during restore. Process cleanup covers inherited pipes. Raw byte comparisons catch output that a text reader could hide. Empty discovery and a failing assertion were both rejected.
+- The remaining reviews covered boundaries, simplicity, documentation, conventions, security, dependencies, performance, test quality and PLC alignment. No open P3 finding remains.

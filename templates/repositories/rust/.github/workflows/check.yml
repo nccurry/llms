@@ -1,0 +1,70 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BUILD_JOBS: '2'
+  TEST_THREADS: '2'
+
+jobs:
+  linux:
+    name: Linux devcontainer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          push: never
+          env: |
+            BUILD_JOBS
+            TEST_THREADS
+          runCmd: ./.tools/bin/mise exec -- task ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        continue-on-error: true
+        with:
+          name: linux-test-logs
+          path: |
+            artifacts/test/
+            artifacts/e2e/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  windows:
+    name: Native Windows
+    runs-on: windows-2025
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up the checkout
+        shell: powershell
+        run: .\bootstrap.ps1
+      - name: Run all checks
+        shell: pwsh
+        run: .\.tools\bin\mise.exe exec -- task ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        continue-on-error: true
+        with:
+          name: windows-test-logs
+          path: |
+            artifacts/test/
+            artifacts/e2e/
+          if-no-files-found: ignore
+          retention-days: 3

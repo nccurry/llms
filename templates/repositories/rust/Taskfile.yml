@@ -1,0 +1,156 @@
+version: '3'
+
+vars:
+  PRODUCT: sample
+  MISE: './.tools/bin/mise{{exeExt}}'
+  PWSH: '{{.MISE}} exec -- pwsh -NoProfile -NonInteractive -File'
+  BINARY: './artifacts/bin/{{.PRODUCT}}{{exeExt}}'
+
+env:
+  MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
+  MISE_AUTO_INSTALL: 'false'
+  MISE_EXEC_AUTO_INSTALL: 'false'
+  STARTER_BUILD_JOBS: '{{.BUILD_JOBS | default "2"}}'
+  STARTER_TEST_THREADS: '{{.TEST_THREADS | default "2"}}'
+
+tasks:
+  default:
+    desc: List available commands
+    cmds:
+      - task --list
+
+  doctor:
+    desc: Report tools, checkout and worker limits
+    cmds:
+      - task: workers
+      - '{{.PWSH}} scripts/Get-Doctor.ps1'
+
+  setup:
+    desc: Install locked tools and restore dependencies
+    cmds:
+      - task: workers
+      - '{{.MISE}} lock --check'
+      - '{{.MISE}} install --locked'
+      - '{{.PWSH}} scripts/Install-ScriptTools.ps1'
+      - task: doctor
+      - task: deps:restore
+
+  deps:restore:
+    desc: Restore the recorded Cargo dependencies
+    cmds:
+      - task: deps:check
+      - '{{.MISE}} exec -- cargo fetch --locked'
+
+  deps:check:
+    desc: Check tool and Cargo dependency locks without writing
+    cmds:
+      - task: sdk
+      - '{{.MISE}} lock --check'
+      - '{{.MISE}} exec -- cargo metadata --locked --format-version 1 > /dev/null'
+
+  format:
+    desc: Format Rust, Bash and PowerShell source
+    cmds:
+      - task: sdk
+      - '{{.MISE}} exec -- cargo fmt --all'
+      - '{{.MISE}} exec -- shfmt -i 2 -w bootstrap.sh scripts/*.sh'
+      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format'
+
+  format:check:
+    desc: Check formatting without writing
+    cmds:
+      - task: sdk
+      - '{{.MISE}} exec -- cargo fmt --all --check'
+      - '{{.MISE}} exec -- shfmt -i 2 -d bootstrap.sh scripts/*.sh'
+      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format-check'
+
+  lint:
+    desc: Check Rust, shell scripts and the GitHub workflow
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.MISE}} exec -- cargo clippy --locked --jobs "$STARTER_BUILD_JOBS" --all-targets --all-features -- -D warnings'
+      - '{{.MISE}} exec -- shellcheck bootstrap.sh scripts/*.sh'
+      - '{{.MISE}} exec -- actionlint .github/workflows/check.yml'
+      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode lint'
+
+  build:
+    desc: Build the sample executable
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.PWSH}} scripts/Build-Rust.ps1 -Product "{{.PRODUCT}}" -Binary "{{.BINARY}}"'
+
+  run:
+    desc: Build and run the sample with arguments after --
+    cmds:
+      - task: build
+      - '{{.BINARY}} {{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}'
+
+  test:
+    desc: Run Rust unit tests and doctests
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.PWSH}} scripts/Test-Rust.ps1 -Suite unit'
+
+  docs:check:
+    desc: Check local docs links and Task command references
+    cmds:
+      - '{{.PWSH}} scripts/Test-Docs.ps1'
+
+  check:
+    desc: Run dependency, format, lint, build, unit and docs checks
+    cmds:
+      - task: workers
+      - task: deps:check
+      - task: format:check
+      - task: lint
+      - task: build
+      - task: test
+      - task: docs:check
+
+  test:e2e:
+    desc: Build and exercise the sample in an isolated process
+    cmds:
+      - task: build
+      - task: test:product
+
+  ci:
+    desc: Run all required checks including the external process test
+    cmds:
+      - task: check
+      - task: test:product
+
+  bench:
+    desc: Save repeated measurements and benchmark metadata
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.PWSH}} scripts/Measure-Greeting.ps1'
+
+  deps:audit:
+    desc: Scan Cargo dependencies with the live advisory database
+    cmds:
+      - task: sdk
+      - '{{.PWSH}} scripts/Invoke-RustAudit.ps1'
+
+  sdk:
+    internal: true
+    run: once
+    preconditions:
+      - sh: '{{.MISE}} which cargo && {{.MISE}} exec -- cargo --version'
+        msg: The pinned Rust toolchain is missing. Run task setup.
+
+  workers:
+    internal: true
+    preconditions:
+      - sh: 'exit {{if regexMatch "^[1-9][0-9]{0,8}$" (.BUILD_JOBS | default "2")}}0{{else}}2{{end}}'
+        msg: BUILD_JOBS must be a positive integer below one billion. Run task doctor BUILD_JOBS=2.
+      - sh: 'exit {{if regexMatch "^[1-9][0-9]{0,8}$" (.TEST_THREADS | default "2")}}0{{else}}2{{end}}'
+        msg: TEST_THREADS must be a positive integer below one billion. Run task doctor TEST_THREADS=2.
+
+  test:product:
+    internal: true
+    cmds:
+      - '{{.PWSH}} scripts/Test-Rust.ps1 -Suite e2e -Binary "{{.BINARY}}"'
