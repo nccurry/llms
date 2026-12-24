@@ -1,5 +1,8 @@
 # Repository templates
 
+See the [repository starters](repositories/README.md) for a complete project
+with setup, local checks and CI.
+
 Starting points for the agent instruction files in a new repository. Copy what
 you need, fill in the `<...>` placeholders, and delete what does not apply.
 These files are not skills and are not installed.

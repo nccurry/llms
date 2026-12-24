@@ -1,0 +1,44 @@
+# Repository starters
+
+- [Go console](go/README.md) contains a greeting CLI, local checks, a
+  devcontainer and CI examples.
+
+## Development loop
+
+Bootstrap installs the pinned tools through mise and runs `task setup`.
+Use `task doctor` to diagnose the checkout, `task check` during development
+and `task ci` to include the executable tests that run in CI. Benchmarks
+and live dependency audits run separately.
+
+When extending a copy, put commands in its Taskfile. Move branching and
+cleanup into a local script when needed. Keep provider configuration focused
+on the runner, environment and reports. Each copy works independently.
+
+## Make a copy
+
+Choose a destination outside this checkout that does not exist yet. Copy the
+starter contents, including dotfiles, so its README sits at the new root.
+Start from a clean source tree to avoid copying generated files.
+
+On Linux, from the catalog repository root:
+
+```sh
+mkdir "../A sample Ω" &&
+    cp -a templates/repositories/go/. "../A sample Ω/" &&
+    cd "../A sample Ω"
+```
+
+On Windows, from the catalog repository root in PowerShell:
+
+```powershell
+& {
+    $destination = New-Item -ItemType Directory -Path '..\A sample Ω' -ErrorAction Stop
+    Get-ChildItem -LiteralPath .\templates\repositories\go -Force -ErrorAction Stop | ForEach-Object {
+        Copy-Item -LiteralPath $_.FullName -Destination $destination.FullName -Recurse -Force -ErrorAction Stop
+    }
+    Set-Location -LiteralPath $destination.FullName
+}
+```
+
+Continue with the copy's README for the optional project rename, agent file
+activation and setup. The copy can be used after the catalog is removed.

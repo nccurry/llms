@@ -1,0 +1,15 @@
+# Sample
+
+> A Go console starter that greets a person by name.
+
+## Start here
+
+- [README](README.md): copy, setup and first edit
+- [Documentation](docs/README.md): guides for contributors
+- [Taskfile](Taskfile.yml): commands and validation order
+
+## Reference
+
+- [Architecture](docs/architecture/README.md): entry point and package boundaries
+- [Testing](docs/testing.md): unit and executable tests
+- [Plans](docs/llms/plcs/README.md): how to find and record planned work
