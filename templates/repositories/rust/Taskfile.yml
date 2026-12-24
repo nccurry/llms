@@ -137,8 +137,9 @@ tasks:
 
   sdk:
     internal: true
+    run: once
     preconditions:
-      - sh: '{{.MISE}} which cargo'
+      - sh: '{{.MISE}} which cargo && {{.MISE}} exec -- cargo --version'
         msg: The pinned Rust toolchain is missing. Run task setup.
 
   workers:

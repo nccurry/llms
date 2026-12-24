@@ -29,6 +29,7 @@ public sealed class PublishedGreetingTests
             var startInfo = new ProcessStartInfo(dotnet)
             {
                 WorkingDirectory = workingDirectory.FullName,
+                RedirectStandardInput = true,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,
                 UseShellExecute = false
@@ -100,6 +101,7 @@ public sealed class PublishedGreetingTests
             ProductProcess.AttachToWindowsJob(process, job);
         }
 
+        process.StandardInput.Close();
         var completion = Task.WhenAll(
             process.WaitForExitAsync(capture.Token),
             process.StandardOutput.BaseStream.CopyToAsync(stdout, capture.Token),
