@@ -1,0 +1,12 @@
+{
+  "name": "Go development",
+  "build": { "dockerfile": "Dockerfile", "context": "." },
+  "containerUser": "developer",
+  "remoteUser": "developer",
+  "updateRemoteUserUID": true,
+  "postCreateCommand": ["bash", "./bootstrap.sh"],
+  "waitFor": "postCreateCommand",
+  "remoteEnv": {
+    "PATH": "${containerWorkspaceFolder}/.tools/bin:/home/developer/.local/share/mise/shims:${containerEnv:PATH}"
+  }
+}
