@@ -64,7 +64,10 @@ public sealed class HeadlessGameTests
             {
                 startInfo.Environment[variable] = profile.FullName;
             }
-            startInfo.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(RequiredPath("STARTER_E2E_DOTNET"));
+            if (project is not null)
+            {
+                startInfo.Environment["DOTNET_ROOT"] = Path.GetDirectoryName(RequiredPath("STARTER_E2E_DOTNET"));
+            }
             if (OperatingSystem.IsWindows())
             {
                 startInfo.Environment["SystemRoot"] = Environment.GetEnvironmentVariable("SystemRoot");
