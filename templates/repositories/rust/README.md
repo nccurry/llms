@@ -18,8 +18,8 @@ example, use `Orchard` in headings and `orchard` for the package and command:
 2. Change `PRODUCT` in `Taskfile.yml` and the `sample::` crate paths in
    `src/lib.rs`, `src/main.rs` and `benches/greeting.rs` to match. The usage
    text and process test use the executable's name.
-3. Update project names in the README and agent files. Search for `sample`
-   case-insensitively to find any other product identifiers.
+3. Update project names in the README and agent files. Search case-insensitively
+   for other product names. Keep Criterion's `sample.json` report filename.
 
 To activate the agent files in this copy, rename `AGENTS.template.md` to
 `AGENTS.md`, `CLAUDE.template.md` to `CLAUDE.md`, `llms.template.txt` to
@@ -52,8 +52,8 @@ the rest of this guide uses `task` directly. Otherwise, use the same
 ## Make your first edit
 
 1. In `src/lib.rs`, change the greeting prefix from `Hello` to `Welcome`.
-2. Update the matching unit and doctest expectations in that file and the end-to-end
-   expectations in `tests/e2e.rs`. Keep the invalid-input case.
+2. Update the matching unit and doctest expectations in that file and the
+   end-to-end expectations in `tests/e2e.rs`. Keep the invalid-input case.
 3. Run `task run -- greet Ada` and look for `Welcome, Ada!`. Run `task check`
    for routine validation and `task ci` for the full suite, including the
    end-to-end test of the executable.
