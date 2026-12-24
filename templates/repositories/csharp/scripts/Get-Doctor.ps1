@@ -17,7 +17,7 @@ $root = Split-Path -Parent $PSScriptRoot
 
 $missing = @()
 if (Get-Command git -CommandType Application -ErrorAction SilentlyContinue) {
-    $gitPrefix, $insideWorkTree = & git -C $root rev-parse --show-prefix --is-inside-work-tree 2>$null
+    $insideWorkTree, $gitPrefix = & git -C $root rev-parse --is-inside-work-tree --show-prefix 2>$null
     if ($LASTEXITCODE -eq 0 -and !$gitPrefix -and $insideWorkTree -eq 'true') {
         $branch = & git -C $root symbolic-ref --quiet --short HEAD
         $branchStatus = $LASTEXITCODE
