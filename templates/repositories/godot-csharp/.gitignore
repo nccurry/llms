@@ -1,0 +1,7 @@
+/.tools/
+/artifacts/
+bin/
+obj/
+.godot/
+.mono/
+export_credentials.cfg
