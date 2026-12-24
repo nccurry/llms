@@ -1,0 +1,26 @@
+; Edit with Godot's Project Settings or change the values below.
+config_version=5
+
+[application]
+
+config/name="Sample"
+run/main_scene="res://Main.tscn"
+config/features=PackedStringArray("4.8", "C#", "GL Compatibility")
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Sample"
+
+[display]
+
+window/size/viewport_width=640
+window/size/viewport_height=480
+window/stretch/mode="canvas_items"
+
+[dotnet]
+
+project/assembly_name="Sample"
+project/solution_directory=".."
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
