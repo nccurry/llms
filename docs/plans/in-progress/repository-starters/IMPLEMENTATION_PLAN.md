@@ -145,3 +145,12 @@ The combined audit passed after one specialist review of staged tree `84283b3` a
 - Rust reads the executable path from Cargo's UTF-8 output. An explicit target triple and an OEM-encoded Windows background job both found the new product. A failing binary test and empty unit and doctest suites were caught. The deadline now includes launch. Benchmark checks reject empty reports and zero measurements. Keep Criterion's `sample.json` filename when renaming the crate.
 - C# checks SDK agreement and preserves locked packages during restore. Process cleanup covers inherited pipes. Raw byte comparisons catch output that a text reader could hide. Empty discovery and a failing assertion were both rejected.
 - The remaining reviews covered boundaries, simplicity, documentation, conventions, security, dependencies, performance, test quality and PLC alignment. No open P3 finding remains.
+
+### P3 final review
+
+The final changes in `23b0395` reached main in `0423fad`. The merged templates match the tested subtree `85fb23f`. Go stayed unchanged. All three copies expose the same 17 public tasks and run the same sequence for `check`, `ci` and `test:e2e`. The provider commands differ only in the C# test host limit.
+
+- Rust and C# now check the SDK once during `task ci`. Instrumented Windows runs recorded one check per starter. An invalid .NET pin still stopped a standalone build. A missing Rust toolchain exposed a working rustup launcher with no usable Cargo. Checking Cargo's version now stops the build with the setup command.
+- The C# harness closes standard input like the other starters. A Linux fixture required redirected input and immediate EOF. It passed, and the timeout, interrupted process and inherited pipe checks still stopped the child trees.
+- Both final copies passed native Windows and Linux `task ci`. On Linux a stale process expectation failed each starter and the restored tests passed. The provider definitions are unchanged from the earlier hosted checks. The catalog still lists 66 host tasks.
+- The merged host passed `task check` and the strict PLC format check. PowerShell analysis covered 44 files.
