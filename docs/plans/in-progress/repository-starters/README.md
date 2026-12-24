@@ -7,12 +7,19 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 - Status: In progress
 - Owner: @nccurry
 - Last updated: 2026-12-24, P3 merged to `main` at `0423fad`
-- Selected work: P1 through P3 are complete. P4 and P5 remain planned.
-- Next action: When P4 starts, use the C# SDK and test runner choices for the Godot C# starter.
+- Selected work: P4 from `84db0a3` covers REQ-001 through REQ-009 and REQ-011 through REQ-013. Sol owns the Godot C# copy. The parent owns FIX-001 through FIX-004, FIX-006 through FIX-010 and FIX-012 through FIX-014. Integrate the reviewed copy locally on `ncurry/starters-p4` for review before delivery to main.
+- Next action: Prove import, managed build and a Linux export before adding the counter.
 - Blocker: None
 - Depends on: None
 - Current state: Go, Rust and C# are verified on main. See the [P3 final review](IMPLEMENTATION_PLAN.md#p3-final-review).
-- Resume check: Compare the three starters in `templates/repositories` with the common commands in the SRD before adding Godot.
+- Resume check: Compare the C# Taskfile and test runner with the Godot C# copy.
+
+Where the work lives:
+
+| Checkout | Branch | Owner | State |
+| --- | --- | --- | --- |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p4 | ncurry/starters-p4 from 84db0a3 | @nccurry | In progress — integration for main |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/godot | ncurry/starter-godot from P4 setup | Sol | In progress — starter for main via integration |
 
 ## Phases
 
@@ -21,7 +28,7 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 | P1 | Prove the copy and development loop with Go | @nccurry | Verified — `fe35d4f`, [native checks](IMPLEMENTATION_PLAN.md#native-evidence) and [final review](IMPLEMENTATION_PLAN.md#final-review) |
 | P2 | Run the Go checks in the devcontainer and CI | @nccurry | Verified — `fe35d4f`, [container, GitHub and GitLab checks](IMPLEMENTATION_PLAN.md#provider-evidence) |
 | P3 | Apply the contract to Rust and C# | @nccurry | Verified — `0423fad`, [qualification results](IMPLEMENTATION_PLAN.md#rust-and-c-qualification) and [final review](IMPLEMENTATION_PLAN.md#p3-final-review) |
-| P4 | Exercise a packaged Godot C# game | @nccurry | Planned |
+| P4 | Exercise a packaged Godot C# game | @nccurry | In progress |
 | P5 | Qualify all copies and pilot incremental adoption | @nccurry | Planned |
 
 ## Done when
