@@ -1,0 +1,12 @@
+# Sample agent instructions
+
+- Use the commands in [Taskfile.yml](Taskfile.yml). Run `task check` for
+  routine validation and `task ci` for the full suite, including the
+  end-to-end test. Use `task format` for intentional formatting changes.
+- Change unit and end-to-end expectations together when changing the command's
+  output. Keep stdout, stderr and exit status checks in the process tests.
+- Follow the [setup guide](docs/setup.md) for the pinned tools. Keep dependency
+  updates explicit and generated output under ignored directories.
+- Confirm the active checkout before editing. See [worktrees](docs/worktrees.md)
+  for report locations and worker settings.
+- See the [docs index](docs/README.md) for script conventions and test guidance.
