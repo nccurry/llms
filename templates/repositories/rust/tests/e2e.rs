@@ -103,8 +103,8 @@ fn run_product(binary: &Path, reports: &Path, case: &str, args: &[&str]) -> io::
             "product check interrupted",
         ));
     }
-    let mut child = command.spawn()?;
     let deadline = Instant::now() + DEADLINE;
+    let mut child = command.spawn()?;
     let status = loop {
         let failure = if INTERRUPTED.load(Ordering::Relaxed) {
             Some((io::ErrorKind::Interrupted, "product check interrupted"))
@@ -117,8 +117,8 @@ fn run_product(binary: &Path, reports: &Path, case: &str, args: &[&str]) -> io::
             None
         };
         if let Some((kind, message)) = failure {
-            child.start_kill()?;
             let cleanup_deadline = Instant::now() + CLEANUP_GRACE;
+            child.start_kill()?;
             while child.try_wait()?.is_none() {
                 if Instant::now() >= cleanup_deadline {
                     return Err(io::Error::new(
