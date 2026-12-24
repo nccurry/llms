@@ -11,6 +11,8 @@ and CI examples.
 | [C#](csharp/README.md) | `csharp` | .NET SDK and xUnit |
 | [Godot C#](godot-csharp/README.md) | `godot-csharp` | Godot .NET, xUnit and Linux export |
 
+For an existing repository, start with the [adoption checklist](ADOPTION.md).
+
 ## Development loop
 
 Bootstrap installs the pinned tools through mise and runs `task setup`.
