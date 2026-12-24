@@ -6,20 +6,19 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-24, P3 merged to `main` at `0423fad`
-- Selected work: P4 from `84db0a3` covers REQ-001 through REQ-009 and REQ-011 through REQ-013. Sol owns the Godot C# copy. The parent owns FIX-001 through FIX-004, FIX-006 through FIX-010 and FIX-012 through FIX-014. Integrate the reviewed copy locally on `ncurry/starters-p4` for review before delivery to main.
-- Next action: Prove import, managed build and a Linux export before adding the counter.
+- Last updated: 2026-12-24, P4 integrated locally at `7e56f3a`
+- Selected work: P4 from `84db0a3` covers REQ-001 through REQ-009 and REQ-011 through REQ-013.
+- Next action: Review P4 before delivery to main. Leave P5 planned.
 - Blocker: None
 - Depends on: None
-- Current state: Go, Rust and C# are verified on main. See the [P3 final review](IMPLEMENTATION_PLAN.md#p3-final-review).
-- Resume check: Compare the C# Taskfile and test runner with the Godot C# copy.
+- Current state: Go, Rust and C# are verified on main. Godot C# is implemented on `ncurry/starters-p4`. See [qualification results](IMPLEMENTATION_PLAN.md#godot-c-qualification).
+- Resume check: Confirm the templates subtree still matches `4c48967`.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p4 | ncurry/starters-p4 from 84db0a3 | @nccurry | In progress — integration for main |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/godot | ncurry/starter-godot from P4 setup | Sol | In progress — starter for main via integration |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p4 | ncurry/starters-p4 from 84db0a3 | @nccurry | Implemented — retain for review until delivery to main or release |
 
 ## Phases
 
@@ -28,7 +27,7 @@ Where the work lives:
 | P1 | Prove the copy and development loop with Go | @nccurry | Verified — `fe35d4f`, [native checks](IMPLEMENTATION_PLAN.md#native-evidence) and [final review](IMPLEMENTATION_PLAN.md#final-review) |
 | P2 | Run the Go checks in the devcontainer and CI | @nccurry | Verified — `fe35d4f`, [container, GitHub and GitLab checks](IMPLEMENTATION_PLAN.md#provider-evidence) |
 | P3 | Apply the contract to Rust and C# | @nccurry | Verified — `0423fad`, [qualification results](IMPLEMENTATION_PLAN.md#rust-and-c-qualification) and [final review](IMPLEMENTATION_PLAN.md#p3-final-review) |
-| P4 | Exercise a packaged Godot C# game | @nccurry | In progress |
+| P4 | Exercise a packaged Godot C# game | @nccurry | Implemented — [qualification results](IMPLEMENTATION_PLAN.md#godot-c-qualification) |
 | P5 | Qualify all copies and pilot incremental adoption | @nccurry | Planned |
 
 ## Done when
@@ -50,3 +49,4 @@ The requirements and their checks are in [SRD.md](SRD.md).
 - 2026-12-24 Delivered P1 and P2 in `fe35d4f`. The merged tree matched the tested candidate. Host PowerShell analysis and the strict packet check passed.
 - 2026-12-24 Integrated P3 locally. The implementation and review checkouts were removed. The two source branches remain local. @nccurry retains the campaign logs and local test caches under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output` outside the repository.
 - 2026-12-24 Delivered P3 in `0423fad`. The merged templates matched the tested tree. The P3 integration checkout was removed.
+- 2026-12-24 Integrated P4 locally in `7e56f3a`. @nccurry retains the test logs, screenshots and Windows trials under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output/p4` for review until delivery to main or release.
