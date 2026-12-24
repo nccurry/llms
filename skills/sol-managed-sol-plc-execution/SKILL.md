@@ -13,8 +13,7 @@ Resolve missing sibling files from the installed `plc-execution` skill; report
 missing dependencies before dispatch.
 
 Use `gpt-6.2-sol` as the manager and `gpt-6.2-sol` with reasoning
-effort `medium` for implementation and repair children. Verify the newest
-available IDs in these families from the dispatch schema before starting.
+effort `medium` for implementation and repair children.
 
 Keep this pair throughout the selected work unless the user changes it. Repair
 serious failures with the same worker model; this variant has no automatic

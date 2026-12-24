@@ -8,40 +8,18 @@ decision handling, and cleanup rules.
 
 ## Use the selected manager and worker
 
-Use the manager family named by the wrapper (`opus` or `fable`) and tools
-that can select the requested Claude worker family. In Claude Code, the
-wrapper's `model` field requests its manager for the current turn; it does not
-save the session's model. Other hosts must select the manager through their
-own supported controls; frontmatter does not add that capability.
-Before dispatching work or accepting a delivery, check the active parent model
-from the runtime information available to you. Recheck on follow-up turns and
-after recovery. A frontmatter value or a model requested in a prompt is not
-proof of the model that actually ran.
+Use the wrapper's manager family. In Claude Code, invoking /name directly
+requests the frontmatter model for that turn. When Claude invokes the skill,
+the session keeps its model. Only ask for a switch via /model if the host
+identifies a conflicting active family or user-pinned version. If the active
+model is unknown, continue without claiming a mismatch.
 
-If the parent is not the selected manager, ask the user to select it through
-the host's model controls, such as `/model opus` or `/model fable` in Claude
-Code, then continue. If the runtime does not expose enough information to
-establish the parent or child model, report that limit and pause dependent
-dispatch or acceptance until selection is verified. Do not claim that loading
-a skill switches the parent or launch a separate CLI session to bypass missing
-model controls. Keep this workflow in the main conversation so the parent can
-delegate and ask the user about unresolved choices.
-
-Use the wrapper's child family explicitly. In Claude Code, pass
-`model: "haiku"`, `model: "sonnet"`, or `model: "opus"` to the writable
-general-purpose Agent tool when its schema supports that field. Other hosts
-may require a provider and full model ID instead of a Claude Code alias. Use
-their supported selectors or an already available writable subagent configured
-for the family, and verify its selection. Select the worker explicitly, even
-when it matches the manager. Read-only research agents cannot take
-implementation assignments.
-
-Check the actual tool schema and model access before dispatch. Respect a
-user-pinned model version within the requested family. Otherwise use family
-aliases; do not hardcode today's release IDs. Model policies, environment
-overrides, or provider mappings can change what runs. If selection fails or
-resolves to a different family, report it and ask for an alternative before
-dispatching more affected work. Preserve any existing delivery for review.
+Pass the worker alias (`haiku`, `sonnet`, or `opus`) to the writable Agent
+tool, even when it matches the manager. Let Claude Code resolve the alias.
+For an exact version, use a subagent definition pinned to that ID without
+an invocation override. Other hosts use their own supported selectors.
+If selection fails or the host reports a conflicting worker, ask before
+substituting another model.
 
 Keep the configured Claude effort unless the user requests one. GPT reasoning
 levels do not define a Claude effort setting. Apply an explicit user choice
