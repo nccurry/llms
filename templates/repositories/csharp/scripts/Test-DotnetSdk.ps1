@@ -18,10 +18,15 @@ if (!(Test-Path -LiteralPath $config -PathType Leaf)) {
     throw 'global.json is missing. Restore it before running .NET commands.'
 }
 
-$globalJson = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json -AsHashtable
-$sdk = $globalJson['sdk']
-$version = if ($sdk) { $sdk['version'] }
-if ($version -notmatch '^\d+\.\d+\.\d+$' -or $sdk['rollForward'] -ne 'disable') {
+try {
+    $sdk = (Get-Content -LiteralPath $config -Raw | ConvertFrom-Json).sdk
+    $version = $sdk.version
+    $rollForward = $sdk.rollForward
+}
+catch {
+    throw "Cannot read the SDK pin from global.json. $($_.Exception.Message)"
+}
+if ($version -notmatch '^\d+\.\d+\.\d+$' -or $rollForward -ne 'disable') {
     throw 'Pin an exact SDK version and set rollForward to disable in global.json.'
 }
 
