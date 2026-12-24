@@ -37,6 +37,7 @@ func TestGreeting(t *testing.T) {
 	}{
 		{name: "ada", args: []string{"greet", "Ada"}, stdout: "Hello, Ada!\n"},
 		{name: "unicode", args: []string{"greet", "Zoë Lee"}, stdout: "Hello, Zoë Lee!\n"},
+		{name: "blank", args: []string{"greet", "   "}, stderr: "Usage: " + name + " greet NAME\n", exit: 2},
 		{name: "missing", args: []string{"greet"}, stderr: "Usage: " + name + " greet NAME\n", exit: 2},
 	}
 	signalContext, stop := signal.NotifyContext(t.Context(), os.Interrupt, syscall.SIGTERM)
@@ -82,8 +83,7 @@ func TestGreeting(t *testing.T) {
 				t.Fatalf("application check interrupted: %v (%s)", ctx.Err(), reports)
 			}
 			var exit int
-			var failure *exec.ExitError
-			if errors.As(err, &failure) {
+			if failure, ok := errors.AsType[*exec.ExitError](err); ok {
 				exit = failure.ExitCode()
 			} else if err != nil {
 				t.Fatalf("run %q: %v", binary, err)

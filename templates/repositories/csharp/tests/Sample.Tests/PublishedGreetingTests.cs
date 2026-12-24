@@ -12,6 +12,7 @@ public sealed class PublishedGreetingTests
     [InlineData("ada", "Ada", "Hello, Ada!", 0)]
     [InlineData("unicode", "Zoë Lee", "Hello, Zoë Lee!", 0)]
     [InlineData("missing", null, "", 2)]
+    [InlineData("blank", "   ", "", 2)]
     public async Task RunsPublishedProgram(string testCase, string? name, string greeting, int expectedExit)
     {
         var binary = RequiredPath("STARTER_E2E_BINARY");

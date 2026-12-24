@@ -3,6 +3,11 @@
 Sample is a C# command-line program that prints a greeting. The starter supports
 Linux x64 and Windows x64 and includes a Linux devcontainer.
 
+The sample uses a C# 15 union on .NET 11. [Greeting.Create](src/Sample/Greeting.cs)
+returns either a greeting string or a typed `MissingName` error. The
+[CLI](src/Sample/Program.cs) matches both cases and owns the exit codes.
+Add a case to `GreetingResult` to see the compiler flag an incomplete match.
+
 ## Set up a copy
 
 Check the [platform prerequisites](docs/setup.md#native-setup). On Linux, use

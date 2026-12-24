@@ -7,8 +7,9 @@
 | `task check` | Dependency, format, lint, build, unit and docs checks in order |
 | `task ci` | Routine checks followed by the end-to-end suite |
 
-The process tests check `greet Ada`, `greet "Zoë Lee"` and `greet`. Valid names
-print one greeting to stdout and exit zero with empty stderr. A missing name
+The process tests check `greet Ada`, `greet "Zoë Lee"`, `greet "   "` and `greet`.
+Valid names print one greeting to stdout and exit zero with empty stderr.
+A missing or whitespace-only name
 prints usage to stderr, leaves stdout empty and exits 2. Each invocation runs
 the published DLL using the pinned .NET host, with a fresh profile and no
 inherited credentials. It can run without network access after setup and

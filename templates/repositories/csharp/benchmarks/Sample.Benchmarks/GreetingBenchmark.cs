@@ -10,5 +10,5 @@ public class GreetingBenchmark
     public string Name { get; set; } = "";
 
     [Benchmark]
-    public string CreateGreeting() => Greeting.Create(Name);
+    public GreetingResult CreateGreeting() => Greeting.Create(Name);
 }

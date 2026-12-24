@@ -154,3 +154,40 @@ The final changes in `23b0395` reached main in `0423fad`. The merged templates m
 - The C# harness closes standard input like the other starters. A Linux fixture required redirected input and immediate EOF. It passed, and the timeout, interrupted process and inherited pipe checks still stopped the child trees.
 - Both final copies passed native Windows and Linux `task ci`. On Linux a stale process expectation failed each starter and the restored tests passed. The provider definitions are unchanged from the earlier hosted checks. The catalog still lists 66 host tasks.
 - The merged host passed `task check` and the strict PLC format check. PowerShell analysis covered 44 files.
+
+## Godot C# qualification
+
+P4 started from `84db0a3`. The starter in `cf835ac` and repairs in `ba38734` were integrated locally in `7e56f3a`. The combined review tree was `0df931a`. Its templates subtree is `4c48967`. The other three starters stayed unchanged.
+
+A minimal scene proved import, managed compilation and Linux export with Godot .NET 4.8-stable, matching templates, Godot.NET.Sdk 4.8.0 and .NET SDK 10.0.405. The editor could exit successfully after a failed publish with a missing solution. The project points at the root solution, declares its target framework to prevent import edits and locks the Linux release graph separately. The check inspects the export log and runs the new executable.
+
+### Native and product checks
+
+- FIX-001 through FIX-003. Standalone and renamed copies ran in paths with spaces and Unicode. Repeat bootstrap left tracked files clean. Renaming to Orchard preserved third-party locks. Bad downloads, an interrupted install, a partial editor bundle, missing SDK and stale locks all failed with recovery checks. Editor repair preserved profile data. Clean and unavailable audit feeds gave distinct results. The audit now uses separate output so an outage cannot poison the next build or benchmark.
+- FIX-004 and FIX-010. Formatting, ShellCheck, a broken link, an unknown Task name, a failing assertion and empty discovery failed individually and in the aggregate. The child helper tests cover spaces and exit 7. A wrong product expectation passed `task check` and failed `task ci`. Restoring the cases returned the suite to green.
+- FIX-006 and FIX-007. Four xUnit cases exercise the counter. Three process cases use the real scene with a fresh profile per launch. Linux ran the project and standalone release offline without an SDK on the launch path. Windows ran the project headlessly with an isolated profile. Network isolation was tested on Linux only. A click changed both state and label from 0 to 1. Invalid input exited 2 and a missing resource exited 1. A graphical Linux run confirmed both frames. A blank initial label, wrong increment and zero exit without a new result all failed. A hanging Linux child and its descendant stopped within the ten-second deadline plus cleanup grace.
+- FIX-008. BenchmarkDotNet measured `AdvanceCounter` without starting the editor. Linux recorded 84 workload samples and Windows recorded 100 in ns/op with revision, command, build mode, OS, CPU and tool metadata.
+
+### CI and linked worktrees
+
+- FIX-009. Standalone `699a9ed` passed native Linux, a cold non-root devcontainer and GitHub Actions run `51640132387` on Linux and Windows. With only the expected count changed in `9d05569`, all three environments reported expected 9 and actual 1. Both jobs in run `51640556936` retained the failure in their logs. The artifact storage quota blocked uploads. GitLab CI Lint resolved the local include and one required devcontainer job running `task ci`. No GitLab runner was used.
+- FIX-012 and FIX-013. Linked native and container checks passed. With inaccessible Git metadata, doctor warned, build and test worked and the benchmark explained why it needed Git. Concurrent Linux worktrees reported 0 to 1 and 2 to 3 in both project and export. Breaking one expectation affected only its checkout. Both passed again after repair. Windows siblings independently reported 4 to 5 and 8 to 9. Each Linux checkout kept one current export and separate reports.
+- FIX-014. Build jobs, test hosts and test threads respected defaults, environment and Task overrides. Zero, negative and nonnumeric limits failed before starting work. Linux cancellation stopped the process tree. Windows Ctrl+C stopped both fixture processes, though the direct PowerShell launcher returned zero on interruption. Ordinary child failures propagated nonzero. No scheduling policy was required.
+
+### Review
+
+The combined audit covered the code, dependencies, process isolation, tests, rendered scene, documentation and PLC requirements. Repairs included checking the initial display, limiting export accumulation, preserving the editor profile during repair and removing a single-use helper. All four copies expose the same 17 tasks. Host discovery stayed at 66 tasks and PowerShell analysis covered 60 files.
+
+The host passed `task check` with the main checkout's installed npm tools temporarily available through a local junction. The installed lock matched the catalog lock. The junction was removed after the check. The standalone starter used its own tools. The Windows first edit passed routine checks, failed CI on the stale expected 0 and passed all three product cases after the expectation changed to 2 and 3.
+
+## Stable dependency refresh
+
+On 2026-12-24, `1f83c37` updated all four starters. The templates subtree is `92aecc1`. Earlier hosted and container results apply to the previous pins.
+
+- The shared pins moved to mise 2026.12.16, Task 3.55.0, PowerShell 7.7.1, Pester 6.3.0 and ShellCheck 0.12.0. The existing devcontainer base digest, CLI, workflow actions, shfmt, actionlint, Lychee and PSScriptAnalyzer matched the stable releases checked.
+- Go 1.27.5 uses golangci-lint 2.16.0 and updated moremath and telemetry modules. The process test uses `errors.AsType`. Rust 1.101.0 and its Cargo dependencies were already current. Each CLI now checks whitespace-only input in a separate process.
+- Both managed samples use .NET SDK 11.0.101, target net11.0 and use xUnit 4.0.4 with the 4.0.2 Visual Studio runner. The C# 15 greeting union returns a string or a typed missing-name error. A temporary third case failed compilation with CS8509 at the CLI switch.
+- Godot 4.8-stable and its matching SDK and export templates remained current. The new label setting reduced the rendered font size from 84 to 50 for a ten-digit count within the same 286-pixel width. The headless Linux project and exported game passed offline with fresh profiles. The standalone launch had no SDK on its path.
+- Each starter passed native Linux and Windows `task ci`. Windows Rust used the GNU toolchain with LLVM-MinGW because the MSVC linker was unavailable. Windows Godot setup hit a file access error promoting the extracted editor and succeeded on retry. Recheck a cold install at final review.
+- Linux benchmark reports contained 100 C# samples, 96 Godot simulation samples and 10 each for Go and Rust. These runs checked report production under concurrent load. They do not establish a performance baseline. All four guides passed validation. The host exposed 66 tasks, each starter exposed 17, and PowerShell analysis passed on 60 files.
+- Before delivery, review the refreshed pins and repeat the provider and container checks on the new revision. P5 still owns the full fixture matrix and the incremental adoption pilot.
