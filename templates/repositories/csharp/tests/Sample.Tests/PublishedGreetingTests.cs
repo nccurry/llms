@@ -56,14 +56,14 @@ public sealed class PublishedGreetingTests
             }
 
             int exitCode = await RunProduct(startInfo, stdoutPath, stderrPath, statusPath, testCancellation);
-            var stdout = await File.ReadAllTextAsync(stdoutPath, Encoding.UTF8, testCancellation);
-            var stderr = await File.ReadAllTextAsync(stderrPath, Encoding.UTF8, testCancellation);
+            var stdout = await File.ReadAllBytesAsync(stdoutPath, testCancellation);
+            var stderr = await File.ReadAllBytesAsync(stderrPath, testCancellation);
             var expectedStdout = expectedExit == 0 ? greeting + Environment.NewLine : "";
             var expectedStderr = expectedExit == 0 ? "" : $"Usage: {Path.GetFileNameWithoutExtension(binary)} greet NAME{Environment.NewLine}";
 
             Assert.Equal(expectedExit, exitCode);
-            Assert.Equal(expectedStdout, stdout);
-            Assert.Equal(expectedStderr, stderr);
+            Assert.Equal(Encoding.UTF8.GetBytes(expectedStdout), stdout);
+            Assert.Equal(Encoding.UTF8.GetBytes(expectedStderr), stderr);
         }
         finally
         {
