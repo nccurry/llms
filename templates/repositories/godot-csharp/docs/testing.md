@@ -13,6 +13,10 @@ starting and resulting count and their display text. Invalid input returns 2
 with usage. A launch with a missing scene fails with the resource diagnostic.
 Only the valid launch writes a result.
 
+To check the layout, set the initial count to `2147483646` and click once.
+Godot 4.8 shrinks the font to fit all ten digits in the label. Restore the
+initial count before running the normal suite.
+
 The Linux export runs from an empty working directory away from project
 source. Each launch uses fresh user data and a child environment without
 inherited credentials. The runtime checks require no network access.

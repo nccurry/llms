@@ -1,9 +1,9 @@
 [vars]
-mise_version = "2026.11.12"
-mise_sha256_linux_x64 = "9c12c24f5eac6b6357e5265e2629166cc3005459037f5d747680a99e375ff2ab"
-mise_sha256_windows_x64 = "706fecc47fba7e4da63f59dccd3262502c59e4699035548f1113df95fcfca96e"
-mise_sha256_windows_exe = "b3ee11b9e33e22e982070bfbbbd31c31dada01b8f9f01dbe3566b80170e961a4"
-mise_sha256_windows_shim = "0eb15bdbaab789c7ba3bd24f7043999133d3be8e34762bb8402a971dce7722d9"
+mise_version = "2026.12.16"
+mise_sha256_linux_x64 = "18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5"
+mise_sha256_windows_x64 = "ae81de5ebda7814c01562091dddf047068d65a78d4dc3517445b7ada71172619"
+mise_sha256_windows_exe = "9472c25ed643ddf66f0a87f00a5e662fcbfeff41aa3993c43991bdc22b05203e"
+mise_sha256_windows_shim = "efee36940add3fbf34f48869918ac3fb5097c0dd98d78382e85ff1227ad58348"
 
 [settings]
 activate_aggressive = true
@@ -22,10 +22,10 @@ CARGO_TARGET_DIR = "{{ config_root }}/artifacts/cargo"
 CARGO_BUILD_BUILD_DIR = "{{ config_root }}/artifacts/cargo/build"
 
 [tools]
-task = "3.54.0"
+task = "3.55.0"
 cargo-deny = "0.22.3"
-powershell = "7.6.7"
-shellcheck = "0.11.0"
+powershell = "7.7.1"
+shellcheck = "0.12.0"
 shfmt = "3.15.0"
 actionlint = "1.7.12"
 lychee = "0.24.2"

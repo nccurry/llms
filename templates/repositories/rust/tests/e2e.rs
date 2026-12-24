@@ -37,6 +37,7 @@ fn greeting_contract() {
             "Hello, Zoë Lee!\n",
             "",
         ),
+        ("blank", &["greet", "   "][..], 2, "", usage.as_str()),
         ("missing", &["greet"][..], 2, "", usage.as_str()),
     ] {
         run_product(&binary, &reports, case, args)

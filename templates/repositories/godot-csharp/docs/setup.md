@@ -60,7 +60,7 @@ Run the product tests offline after setup and build. The Linux package runtime u
 ## Godot setup and updates
 
 The starter pins Godot .NET 4.8-stable and Godot.NET.Sdk 4.8.0 with
-.NET 10.0.405. Setup verifies the editor archive and, on Linux, extracts
+.NET 11.0.101. Setup verifies the editor archive and, on Linux, extracts
 the x64 release export template from the verified Godot template archive.
 The editor and its setup profile live under `.tools/godot/`. A graphical
 launch needs a desktop with the Compatibility renderer's graphics libraries.
