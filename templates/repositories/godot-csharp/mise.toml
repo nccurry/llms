@@ -1,0 +1,23 @@
+[vars]
+mise_version = "2026.12.16"
+mise_sha256_linux_x64 = "18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5"
+mise_sha256_windows_x64 = "ae81de5ebda7814c01562091dddf047068d65a78d4dc3517445b7ada71172619"
+mise_sha256_windows_exe = "9472c25ed643ddf66f0a87f00a5e662fcbfeff41aa3993c43991bdc22b05203e"
+mise_sha256_windows_shim = "efee36940add3fbf34f48869918ac3fb5097c0dd98d78382e85ff1227ad58348"
+
+[settings]
+activate_aggressive = true
+auto_install = false
+exec_auto_install = false
+not_found_auto_install = false
+not_found_system_fallback = false
+lockfile_platforms = ["linux-x64", "windows-x64"]
+
+[tools]
+task = "3.55.0"
+dotnet = "11.0.101"
+powershell = "7.7.1"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+actionlint = "1.7.12"
+lychee = "0.24.2"

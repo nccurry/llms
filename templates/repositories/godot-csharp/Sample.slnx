@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="benchmarks/Sample.Benchmarks/Sample.Benchmarks.csproj" />
+  <Project Path="game/Sample.csproj" />
+  <Project Path="src/Core/Sample.Core.csproj" />
+  <Project Path="tests/Sample.Tests/Sample.Tests.csproj" />
+</Solution>
