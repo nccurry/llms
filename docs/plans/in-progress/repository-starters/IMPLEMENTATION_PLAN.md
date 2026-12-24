@@ -190,4 +190,23 @@ On 2026-12-24, `1f83c37` updated all four starters. The templates subtree is `92
 - Godot 4.8-stable and its matching SDK and export templates remained current. The new label setting reduced the rendered font size from 84 to 50 for a ten-digit count within the same 286-pixel width. The headless Linux project and exported game passed offline with fresh profiles. The standalone launch had no SDK on its path.
 - Each starter passed native Linux and Windows `task ci`. Windows Rust used the GNU toolchain with LLVM-MinGW because the MSVC linker was unavailable. Windows Godot setup hit a file access error promoting the extracted editor and succeeded on retry. Recheck a cold install at final review.
 - Linux benchmark reports contained 100 C# samples, 96 Godot simulation samples and 10 each for Go and Rust. These runs checked report production under concurrent load. They do not establish a performance baseline. All four guides passed validation. The host exposed 66 tasks, each starter exposed 17, and PowerShell analysis passed on 60 files.
-- Before delivery, review the refreshed pins and repeat the provider and container checks on the new revision. P5 still owns the full fixture matrix and the incremental adoption pilot.
+- The [final review](#p4-and-dependency-refresh-final-review) repeated the provider and container checks on the refreshed pins. P5 still owns the full fixture matrix and the incremental adoption pilot.
+
+### P4 and dependency refresh final review
+
+The reviewed candidate `9d5d954` contains templates tree `e44d8da`. Each pilot used the committed files and modes with the four agent guidance files activated. Each failure branch changed one product expectation. Run IDs refer to the private GitHub pilot.
+
+| Starter | Passing commit | GitHub run | Deliberate failure | GitHub run |
+| --- | --- | --- | --- | --- |
+| Go | `5cb2007` | `51645787069` | `8eb00e9` | `51646065483` |
+| Rust | `4a8469b` | `51645795424` | `ef3353f` | `51646069405` |
+| C# | `29fcc50` | `51645803520` | `a7662b5` | `51646073451` |
+| Godot C# | `c9c2709` | `51645811659` | `fdc820a` | `51646077328` |
+
+- Both hosted jobs per starter passed on the candidate. Both rejected the wrong greeting or expected count of 9 on the failure branch. The job logs retained each assertion. GitHub storage quota blocked separate report uploads.
+- Each cold local devcontainer ran as UID 1000 with a fresh volume. Each passed `task ci`, rejected the same changed assertion and kept separate reports. GitLab CI Lint expanded the matching root and include for all four copies to one required `task ci` job without starting a runner.
+- C# now isolates audit restore output just like Godot. A controlled clean feed passed. An unavailable feed failed and the subsequent build passed without restoring or changing the application's assets file.
+- Godot setup retries the editor move up to three times on Windows if a newly extracted file is busy. A cold Windows bootstrap and all three headless cases passed. Only the editor receives `DOTNET_ROOT` in the Linux process tests. The exported game runs without it.
+- The review kept one scene, one simulation and the existing Task surface. No additional framework, package or setup command was needed. The host passed `task check` and the strict packet check.
+
+The merge in `f892395` preserved the tested templates subtree `e44d8da`. P5 remains planned.
