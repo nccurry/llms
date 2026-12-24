@@ -151,6 +151,7 @@ tasks:
 
   sdk:
     internal: true
+    run: once
     preconditions:
       - sh: '{{.PWSH}} scripts/Test-DotnetSdk.ps1'
         msg: The pinned .NET SDK failed validation. Run task doctor for the diagnostic.
