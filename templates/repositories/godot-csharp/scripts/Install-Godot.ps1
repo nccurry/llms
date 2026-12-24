@@ -35,7 +35,17 @@ try {
             & chmod +x (Join-Path $staging "$GodotArchiveName/$GodotBinaryName")
             if ($LASTEXITCODE -ne 0) { throw 'Could not make the Godot editor executable. Rerun task setup.' }
         }
-        [IO.Directory]::Move((Join-Path $staging $GodotArchiveName), $GodotBundle)
+        # Windows can briefly hold a newly extracted executable open.
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                [IO.Directory]::Move((Join-Path $staging $GodotArchiveName), $GodotBundle)
+                break
+            }
+            catch [UnauthorizedAccessException], [IO.IOException] {
+                if (!$IsWindows -or $attempt -ge 4) { throw }
+                Start-Sleep -Milliseconds 500
+            }
+        }
     }
     if ($IsLinux -and !(Test-Path -LiteralPath $GodotTemplate -PathType Leaf)) {
         $archive = Join-Path $staging 'templates.tpz'

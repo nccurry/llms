@@ -12,7 +12,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 
-$dotnetArgs = @('restore', $Solution, '--configfile', 'NuGet.Config', '--locked-mode',
+$dotnetArgs = @('restore', $Solution, '--artifacts-path', 'artifacts/audit', '--configfile', 'NuGet.Config', '--locked-mode',
     '--force', '--no-http-cache', "-maxcpucount:$env:STARTER_BUILD_JOBS",
     '-p:NuGetAudit=true', '-p:NuGetAuditMode=all', '-p:NuGetAuditLevel=low')
 $diagnostics = & dotnet @dotnetArgs 2>&1
