@@ -25,11 +25,11 @@ $testArgs = @('--', '--test-threads', $env:STARTER_TEST_THREADS, '--format', 'pr
 if ($Suite -eq 'e2e') {
     $env:STARTER_E2E_BINARY = (Resolve-Path -LiteralPath $Binary).Path
     $env:STARTER_E2E_REPORTS = $runPath
-    $selections = @{ e2e = @('--test', 'e2e') }
+    $selections = @{ e2e = @('--test', 'e2e', '--features', 'e2e') }
     $rerun = 'task test:e2e'
 }
 else {
-    $selections = [ordered]@{ unit = @('--lib'); doctest = @('--doc') }
+    $selections = [ordered]@{ unit = @('--tests'); doctest = @('--doc') }
     $rerun = 'task test'
 }
 
@@ -44,7 +44,8 @@ foreach ($name in $selections.Keys) {
     }
     $results = @(Select-String -LiteralPath $log -Pattern '^test result:' -ErrorAction SilentlyContinue)
     if ($code -ne 0 -or $results.Count -eq 0 -or
-        ($results.Line -cnotmatch '^test result: ok\. [1-9]\d* passed; 0 failed; 0 ignored; \d+ measured; 0 filtered out;')) {
+        ($results.Line -cnotmatch '^test result: ok\. \d+ passed; 0 failed; 0 ignored; \d+ measured; 0 filtered out;') -or
+        !($results.Line -cmatch '^test result: ok\. [1-9]\d* passed;')) {
         [Console]::Error.WriteLine("$name suite failed or did not run all required tests. Rerun $rerun. Cargo reports: $runPath")
         if ($code -ne 0) { exit $code }
         exit 1

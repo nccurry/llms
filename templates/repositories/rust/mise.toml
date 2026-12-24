@@ -15,8 +15,11 @@ lockfile_platforms = ["linux-x64", "windows-x64"]
 idiomatic_version_file_enable_tools = ["rust"]
 
 [env]
+RUSTUP_AUTO_INSTALL = "0"
 CARGO_HOME = "{{ env.STARTER_CARGO_HOME | default(value=xdg_data_home ~ '/mise/starter-rust/cargo') }}"
 RUSTUP_HOME = "{{ env.STARTER_RUSTUP_HOME | default(value=xdg_data_home ~ '/mise/starter-rust/rustup') }}"
+CARGO_TARGET_DIR = "{{ config_root }}/artifacts/cargo"
+CARGO_BUILD_BUILD_DIR = "{{ config_root }}/artifacts/cargo/build"
 
 [tools]
 task = "3.54.0"

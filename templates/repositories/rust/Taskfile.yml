@@ -10,8 +10,6 @@ env:
   MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
   MISE_AUTO_INSTALL: 'false'
   MISE_EXEC_AUTO_INSTALL: 'false'
-  CARGO_TARGET_DIR: '{{.ROOT_DIR}}/artifacts/cargo'
-  CARGO_BUILD_BUILD_DIR: '{{.ROOT_DIR}}/artifacts/cargo/build'
   STARTER_BUILD_JOBS: '{{.BUILD_JOBS | default "2"}}'
   STARTER_TEST_THREADS: '{{.TEST_THREADS | default "2"}}'
 
@@ -71,7 +69,7 @@ tasks:
     cmds:
       - task: sdk
       - task: workers
-      - '{{.MISE}} exec -- cargo clippy --locked --jobs "$STARTER_BUILD_JOBS" --all-targets -- -D warnings'
+      - '{{.MISE}} exec -- cargo clippy --locked --jobs "$STARTER_BUILD_JOBS" --all-targets --all-features -- -D warnings'
       - '{{.MISE}} exec -- shellcheck bootstrap.sh scripts/*.sh'
       - '{{.MISE}} exec -- actionlint .github/workflows/check.yml'
       - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode lint'
@@ -81,9 +79,7 @@ tasks:
     cmds:
       - task: sdk
       - task: workers
-      - 'mkdir -p artifacts/bin'
-      - '{{.MISE}} exec -- cargo build --locked --jobs "$STARTER_BUILD_JOBS" --bin "{{.PRODUCT}}"'
-      - 'cp "artifacts/cargo/debug/{{.PRODUCT}}{{exeExt}}" "{{.BINARY}}"'
+      - '{{.PWSH}} scripts/Build-Rust.ps1 -Product "{{.PRODUCT}}" -Binary "{{.BINARY}}"'
 
   run:
     desc: Build and run the sample with arguments after --

@@ -3,6 +3,9 @@ name = "sample"
 version = "0.1.0"
 edition = "2024"
 
+[features]
+e2e = []
+
 [dev-dependencies]
 assert_cmd = "2.2"
 criterion = { version = "0.8", default-features = false }
@@ -12,7 +15,7 @@ tempfile = "3"
 
 [[test]]
 name = "e2e"
-test = false
+required-features = ["e2e"]
 
 [[bench]]
 name = "greeting"
