@@ -69,14 +69,11 @@ its description with
 By default, leave each MR open and unmerged, and report it as ready, or
 say what still blocks it.
 
-Merge only when the user asks, and only the way they ask, using the
-repository's route (`glab`, `gh`, or the host's merge button):
-
-- **Merge now:** after required CI and approvals pass for the current source
-  and required combined result; use the existing train/queue when applicable.
-- **Merge when green:** set merge-when-pipeline-succeeds (GitLab) or
-  auto-merge (GitHub).
-- **Merge train:** add the MR to the train when the repository uses one.
+For an authorized merge, follow the [merge route](references/merge-policy.md#follow-the-merge-route)
+for both immediate and scheduled merges. "Merge now" means start that process
+once the required reviews and pre-queue checks pass. "Merge when green" means
+schedule it through the same route. Verify the required combined result before
+reporting success.
 
 For a stack, merge bottom up using the ancestry guidance in merge policy.
 Retarget or rebase each next MR as the host requires, carrying only its

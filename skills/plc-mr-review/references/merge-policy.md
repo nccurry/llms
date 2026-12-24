@@ -5,6 +5,17 @@ a method based on the change, dependent branches, and CI cost. Give the method
 and a short reason in the existing report. Do not add an approval step for
 routine permitted choices or expand permission to push or merge.
 
+## Follow the merge route
+
+For GitLab, follow **Merge an MR** in `gitlab-operations` to check the target
+project, submit the merge and verify how it landed. An enabled train requires
+the MR route even for immediate delivery. If the skill is unavailable, use
+the [merge trains API](https://docs.gitlab.com/api/merge_trains/) and verify
+the merged train entry and its successful pipeline. If you cannot establish
+the required route, report the blocker before writing to the target.
+
+For other hosts, follow the repository's queue and auto-merge rules.
+
 ## Check what matters for this MR
 
 Check allowed merge methods, squash settings, required checks, and the existing
@@ -50,10 +61,10 @@ reduce run counts. Verify triggers: a push with several commits usually creates
 one event, not a pipeline per ancestor commit.
 
 Keep the branch stable during expensive checks. Update it for conflicts,
-changed contracts, or host requirements, not just to look current. Use the
-existing queue/train. Avoid bypassing it or repeatedly removing and re-adding
-MRs, which can restart validation. Do not retarget an independent MR merely
-to get lighter CI, or present light stack checks as final merge validation.
+changed contracts, or host requirements, not just to look current. Avoid removing
+and re-adding queued MRs, which can restart validation. Do not retarget an
+independent MR merely to get lighter CI, or present light stack checks as
+final merge validation.
 
 Record the pipeline ID, tested commit, source and target, pipeline type, and
 required-job results. A merged-result or train commit can differ from the
