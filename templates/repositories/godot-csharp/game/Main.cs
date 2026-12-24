@@ -60,11 +60,13 @@ public partial class Main : Control
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
             var before = _count;
+            var initialDisplay = _display.Text;
             ClickFlash();
 
             var result = new Godot.Collections.Dictionary
             {
                 ["before"] = before,
+                ["initialDisplay"] = initialDisplay,
                 ["after"] = _count,
                 ["display"] = _display.Text
             };

@@ -10,10 +10,6 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 . (Join-Path $PSScriptRoot 'GodotTools.ps1')
 
-if ((!$IsWindows -and !$IsLinux) -or [Runtime.InteropServices.RuntimeInformation]::OSArchitecture -ne 'X64') {
-    throw 'The pinned Godot .NET bundle supports Linux x64 and Windows x64.'
-}
-
 function Save-VerifiedArchive {
     param(
         [string] $Name,
@@ -31,7 +27,7 @@ function Save-VerifiedArchive {
 $staging = Join-Path $GodotRoot ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $staging -Force | Out-Null
 try {
-    if (!(Test-Path -LiteralPath $GodotExecutable -PathType Leaf)) {
+    if (!(Test-Path -LiteralPath $GodotBundle)) {
         $archive = Join-Path $staging 'editor.zip'
         Save-VerifiedArchive "$GodotArchiveName.zip" $GodotPlatform.Sha256 $archive
         [IO.Compression.ZipFile]::ExtractToDirectory($archive, $staging)
@@ -39,7 +35,7 @@ try {
             & chmod +x (Join-Path $staging "$GodotArchiveName/$GodotBinaryName")
             if ($LASTEXITCODE -ne 0) { throw 'Could not make the Godot editor executable. Rerun task setup.' }
         }
-        [IO.Directory]::Move((Join-Path $staging $GodotArchiveName), (Join-Path $GodotRoot $GodotArchiveName))
+        [IO.Directory]::Move((Join-Path $staging $GodotArchiveName), $GodotBundle)
     }
     if ($IsLinux -and !(Test-Path -LiteralPath $GodotTemplate -PathType Leaf)) {
         $archive = Join-Path $staging 'templates.tpz'

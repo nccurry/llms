@@ -6,6 +6,6 @@ Run `task test:e2e` to debug product behavior and `task ci` for the full suite
 before review. Keep generated files and local configuration out of commits.
 
 For intentional tool or dependency changes, follow the [setup guide](docs/setup.md).
-When changing the command's behavior, edit the source and update its unit and
+When changing the counter, edit the source and update its unit and
 process tests. Run the focused check against the old behavior to confirm it
 catches the change, then verify the intended behavior.

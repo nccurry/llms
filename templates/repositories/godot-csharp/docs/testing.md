@@ -9,7 +9,7 @@
 
 The product test starts the main scene with `-- --smoke advance`. It clicks
 the real button through the viewport and reads a fresh JSON record with the
-starting count, resulting count and display text. Invalid input returns 2
+starting and resulting count and their display text. Invalid input returns 2
 with usage. A launch with a missing scene fails with the resource diagnostic.
 Only the valid launch writes a result.
 
@@ -23,7 +23,7 @@ with up to one second to drain output.
 VSTest selects unit or product cases through the xUnit v3 adapter. Empty and
 skipped suites fail. See `artifacts/test/` for unit reports and
 `artifacts/e2e/` for product reports and each launch's stdout, stderr, exit
-status and any verified result file. A Linux run keeps the package under `artifacts/export/`.
+status and any verified result file. Each Linux run replaces the package under `artifacts/export/linux/`.
 Rerun a product failure with `task test:e2e`.
 
 To prove the smoke assertion can fail, make the counter advance twice and

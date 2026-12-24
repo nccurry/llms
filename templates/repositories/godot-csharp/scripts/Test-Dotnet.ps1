@@ -29,15 +29,23 @@ $dotnetArgs = @('test', $Solution, '--no-restore', '-c', 'Debug', "-maxcpucount:
     '--logger', 'trx', '--results-directory', $runPath)
 if ($Suite -eq 'e2e') {
     . (Join-Path $PSScriptRoot 'GodotTools.ps1')
-    Get-GodotEditor | Out-Null
     $env:STARTER_E2E_REPORTS = $runPath
     $env:STARTER_E2E_DOTNET = $dotnet
-    $env:STARTER_E2E_EDITOR = $GodotConsole
+    $env:STARTER_E2E_EDITOR = Get-GodotEditor
     $env:STARTER_E2E_PROJECT = Join-Path (Split-Path -Parent $PSScriptRoot) 'game'
     if ($IsLinux) {
         & (Join-Path $PSScriptRoot 'Test-PackageLocks.ps1') -Solution $Solution -Export
-        $package = New-Item -ItemType Directory -Path (Join-Path $root "artifacts/export/$([guid]::NewGuid().ToString('N'))") -Force
-        $binary = Join-Path $package.FullName "$Product.x86_64"
+        $package = $root
+        foreach ($segment in 'artifacts', 'export', 'linux') {
+            $package = Join-Path $package $segment
+            $entry = Get-Item -LiteralPath $package -Force -ErrorAction SilentlyContinue
+            if ($entry -and (!$entry.PSIsContainer -or ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint))) {
+                throw "Expected an ordinary generated directory at '$package'. Move that entry away and rerun task test:e2e."
+            }
+        }
+        if ($entry) { [IO.Directory]::Delete($package, $true) }
+        New-Item -ItemType Directory -Path $package -Force | Out-Null
+        $binary = Join-Path $package "$Product.x86_64"
         $stdout = Join-Path $runPath 'export.stdout'
         $stderr = Join-Path $runPath 'export.stderr'
         & (Join-Path $PSScriptRoot 'Invoke-Godot.ps1') -Mode Export -OutputPath $binary 2> $stderr |

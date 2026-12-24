@@ -8,7 +8,6 @@ vars:
   SOLUTION: '{{.PRODUCT}}.slnx'
 
 
-
 env:
   MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
   MISE_AUTO_INSTALL: 'false'
@@ -127,7 +126,7 @@ tasks:
       - task: docs:check
 
   test:e2e:
-    desc: Exercise the Linux export or Windows headless project
+    desc: Test the headless project and, on Linux, the exported game
     cmds:
       - task: build
       - task: test:product
