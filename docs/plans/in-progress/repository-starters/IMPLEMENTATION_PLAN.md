@@ -179,3 +179,15 @@ A minimal scene proved import, managed compilation and Linux export with Godot .
 The combined audit covered the code, dependencies, process isolation, tests, rendered scene, documentation and PLC requirements. Repairs included checking the initial display, limiting export accumulation, preserving the editor profile during repair and removing a single-use helper. All four copies expose the same 17 tasks. Host discovery stayed at 66 tasks and PowerShell analysis covered 60 files.
 
 The host passed `task check` with the main checkout's installed npm tools temporarily available through a local junction. The installed lock matched the catalog lock. The junction was removed after the check. The standalone starter used its own tools. The Windows first edit passed routine checks, failed CI on the stale expected 0 and passed all three product cases after the expectation changed to 2 and 3.
+
+## Stable dependency refresh
+
+On 2026-12-24, `1f83c37` updated all four starters. The templates subtree is `92aecc1`. Earlier hosted and container results apply to the previous pins.
+
+- The shared pins moved to mise 2026.12.16, Task 3.55.0, PowerShell 7.7.1, Pester 6.3.0 and ShellCheck 0.12.0. The existing devcontainer base digest, CLI, workflow actions, shfmt, actionlint, Lychee and PSScriptAnalyzer matched the stable releases checked.
+- Go 1.27.5 uses golangci-lint 2.16.0 and updated moremath and telemetry modules. The process test uses `errors.AsType`. Rust 1.101.0 and its Cargo dependencies were already current. Each CLI now checks whitespace-only input in a separate process.
+- Both managed samples use .NET SDK 11.0.101, target net11.0 and use xUnit 4.0.4 with the 4.0.2 Visual Studio runner. The C# 15 greeting union returns a string or a typed missing-name error. A temporary third case failed compilation with CS8509 at the CLI switch.
+- Godot 4.8-stable and its matching SDK and export templates remained current. The new label setting reduced the rendered font size from 84 to 50 for a ten-digit count within the same 286-pixel width. The headless Linux project and exported game passed offline with fresh profiles. The standalone launch had no SDK on its path.
+- Each starter passed native Linux and Windows `task ci`. Windows Rust used the GNU toolchain with LLVM-MinGW because the MSVC linker was unavailable. Windows Godot setup hit a file access error promoting the extracted editor and succeeded on retry. Recheck a cold install at final review.
+- Linux benchmark reports contained 100 C# samples, 96 Godot simulation samples and 10 each for Go and Rust. These runs checked report production under concurrent load. They do not establish a performance baseline. All four guides passed validation. The host exposed 66 tasks, each starter exposed 17, and PowerShell analysis passed on 60 files.
+- Before delivery, review the refreshed pins and repeat the provider and container checks on the new revision. P5 still owns the full fixture matrix and the incremental adoption pilot.

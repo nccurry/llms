@@ -6,13 +6,13 @@ Start a Go, Rust, C# or Godot C# project by copying one directory and running bo
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-24, P4 integrated locally at `7e56f3a`
+- Last updated: 2026-12-24, all four starters refreshed locally in `1f83c37`
 - Selected work: P4 from `84db0a3` covers REQ-001 through REQ-009 and REQ-011 through REQ-013.
-- Next action: Review P4 before delivery to main. Leave P5 planned.
+- Next action: Review P4 and the dependency refresh before delivery to main. Leave P5 planned.
 - Blocker: None
 - Depends on: None
-- Current state: Go, Rust and C# are verified on main. Godot C# is implemented on `ncurry/starters-p4`. See [qualification results](IMPLEMENTATION_PLAN.md#godot-c-qualification).
-- Resume check: Confirm the templates subtree still matches `4c48967`.
+- Current state: Go, Rust and C# are verified on main at their previous pins. The four refreshed starters are on `ncurry/starters-p4`. See [refresh results](IMPLEMENTATION_PLAN.md#stable-dependency-refresh).
+- Resume check: Confirm the templates subtree still matches `92aecc1`.
 
 Where the work lives:
 
@@ -50,3 +50,4 @@ The requirements and their checks are in [SRD.md](SRD.md).
 - 2026-12-24 Integrated P3 locally. The implementation and review checkouts were removed. The two source branches remain local. @nccurry retains the campaign logs and local test caches under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output` outside the repository.
 - 2026-12-24 Delivered P3 in `0423fad`. The merged templates matched the tested tree. The P3 integration checkout was removed.
 - 2026-12-24 Integrated P4 locally in `7e56f3a`. @nccurry retains the test logs, screenshots and Windows trials under `C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/_output/p4` for review until delivery to main or release.
+- 2026-12-24 Refreshed all four copies in `1f83c37` and recorded the new baseline separately from the earlier hosted checks.
