@@ -19,8 +19,9 @@ Where the work lives:
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
 | C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/p3 | ncurry/starters-p3 from 870de95 | @nccurry | In progress — integration for main |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/rust | ncurry/starter-rust | Sol | In progress — Rust for main via integration |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/csharp | ncurry/starter-csharp | Sol | In progress — C# for main via integration |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/rust | ncurry/starter-rust from 072c083 | Sol | In progress — Rust for main via integration |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/csharp | ncurry/starter-csharp from 072c083 | Sol | In progress — C# for main via integration |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/repository-starters/review-p3 | Detached at 59f2944 | @nccurry | In progress — combined review for main via integration |
 
 ## Phases
 
