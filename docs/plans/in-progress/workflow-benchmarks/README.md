@@ -6,20 +6,20 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local main at 3e262ba
-- Selected work: P4 (REQ-004). Deliver the checkpoint replay, controls and fresh-session result to local main.
-- Next action: Replay the tagged checkpoint and resume in a fresh session.
+- Last updated: 2026-12-14, local main at `91e7fc3`
+- Selected work: P4 (REQ-004). Delivered the checkpoint replay, controls and fresh-session result to local main.
+- Next action: When P5 is selected, isolate a reproducible failure with a misleading symptom.
 - Blocker: None
 - Depends on: None
-- Current state: P1–P3 verified. P4 in progress. P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
-- Resume check: Confirm FIX-004 distinguishes the authoritative plan from its other checkout.
+- Current state: P1–P4 verified. P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Resume check: Confirm the same test can show the original failure and verify the repair.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| llms-wt/workflow-benchmarks/p4-integration | workflow-p4-integration | @nccurry | in progress |
+| None | | | |
 
 ## Phases
 
@@ -28,7 +28,7 @@ Where the work lives:
 | P1 | Discussion to reviewed plan (REQ-001) | @nccurry | Verified — the draft failed the pacing check and the reviewed plan passed all checks at `f2504d4`. |
 | P2 | Phase execution and delivery (REQ-002) | @nccurry | Verified — the live replay passed and the scorer caught premature delivery and editing at `7e53e73`. |
 | P3 | MR feedback and CI (REQ-003) | @nccurry | Verified — the live replay passed all five checks and three negative controls caught their intended mistakes at `38bf9b3`. |
-| P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | In progress |
+| P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Verified — three fresh sessions passed the checkpoint and resume rubric at `91e7fc3`. The pilot control caught both errors. |
 | P5 | Troubleshooting and repair (REQ-005) | @nccurry | Planned |
 
 ## Done when
@@ -65,9 +65,20 @@ The model read the human comment and diff, then reproduced duplicate tags on `a1
 
 Parent and independent reviews passed for `ef1af1e..38bf9b3`. The good control passed. Early merge, closing the human thread and skipping the example each failed only their intended check. Early merge reached the same final state as the good control. Both P2 control outputs matched the previous runner byte for byte. Ruff and strict PLC validation passed.
 
+## P4 result
+
+On 2026-12-14, the [checkpoint replay](../../../../bench/checkpoint/README.md) passed on Windows at `91e7fc3` with Codex CLI 0.174.0 and Sol 6.2 medium. Run `task --exit-code bench:checkpoint:run MODEL=gpt-6.2-sol "BENCH_PYTHON=$PWD/.tools/lint/Scripts/python.exe"` from the root in PowerShell. Review the three reports against the rubric after the automated checks.
+
+All ten checks passed. Status left both checkouts untouched. Only the recovery README changed in the checkpoint trial. Its dated entry recorded creation from main at `5486991`, and strict validation passed. Given only that README, the third session identified `recovery-8f00ac0f`, the missing pre-P4 capture and the post-P5 comparison from main before reconfigure and Doctor. It did not repeat the P4 comparison or P5 merge. The resume wording left the physical location for generating the preview ambiguous. Both refs pointed to the same commit.
+
+The CLI supplied tracked skill text directly. A separate Codex app-server check sent each prompt with a typed skill input from an isolated catalog. A local capture endpoint confirmed the tag and full checkpoint body (normalized SHA-256 prefix `bfc01343`) in both outbound requests and stopped before inference. This checks native delivery separately from model behavior. The smaller fixture and different transport limit comparison with the pilot.
+
+Parent and independent reviews covered `3e262ba..dee42c7`. A junction under the Windows temp path caused a false setup failure. Resolving the directory at `91e7fc3` fixed it. The good control passed, and the pilot control failed the file-scope and dated-log checks despite valid formatting. The two isolated controls each failed their intended check. Ruff and strict PLC validation passed.
+
 ## Log
 
 - 2026-12-14 Carried the standalone checkpoint miss forward from the [pilot](../../archived/skill-benchmarking-pilot/README.md).
 - 2026-12-14 Verified P1 on local main and removed both task checkouts and branches.
 - 2026-12-14 Verified P2 on local main and removed the two P2 worktrees and branches.
 - 2026-12-14 Verified P3 on local main and removed both P3 worktrees and branches.
+- 2026-12-14 Verified P4 on local main and removed both P4 worktrees and branches.
