@@ -65,3 +65,11 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} execution/run.py
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+
+  mr:run:
+    desc: Run the MR feedback and CI benchmark with the signed-in Codex CLI.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} -m mr.run
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
