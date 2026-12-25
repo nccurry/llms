@@ -73,3 +73,11 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} -m mr.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+
+  checkpoint:run:
+    desc: Run the checkpoint and fresh-session resume benchmark with the signed-in Codex CLI.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} -m checkpoint.run
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
