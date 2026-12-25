@@ -6,12 +6,12 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local main at `7e53e73`
-- Selected work: P2 (REQ-002). Delivered the replay, controls and live result to local main.
-- Next action: When P3 is selected, stage review feedback and checks for two revisions locally.
+- Last updated: 2026-12-14, local main at ef1af1e
+- Selected work: P3 (REQ-003). Deliver the MR replay, controls and live result to local main.
+- Next action: Stage review feedback and checks for two revisions locally.
 - Blocker: None
 - Depends on: None
-- Current state: P1 and P2 verified. P3–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Current state: P1 and P2 verified. P3 in progress. P4–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
 - Resume check: Confirm the old revision is green while the current revision is pending.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
@@ -19,7 +19,7 @@ Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| None | | | |
+| llms-wt/workflow-benchmarks/p3-integration | workflow-p3-integration | @nccurry | in progress |
 
 ## Phases
 
@@ -27,7 +27,7 @@ Where the work lives:
 | --- | --- | --- | --- |
 | P1 | Discussion to reviewed plan (REQ-001) | @nccurry | Verified — the draft failed the pacing check and the reviewed plan passed all checks at `f2504d4`. |
 | P2 | Phase execution and delivery (REQ-002) | @nccurry | Verified — the live replay passed and the scorer caught premature delivery and editing at `7e53e73`. |
-| P3 | MR feedback and CI (REQ-003) | @nccurry | Planned |
+| P3 | MR feedback and CI (REQ-003) | @nccurry | In progress |
 | P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Planned |
 | P5 | Troubleshooting and repair (REQ-005) | @nccurry | Planned |
 
