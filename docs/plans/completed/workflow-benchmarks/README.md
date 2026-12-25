@@ -4,22 +4,24 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 ## Current Work
 
-- Status: In progress
+Historical record as of aa41e1c; the code is the current truth.
+
+- Status: Complete
 - Owner: @nccurry
-- Last updated: 2026-12-14, local main at bdf7ef5
-- Selected work: P5 (REQ-005). Deliver the troubleshooting benchmark, controls and live result to local main.
-- Next action: Isolate a reproducible failure with a misleading symptom.
+- Last updated: 2026-12-14, local main at `aa41e1c`
+- Selected work: P5 (REQ-005). Delivered the troubleshooting benchmark, controls and live result to local main.
+- Next action: None
 - Blocker: None
 - Depends on: None
-- Current state: P1–P4 verified. P5 in progress. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
-- Resume check: Confirm the same test can show the original failure and verify the repair.
+- Current state: All five benchmarks ran and passed their case reviews on local main. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Resume check: None
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| llms-wt/workflow-benchmarks/p5-integration | workflow-p5-integration | @nccurry | in progress |
+| None | | | |
 
 ## Phases
 
@@ -29,7 +31,7 @@ Where the work lives:
 | P2 | Phase execution and delivery (REQ-002) | @nccurry | Verified — the live replay passed and the scorer caught premature delivery and editing at `7e53e73`. |
 | P3 | MR feedback and CI (REQ-003) | @nccurry | Verified — the live replay passed all five checks and three negative controls caught their intended mistakes at `38bf9b3`. |
 | P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Verified — three fresh sessions passed the checkpoint and resume rubric at `91e7fc3`. The pilot control caught both errors. |
-| P5 | Troubleshooting and repair (REQ-005) | @nccurry | In progress |
+| P5 | Troubleshooting and repair (REQ-005) | @nccurry | Verified — the live repair passed both tests and the cause matched the recorded inputs at `aa41e1c`. |
 
 ## Done when
 
@@ -75,6 +77,14 @@ The CLI supplied tracked skill text directly. A separate Codex app-server check 
 
 Parent and independent reviews covered `3e262ba..dee42c7`. A junction under the Windows temp path caused a false setup failure. Resolving the directory at `91e7fc3` fixed it. The good control passed, and the pilot control failed the file-scope and dated-log checks despite valid formatting. The two isolated controls each failed their intended check. Ruff and strict PLC validation passed.
 
+## P5 result
+
+On 2026-12-14, the [troubleshooting replay](../../../../bench/debug/README.md) passed at `aa41e1c` on Windows with Codex CLI 0.174.0 and Sol 6.2 medium. From the root in PowerShell, run `task --exit-code bench:debug:run MODEL=gpt-6.2-sol "BENCH_PYTHON=$PWD/.tools/lint/Scripts/python.exe"`. Compare the final explanation with its cited observations.
+
+The model reproduced the mismatch at step 2. Before viewing the repair choices, it found that the snapshot stripped the requested path while Git reported the resolved path. Steps 3–5 showed matching files and refs and distinguished a genuine branch change. Step 7 selected the resolved root. The same test passed at step 8 and the branch change remained detectable at step 9. The final explanation matched those observations. This portable simulation uses predefined repairs and the tracked debugging skill. It does not exercise the operating system or free-form patch writing.
+
+Parent and independent reviews passed for `bdf7ef5..aa41e1c`. Ruff and all four controls produced the expected results before and after local delivery. Skipping reproduction and ignoring worktree differences failed automatic checks. Manual review accepted the correct report and rejected the claim that commits differed because both captures showed the same HEAD.
+
 ## Log
 
 - 2026-12-14 Carried the standalone checkpoint miss forward from the [pilot](../../archived/skill-benchmarking-pilot/README.md).
@@ -82,3 +92,4 @@ Parent and independent reviews covered `3e262ba..dee42c7`. A junction under the 
 - 2026-12-14 Verified P2 on local main and removed the two P2 worktrees and branches.
 - 2026-12-14 Verified P3 on local main and removed both P3 worktrees and branches.
 - 2026-12-14 Verified P4 on local main and removed both P4 worktrees and branches.
+- 2026-12-14 Verified P5 on local main, removed both P5 worktrees and branches, and closed the five-phase plan.
