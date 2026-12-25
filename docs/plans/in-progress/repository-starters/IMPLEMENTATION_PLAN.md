@@ -209,4 +209,54 @@ The reviewed candidate `9d5d954` contains templates tree `e44d8da`. Each pilot u
 - Godot setup retries the editor move up to three times on Windows if a newly extracted file is busy. A cold Windows bootstrap and all three headless cases passed. Only the editor receives `DOTNET_ROOT` in the Linux process tests. The exported game runs without it.
 - The review kept one scene, one simulation and the existing Task surface. No additional framework, package or setup command was needed. The host passed `task check` and the strict packet check.
 
-The merge in `f892395` preserved the tested templates subtree `e44d8da`. P5 remains planned.
+The merge in `f892395` preserved the tested templates subtree `e44d8da`. P5 began from that baseline.
+
+## P5 qualification and adoption
+
+### Adoption pilot
+
+The [adoption guide](../../../../templates/repositories/ADOPTION.md) adds a capability checklist and one worked example. In a disposable Windows repository, the build accepted both `stable` and the typo `porview`. Only the CI script checked the release channel. The pilot added `task check` and changed `ci.ps1` to call it. The build and validator stayed unchanged.
+
+| Command | Before, valid then invalid | After, valid then invalid then restored |
+| --- | --- | --- |
+| `pwsh -NoProfile -File ./build.ps1` | 0, 0 | 0, 0, 0 |
+| `task check` | Unavailable | 0, 201, 0 |
+| `pwsh -NoProfile -File ./ci.ps1` | 0, 7 | 0, 201, 0 |
+
+The build always printed `built out/release.txt` with CRLF, left stderr empty and wrote `release built` with LF. Task wrapped the validator's exit 7 as 201. Both entry points preserved the diagnostic naming the typo and both allowed values. Only **Commands** moved from gap to proven. The CI entry ran locally. The pilot did not change any existing project. FIX-011 used `a9a58bc`, `26c938d`, `b2fdf5d`, `990c2d5` and `b75656b` in the disposable history. The restored tree matched the adopted one.
+
+### Copy and worktree checks
+
+P5 started from `87b6889`. The guide is in `c3591a2`. The only starter changes are the Git root checks in doctor and the benchmark scripts. Check the reviewed templates tree `ac38be2` before reusing these results. Logs live outside the packet under `_output/p5` in the campaign directory.
+
+- **FIX-001 to FIX-004 and FIX-010.** On Ubuntu x64 under WSL, each stack had its own home. The original `A sample Ω` and renamed `Orchard` copies kept hidden files, both executable shell scripts and matching tool locks. Bootstrap ran twice from outside the checkout. Corrupt and interrupted setup, missing SDKs, stale locks, unavailable audit data, bad formatting, lint, links, command typos, failing assertions and empty suites all failed their checks. Repairs passed. The helper tests covered spaces, stderr, exit 7 and a missing command. The first typo probe looked in the wrong file in the console copies. Rerunning against `docs/testing.md` proved the intended failure.
+- **FIX-005 to FIX-007.** With a fresh profile and no external network, both sets of binaries produced the expected greetings, Unicode and usage streams and exit codes. The headless game and Linux export advanced once and rejected invalid actions and missing resources. Each README edit changed the product, passed `task check` with matching unit tests, failed `task ci` on the stale E2E expectation and passed after correcting it. The harness rejected wrong output with exit 0. Timeout and interrupt probes left no live child or grandchild. The Godot process monitor retried after a child exited during its status read.
+- **FIX-008.** The final renamed copies passed `task ci` and `task bench`. The Go, Rust, C# and Godot reports contained 10, 10, 100 and 80 samples respectively. Each matched the checkout revision and recorded mode, invocation, input, units, platform, CPU and tools. Missing results failed. These runs check the measurement path only.
+- **FIX-012 to FIX-014.** Each linked pair built and ran different behavior concurrently. One stale expectation failed in its own checkout. Both passed after restoration with separate outputs. Doctor showed environment and command-line precedence. Zero, negative and nonnumeric values stopped before the build sentinel. A valid limit reached it and reported exit 7. The sibling completed during cancellation. No background scheduling policy was needed.
+
+On Windows with code page 437, the original scripts decoded Git's UTF-8 checkout path incorrectly. All four failed on `Ω` and passed the doctor check under UTF-8. `6922284` checked the Git prefix instead. A Linux directory beginning with a newline showed why the worktree flag must come first. `354dda3` reads that flag before the prefix. The final predicate accepted roots and rejected ordinary and multiline nested paths. No new dependency or public task was needed.
+
+On Windows x64, all four native CI runs passed. Each first edit reproduced the expected failure and recovery. Final linked copies on Windows and Linux passed bootstrap, doctor and `task check` without changing tracked inputs. Warm setup used copied caches. Windows cancellation and corrupt-download controls reuse earlier evidence for unchanged scripts. Linux repeated those controls. Rust used GNU with LLVM-MinGW and the selected toolchain's own linker after a mismatched linker failed. Restoring the fresh .NET worktrees resolved missing assets before the benchmark and source-only checks. The final code page 437 reports matched HEAD and recorded 10, 10, 65 and 15 samples in the same stack order. On a saturated host both Go worktrees exceeded the five-second product deadline. Both passed on recovery and in a paired replay after other qualification jobs stopped without extending the deadline. These results do not establish the cause of the timeout.
+
+A separate Windows offline run used a fresh AppContainer with no network capabilities per invocation. All nine console cases matched. The real headless scene recorded count and display from 0 to 1. The invalid action exited 2 and the missing scene exited 1, both without a result. See `offline-win.log`, `linux-receipts.tar.gz` and `windows-receipts.tar.gz`.
+
+### CI and container checks
+
+FIX-009 used standalone commits from `6922284` with the four agent files activated. The negative commits changed only the expected greeting or count. Each pair ran locally, in a Linux devcontainer and in the private GitHub pilot.
+
+| Starter | Passing commit | GitHub run | Deliberate failure | GitHub run |
+| --- | --- | --- | --- | --- |
+| Go | `a767293` | `51649136268` | `405c5a0` | `51649833112` |
+| Rust | `9c760ed` | `51649164745` | `9d1d3f4` | `51649879232` |
+| C# | `4c334bf` | `51649189210` | `1aa6022` | `51649917019` |
+| Godot C# | `f0007b8` | `51649216419` | `2b7cc72` | `51649958229` |
+
+Both GitHub jobs passed for each positive commit. Both failed at the expected assertion for each negative commit. Quota prevented separate artifact uploads. The job logs retained the assertions. GitLab CI Lint verified matching file hashes and expanded each include to one `task ci` job. No GitLab runner was used.
+
+The final argument reorder affects only doctor and measurement. The hosted workflow and product checks stayed unchanged. The separate Linux devcontainer runs bootstrapped the final linked source with a fresh home, reported `trial` and passed `task check`. With the linked metadata inaccessible, doctor warned, build and test passed, bench refused and the pointer checksum stayed unchanged.
+
+### Integrated review
+
+Against `3f61c59`, the guide and Git checks passed source review and focused regression checks. The adoption replay now refuses optimized Python so assertions cannot silently disappear. The design records the new Git query. The catalog still exposes 66 host tasks. Each activated copy exposes the default and 16 named commands. The README and agent files agree with those commands. No active nested agent files, private identifiers, links to shared tooling or extra host workflows were added.
+
+Host `task check` passed with the existing matching npm installation temporarily linked for the host only. After integration, PowerShell analysis reported no findings on 60 files. The link was removed. The strict packet check passed. P5 awaits review and delivery to main.
