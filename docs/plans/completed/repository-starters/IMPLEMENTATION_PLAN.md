@@ -227,7 +227,7 @@ The build always printed `built out/release.txt` with CRLF, left stderr empty an
 
 ### Copy and worktree checks
 
-P5 started from `87b6889`. The guide is in `c3591a2`. The only starter changes are the Git root checks in doctor and the benchmark scripts. Check the reviewed templates tree `ac38be2` before reusing these results. Logs live outside the packet under `_output/p5` in the campaign directory.
+P5 started from `87b6889`. The guide is in `c3591a2`. The only starter changes are the Git root checks in doctor and the benchmark scripts. Check the reviewed templates tree `ac38be2` before reusing these results. The qualification used disposable copies and logs outside the repository.
 
 - **FIX-001 to FIX-004 and FIX-010.** On Ubuntu x64 under WSL, each stack had its own home. The original `A sample Ω` and renamed `Orchard` copies kept hidden files, both executable shell scripts and matching tool locks. Bootstrap ran twice from outside the checkout. Corrupt and interrupted setup, missing SDKs, stale locks, unavailable audit data, bad formatting, lint, links, command typos, failing assertions and empty suites all failed their checks. Repairs passed. The helper tests covered spaces, stderr, exit 7 and a missing command. The first typo probe looked in the wrong file in the console copies. Rerunning against `docs/testing.md` proved the intended failure.
 - **FIX-005 to FIX-007.** With a fresh profile and no external network, both sets of binaries produced the expected greetings, Unicode and usage streams and exit codes. The headless game and Linux export advanced once and rejected invalid actions and missing resources. Each README edit changed the product, passed `task check` with matching unit tests, failed `task ci` on the stale E2E expectation and passed after correcting it. The harness rejected wrong output with exit 0. Timeout and interrupt probes left no live child or grandchild. The Godot process monitor retried after a child exited during its status read.
@@ -238,7 +238,7 @@ On Windows with code page 437, the original scripts decoded Git's UTF-8 checkout
 
 On Windows x64, all four native CI runs passed. Each first edit reproduced the expected failure and recovery. Final linked copies on Windows and Linux passed bootstrap, doctor and `task check` without changing tracked inputs. Warm setup used copied caches. Windows cancellation and corrupt-download controls reuse earlier evidence for unchanged scripts. Linux repeated those controls. Rust used GNU with LLVM-MinGW and the selected toolchain's own linker after a mismatched linker failed. Restoring the fresh .NET worktrees resolved missing assets before the benchmark and source-only checks. The final code page 437 reports matched HEAD and recorded 10, 10, 65 and 15 samples in the same stack order. On a saturated host both Go worktrees exceeded the five-second product deadline. Both passed on recovery and in a paired replay after other qualification jobs stopped without extending the deadline. These results do not establish the cause of the timeout.
 
-A separate Windows offline run used a fresh AppContainer with no network capabilities per invocation. All nine console cases matched. The real headless scene recorded count and display from 0 to 1. The invalid action exited 2 and the missing scene exited 1, both without a result. See `offline-win.log`, `linux-receipts.tar.gz` and `windows-receipts.tar.gz`.
+A separate Windows offline run used a fresh AppContainer with no network capabilities per invocation. All nine console cases matched. The real headless scene recorded count and display from 0 to 1. The invalid action exited 2 and the missing scene exited 1, both without a result.
 
 ### CI and container checks
 
@@ -259,4 +259,19 @@ The final argument reorder affects only doctor and measurement. The hosted workf
 
 Against `3f61c59`, the guide and Git checks passed source review and focused regression checks. The adoption replay now refuses optimized Python so assertions cannot silently disappear. The design records the new Git query. The catalog still exposes 66 host tasks. Each activated copy exposes the default and 16 named commands. The README and agent files agree with those commands. No active nested agent files, private identifiers, links to shared tooling or extra host workflows were added.
 
-Host `task check` passed with the existing matching npm installation temporarily linked for the host only. After integration, PowerShell analysis reported no findings on 60 files. The link was removed. The strict packet check passed. P5 awaits review and delivery to main.
+Host `task check` passed with the existing matching npm installation temporarily linked for the host only. After integration, PowerShell analysis reported no findings on 60 files. The link was removed. The strict packet check passed.
+
+### Final review and delivery
+
+The independent review of `c4abaee` covered all four starters and the adoption guide. No repair was needed. The small Git check stays in each starter so copying a directory requires no external helper. The combined tree with `877b25b` passed the host's `task check`. The merge preserved templates tree `ac38be259e25b52ec953dcda1eec854d91996053`.
+
+Each private pilot commit used the exact Git tree of one starter, including file modes and inactive agent templates. The Linux devcontainer and native Windows jobs ran `task ci` and reported passing product tests in each run.
+
+| Starter | Tree | Pilot commit | GitHub run |
+| --- | --- | --- | --- |
+| Go | `e634c6a` | `3c9a68d` | [51693339710](https://github.com/nccurry/repository-starters-pilot/actions/runs/51693339710) |
+| Rust | `b0a8d01` | `8608e5a` | [51693346268](https://github.com/nccurry/repository-starters-pilot/actions/runs/51693346268) |
+| C# | `653ee83` | `f560bb1` | [51693352341](https://github.com/nccurry/repository-starters-pilot/actions/runs/51693352341) |
+| Godot C# | `7a42636` | `78e2f6d` | [51693358636](https://github.com/nccurry/repository-starters-pilot/actions/runs/51693358636) |
+
+GitLab CI Lint matched the root and included YAML by blob ID and expanded each configuration to one required `task ci` job. No GitLab runner was used. The earlier negative runs still cover the unchanged assertions and failure handling.
