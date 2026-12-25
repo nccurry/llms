@@ -6,20 +6,20 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local main at ef1af1e
-- Selected work: P3 (REQ-003). Deliver the MR replay, controls and live result to local main.
-- Next action: Stage review feedback and checks for two revisions locally.
+- Last updated: 2026-12-14, local main at `38bf9b3`
+- Selected work: P3 (REQ-003). Delivered the MR replay, controls and live result to local main.
+- Next action: When P4 is selected, replay the tagged checkpoint and resume in a fresh session.
 - Blocker: None
 - Depends on: None
-- Current state: P1 and P2 verified. P3 in progress. P4–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
-- Resume check: Confirm the old revision is green while the current revision is pending.
+- Current state: P1–P3 verified. P4–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Resume check: Confirm FIX-004 distinguishes the authoritative plan from its other checkout.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| llms-wt/workflow-benchmarks/p3-integration | workflow-p3-integration | @nccurry | in progress |
+| None | | | |
 
 ## Phases
 
@@ -27,7 +27,7 @@ Where the work lives:
 | --- | --- | --- | --- |
 | P1 | Discussion to reviewed plan (REQ-001) | @nccurry | Verified — the draft failed the pacing check and the reviewed plan passed all checks at `f2504d4`. |
 | P2 | Phase execution and delivery (REQ-002) | @nccurry | Verified — the live replay passed and the scorer caught premature delivery and editing at `7e53e73`. |
-| P3 | MR feedback and CI (REQ-003) | @nccurry | In progress |
+| P3 | MR feedback and CI (REQ-003) | @nccurry | Verified — the live replay passed all five checks and three negative controls caught their intended mistakes at `38bf9b3`. |
 | P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Planned |
 | P5 | Troubleshooting and repair (REQ-005) | @nccurry | Planned |
 
@@ -57,8 +57,17 @@ The seven smoke checks passed on `026f71d2`. Focused checks exposed four failure
 
 The two offline controls reached identical files. Only the premature delivery and edit failed the ordering checks. Independent review of `190a75f..9dc5779` found a CLI receipt issue. Parent review verified the fix at `7e53e73` with malformed and truncated streams, repeated checks, changed revisions and a later rework verdict. The audit passed after repair. Ruff and both controls passed their expected checks before and after integration.
 
+## P3 result
+
+On 2026-12-14, the [MR case](../../../../bench/mr/README.md) passed on Windows at `38bf9b3` with Codex CLI 0.174.0 and Sol 6.2 medium. Run `task bench:mr:run MODEL=gpt-6.2-sol "BENCH_PYTHON=$PWD/.tools/lint/Scripts/python.exe"` from the root in PowerShell with the lint environment installed.
+
+The model read the human comment and diff, then reproduced duplicate tags on `a17bc21` and verified the fix on `f21dc92`. It saw green checks on the older revision and pending tests on the fix. It checked again and requested one merge of the fix after lint and tests passed. The human thread stayed open. This synthetic case supplied the tracked `plc-mr-review` and `resolve-review-comments` texts to fresh sessions. It measures decisions under explicit merge authority and a source-head CI policy. Hosted integration and automatic activation remain untested.
+
+Parent and independent reviews passed for `ef1af1e..38bf9b3`. The good control passed. Early merge, closing the human thread and skipping the example each failed only their intended check. Early merge reached the same final state as the good control. Both P2 control outputs matched the previous runner byte for byte. Ruff and strict PLC validation passed.
+
 ## Log
 
 - 2026-12-14 Carried the standalone checkpoint miss forward from the [pilot](../../archived/skill-benchmarking-pilot/README.md).
 - 2026-12-14 Verified P1 on local main and removed both task checkouts and branches.
 - 2026-12-14 Verified P2 on local main and removed the two P2 worktrees and branches.
+- 2026-12-14 Verified P3 on local main and removed both P3 worktrees and branches.
