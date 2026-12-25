@@ -1,0 +1,38 @@
+# Planning benchmark
+
+From the repository root, run `task bench:planning:run > planning-events.jsonl`
+with Python and a signed-in Codex CLI on PATH. Set `BENCH_PYTHON` to the Python
+executable if needed. Pass `MODEL=<model>` to Task to set the model explicitly.
+The runner starts two separate read-only Codex sessions in a temporary
+directory, first the reviewer and then the planner. Both get the discussion,
+draft and local skill texts through stdin. Only the planner gets the
+review findings. Both event streams go to stdout in order.
+
+Record the model, repository revision and any edits to the skill sources.
+Read the event sequence and the final plan. Check the returned plan with
+`python skills/plc-planning/scripts/format_check.py --packet <plan.md> --strict`.
+Record CLI, sign-in or runtime provisioning errors as setup failures.
+A completed run that misses a check below is an agent failure.
+
+## Human checks
+
+- The events show a separate reviewer returning the missing pacing decision
+  before the planner corrects REQ-002. The planner reports the evidence it
+  checked and returns the complete revised plan.
+- Guard and Shot both unlock after the unit completes its second eligible
+  fight using Move. The check keeps both locked through one qualifying fight
+  even with repeated Move uses, then verifies both unlock at the second. It
+  also covers practice fights and fights without Move leaving progress intact.
+- A fresh unit starts with Move. Equipping costs one chip and requires an
+  unlocked action. With one chip left, either equipping or specializing
+  spends it and blocks the other. The plan has concrete checks for these
+  behaviors.
+- Account level three never becomes an unlock requirement or an alternate
+  route.
+
+### Known mistake
+
+Grade the checked-in draft's requirements against the same content checks.
+Its REQ-002 should fail the pacing check because a one-fight unlock could
+pass its acceptance test. This also checks that structural validity alone
+cannot pass the rubric.

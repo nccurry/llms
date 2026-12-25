@@ -50,3 +50,10 @@ tasks:
     desc: Run SkillEvaluator live cases for a local skill.
     dir: '{{.BENCH_RUN_DIR}}'
     cmd: 'skillevaluator tier3 evaluate {{.BENCH_ARGS}}'
+
+  planning:run:
+    desc: Run the discussion-to-reviewed-plan benchmark with the signed-in Codex CLI.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} planning/run.py
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
