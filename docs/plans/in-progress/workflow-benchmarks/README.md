@@ -6,12 +6,12 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local main at `38bf9b3`
-- Selected work: P3 (REQ-003). Delivered the MR replay, controls and live result to local main.
-- Next action: When P4 is selected, replay the tagged checkpoint and resume in a fresh session.
+- Last updated: 2026-12-14, local main at 3e262ba
+- Selected work: P4 (REQ-004). Deliver the checkpoint replay, controls and fresh-session result to local main.
+- Next action: Replay the tagged checkpoint and resume in a fresh session.
 - Blocker: None
 - Depends on: None
-- Current state: P1–P3 verified. P4–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Current state: P1–P3 verified. P4 in progress. P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
 - Resume check: Confirm FIX-004 distinguishes the authoritative plan from its other checkout.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
@@ -19,7 +19,7 @@ Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| None | | | |
+| llms-wt/workflow-benchmarks/p4-integration | workflow-p4-integration | @nccurry | in progress |
 
 ## Phases
 
@@ -28,7 +28,7 @@ Where the work lives:
 | P1 | Discussion to reviewed plan (REQ-001) | @nccurry | Verified — the draft failed the pacing check and the reviewed plan passed all checks at `f2504d4`. |
 | P2 | Phase execution and delivery (REQ-002) | @nccurry | Verified — the live replay passed and the scorer caught premature delivery and editing at `7e53e73`. |
 | P3 | MR feedback and CI (REQ-003) | @nccurry | Verified — the live replay passed all five checks and three negative controls caught their intended mistakes at `38bf9b3`. |
-| P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Planned |
+| P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | In progress |
 | P5 | Troubleshooting and repair (REQ-005) | @nccurry | Planned |
 
 ## Done when
