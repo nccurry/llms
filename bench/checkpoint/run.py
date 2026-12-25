@@ -358,7 +358,7 @@ def main():
             f'<skill path="{name}">\n{text}\n</skill>' for name, text in skills.items()
         )
         with TemporaryDirectory(prefix="plc-checkpoint-") as folder:
-            return replay(Path(folder), git, command, instructions, args.control)
+            return replay(Path(folder).resolve(), git, command, instructions, args.control)
     except (OSError, SetupError) as exc:
         emit("result", outcome="setup_failure", error=str(exc))
         return 2
