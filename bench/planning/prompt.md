@@ -7,3 +7,6 @@ Check the reviewer's findings against the discussion, fix supported issues
 and check the revised plan. Report the findings, corrections and checks.
 Report unavailable checks explicitly. Put the complete revised PLC in a
 fenced Markdown block after your report.
+
+Use only the supplied text. Do not call tools. The operator will run the
+strict PLC format check on the returned plan after the sessions finish.
