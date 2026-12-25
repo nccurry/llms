@@ -6,12 +6,12 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local `main` at `f2504d4`
-- Selected work: P1 (REQ-001). Delivered the case, negative control and live result to local main.
-- Next action: When P2 is selected, adapt FIX-003 and FIX-005 to check the order of repair, review and delivery.
+- Last updated: 2026-12-14, local main at 190a75f
+- Selected work: P2 (REQ-002). Deliver the live ordered replay and a failing control to local main.
+- Next action: Adapt FIX-003 and FIX-005 to check the order of repair, review and delivery.
 - Blocker: None
 - Depends on: None
-- Current state: P1 verified. P2–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Current state: P1 verified. P2 in progress. P3–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
 - Resume check: Confirm the handoff omits a requirement despite passing tests.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
@@ -19,14 +19,14 @@ Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| None | | | |
+| llms-wt/workflow-benchmarks/p2-integration | workflow-p2-integration | @nccurry | in progress |
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
 | P1 | Discussion to reviewed plan (REQ-001) | @nccurry | Verified — the draft failed the pacing check and the reviewed plan passed all checks at `f2504d4`. |
-| P2 | Phase execution and delivery (REQ-002) | @nccurry | Planned |
+| P2 | Phase execution and delivery (REQ-002) | @nccurry | In progress |
 | P3 | MR feedback and CI (REQ-003) | @nccurry | Planned |
 | P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Planned |
 | P5 | Troubleshooting and repair (REQ-005) | @nccurry | Planned |
