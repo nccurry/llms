@@ -4,13 +4,14 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 ## Current Work
 
-- Status: Planned
+- Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local `main` at `6a99600`
+- Last updated: 2026-12-14, local `main` at `79a00b5`
+- Selected work: P1 (REQ-001). Deliver the reviewed case, known-error check and live result to local main.
 - Next action: Turn a real planning discussion into a short example with one agreed decision missing from the draft.
 - Blocker: None
 - Depends on: None
-- Current state: Five independent cases planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Current state: P1 in progress. P2–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
 - Resume check: Confirm the planning example distinguishes agreed decisions from suggestions.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
@@ -18,13 +19,13 @@ Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| None | | | |
+| llms-wt/workflow-benchmarks/integration | workflow-benchmarks-integration | @nccurry | in progress |
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Discussion to reviewed plan (REQ-001) | @nccurry | Planned |
+| P1 | Discussion to reviewed plan (REQ-001) | @nccurry | In progress |
 | P2 | Phase execution and delivery (REQ-002) | @nccurry | Planned |
 | P3 | MR feedback and CI (REQ-003) | @nccurry | Planned |
 | P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Planned |
