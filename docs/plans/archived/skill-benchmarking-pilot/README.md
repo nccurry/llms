@@ -10,9 +10,9 @@ Prove the opt-in Task runner with a live comparison, then measure how PLC skills
 - Next action: None
 - Blocker: None
 - Depends on: None
-- Current state: P1–P3 verified. P4 staged delivery passed. The standalone checkpoint missed REQ-007. The [follow-up](../../planned/workflow-benchmarks/README.md) carries FIX-004 into P4.
+- Current state: P1–P3 verified. P4 staged delivery passed. The standalone checkpoint missed REQ-007. The [follow-up](../../in-progress/workflow-benchmarks/README.md) carries FIX-004 into P4.
 - Resume check: None
-- Superseded by: docs/plans/planned/workflow-benchmarks/README.md
+- Superseded by: docs/plans/in-progress/workflow-benchmarks/README.md
 
 Where the work lives:
 
