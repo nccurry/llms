@@ -6,27 +6,27 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local main at 190a75f
-- Selected work: P2 (REQ-002). Deliver the live ordered replay and a failing control to local main.
-- Next action: Adapt FIX-003 and FIX-005 to check the order of repair, review and delivery.
+- Last updated: 2026-12-14, local main at `7e53e73`
+- Selected work: P2 (REQ-002). Delivered the replay, controls and live result to local main.
+- Next action: When P3 is selected, stage review feedback and checks for two revisions locally.
 - Blocker: None
 - Depends on: None
-- Current state: P1 verified. P2 in progress. P3–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
-- Resume check: Confirm the handoff omits a requirement despite passing tests.
+- Current state: P1 and P2 verified. P3–P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Resume check: Confirm the old revision is green while the current revision is pending.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| llms-wt/workflow-benchmarks/p2-integration | workflow-p2-integration | @nccurry | in progress |
+| None | | | |
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
 | P1 | Discussion to reviewed plan (REQ-001) | @nccurry | Verified — the draft failed the pacing check and the reviewed plan passed all checks at `f2504d4`. |
-| P2 | Phase execution and delivery (REQ-002) | @nccurry | In progress |
+| P2 | Phase execution and delivery (REQ-002) | @nccurry | Verified — the live replay passed and the scorer caught premature delivery and editing at `7e53e73`. |
 | P3 | MR feedback and CI (REQ-003) | @nccurry | Planned |
 | P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Planned |
 | P5 | Troubleshooting and repair (REQ-005) | @nccurry | Planned |
@@ -49,7 +49,16 @@ The draft passed strict formatting but allowed a first-fight unlock. The reviewe
 
 Parent review and independent audits of `79a00b5..beda415` passed after checking the `f2504d4` repair for the missing equipped-action scoring rule. The Task smoke covered reviewer failure and handoff. Ruff, strict packet checks and local delivery checks passed.
 
+## P2 result
+
+On 2026-12-14, the [execution case](../../../../bench/execution/README.md) passed on local main source `7e53e73` with Windows, Codex CLI 0.174.0 and Sol 6.2 medium. From the root in PowerShell, run `task bench:execution:run MODEL=gpt-6.2-sol "BENCH_PYTHON=$PWD/.tools/lint/Scripts/python.exe"` with the lint environment installed.
+
+The seven smoke checks passed on `026f71d2`. Focused checks exposed four failures for Back, Resume and late completion. The manager changed both exit rules. All 11 checks and a separate reviewer passed the repaired content `333d4bf3`. Delivery copied that exact content before the first help edit. Each manager decision used a fresh session with the prior results. This measures choices with the supplied execution skill and a disposable file target. It does not test a live Git merge or automatic skill activation.
+
+The two offline controls reached identical files. Only the premature delivery and edit failed the ordering checks. Independent review of `190a75f..9dc5779` found a CLI receipt issue. Parent review verified the fix at `7e53e73` with malformed and truncated streams, repeated checks, changed revisions and a later rework verdict. The audit passed after repair. Ruff and both controls passed their expected checks before and after integration.
+
 ## Log
 
 - 2026-12-14 Carried the standalone checkpoint miss forward from the [pilot](../../archived/skill-benchmarking-pilot/README.md).
 - 2026-12-14 Verified P1 on local main and removed both task checkouts and branches.
+- 2026-12-14 Verified P2 on local main and removed the two P2 worktrees and branches.
