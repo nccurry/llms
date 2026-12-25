@@ -171,33 +171,58 @@ def codex_json(command, work, prompt, role):
         )
     except subprocess.TimeoutExpired as exc:
         raise SetupError(f"{role}: Codex timed out.") from exc
+    except UnicodeError as exc:
+        raise SetupError(f"{role}: Codex output was not valid UTF-8.") from exc
 
     if run.returncode:
         raise SetupError(f"{role}: Codex exited {run.returncode}. {run.stderr.strip()}")
     reply = None
     thread = None
+    completed = False
     for line in run.stdout.splitlines():
         try:
             event = json.loads(line)
-        except ValueError as exc:
+        except (ValueError, RecursionError) as exc:
             raise SetupError(f"{role}: could not decode a Codex event.") from exc
-        match event.get("type"):
-            case "thread.started":
-                thread = event["thread_id"]
+        match event:
+            case {"type": "thread.started", "thread_id": str(thread_id)} if thread_id.strip():
+                thread = thread_id
                 emit("session", role=role, thread=thread)
-            case "turn.failed" | "error":
+            case {"type": "turn.started"}:
+                reply = None
+                completed = False
+            case {"type": "turn.completed"} if thread is not None:
+                completed = True
+            case {"type": "turn.failed" | "error"}:
                 raise SetupError(f"{role}: Codex reported {event}.")
-            case "item.started" | "item.completed":
-                item = event["item"]
-                if item["type"] not in {"reasoning", "agent_message"}:
-                    raise AgentError(f"{role}: Codex tool/item use: {item['type']}.")
-                if item["type"] == "agent_message" and event["type"] == "item.completed":
-                    reply = item["text"]
+            case {"type": "item.completed", "item": {"type": "agent_message", "text": str(text)}}:
+                reply = text
+                completed = False
+            case {"type": "item.started", "item": {"type": "agent_message" | "reasoning"}} | {
+                "type": "item.completed",
+                "item": {"type": "reasoning"},
+            }:
+                pass
+            case {"type": "item.started" | "item.completed", "item": {"type": str(kind)}} if (
+                kind.strip() and kind != "agent_message"
+            ):
+                raise AgentError(f"{role}: Codex tool/item use: {kind}.")
+            case {"type": str(kind)} if kind.strip() and kind not in {
+                "thread.started",
+                "turn.completed",
+                "item.started",
+                "item.completed",
+            }:
+                pass
+            case _:
+                raise SetupError(f"{role}: invalid Codex event shape.")
     if thread is None:
         raise SetupError(f"{role}: no Codex session was recorded.")
+    if not completed:
+        raise SetupError(f"{role}: no completed Codex turn was recorded.")
     try:
         message = json.loads(reply) if reply is not None else None
-    except ValueError as exc:
+    except (ValueError, RecursionError) as exc:
         raise AgentError(f"{role}: response was not JSON.") from exc
     if not isinstance(message, dict):
         raise AgentError(f"{role}: response was not a JSON object.")
