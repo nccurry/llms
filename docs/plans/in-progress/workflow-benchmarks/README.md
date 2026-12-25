@@ -6,12 +6,12 @@ Keep one small, repeatable case per workflow. Run cases on demand through the ex
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-14, local main at `91e7fc3`
-- Selected work: P4 (REQ-004). Delivered the checkpoint replay, controls and fresh-session result to local main.
-- Next action: When P5 is selected, isolate a reproducible failure with a misleading symptom.
+- Last updated: 2026-12-14, local main at bdf7ef5
+- Selected work: P5 (REQ-005). Deliver the troubleshooting benchmark, controls and live result to local main.
+- Next action: Isolate a reproducible failure with a misleading symptom.
 - Blocker: None
 - Depends on: None
-- Current state: P1–P4 verified. P5 planned. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
+- Current state: P1–P4 verified. P5 in progress. The [pilot fixtures](../../archived/skill-benchmarking-pilot/FIXTURES.md) cover parts of P2 and P4.
 - Resume check: Confirm the same test can show the original failure and verify the repair.
 - Replaces: docs/plans/archived/skill-benchmarking-pilot/README.md
 
@@ -19,7 +19,7 @@ Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| None | | | |
+| llms-wt/workflow-benchmarks/p5-integration | workflow-p5-integration | @nccurry | in progress |
 
 ## Phases
 
@@ -29,7 +29,7 @@ Where the work lives:
 | P2 | Phase execution and delivery (REQ-002) | @nccurry | Verified — the live replay passed and the scorer caught premature delivery and editing at `7e53e73`. |
 | P3 | MR feedback and CI (REQ-003) | @nccurry | Verified — the live replay passed all five checks and three negative controls caught their intended mistakes at `38bf9b3`. |
 | P4 | Checkpoint and fresh-session resume (REQ-004) | @nccurry | Verified — three fresh sessions passed the checkpoint and resume rubric at `91e7fc3`. The pilot control caught both errors. |
-| P5 | Troubleshooting and repair (REQ-005) | @nccurry | Planned |
+| P5 | Troubleshooting and repair (REQ-005) | @nccurry | In progress |
 
 ## Done when
 
