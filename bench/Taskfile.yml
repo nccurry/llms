@@ -81,3 +81,11 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} -m checkpoint.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+
+  debug:run:
+    desc: Run the troubleshooting and repair benchmark with the signed-in Codex CLI.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} -m debug.run
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
