@@ -19,6 +19,9 @@ user's scope and partial work.
    Before an experiment, state what result would support the suspected cause
    and what would rule it out. When evidence is weak, choose the probe that
    best distinguishes the suspected cause from the strongest alternative.
+   If the result is surprising, check what the platform supports and whether
+   setup, polling, or cleanup changed the behavior. When practical, compare
+   with an independent observation or a run without the suspected interference.
    Record the result and use it to choose the next probe.
 4. Apply the smallest coherent fix to the demonstrated cause. Follow project
    conventions for routine choices. Ask only if the repair needs a material

@@ -14,9 +14,10 @@ child report, or old test run does not prove that the current code passes.
   material result. Ask whether the check could catch the failure you care
   about. Before relying on an empty result, confirm the check ran over the
   intended inputs. When the decision matters, try a known match if practical.
-- For counts, timings, and comparisons, check what was measured, the units,
-  and what was excluded. Explain differences that affect the comparison.
-  Label estimates.
+- For counts and timings, state what you measured, in which units, and what
+  you excluded. If the number answers only part of the question, say what
+  remains unknown. Several configured routes may emit the same metric, so
+  a route count alone cannot establish metric coverage. Label estimates.
 - Reuse earlier results when they still apply. If the source, inputs,
   dependencies, environment, or requirements changed, identify which
   conclusions need fresh evidence. Keep the original test revision clear.
@@ -25,9 +26,10 @@ child report, or old test run does not prove that the current code passes.
 - If a write, push, merge, or removal has an unknown result, inspect the
   destination before retrying. Repeat only work you can confirm is still needed.
 - For material validation claims, identify the tested source and relevant
-  dependencies, platform/backend, and configuration. Check fresh outputs and
-  required execution; filters or nested runners may need case identities/counts,
-  skips, and child results checked beyond an outer exit code or passing total.
+  dependencies, platform/backend, and configuration. Confirm the intended
+  scenario happened. For example, a successful reassignment can reuse the
+  same device. Check fresh outputs, selected cases, skips, and child results
+  when a passing total could hide missing coverage.
 - When a required check fails and then passes, retain both results. Compare
   the revision, command, inputs, and environment. Keep acceptance open while
   a material conflict remains unexplained or awaits a decision under the
