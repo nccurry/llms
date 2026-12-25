@@ -168,8 +168,11 @@ Log, including when a finished packet moves to completed/.
 
 Check the result across the merged MRs against the approved outcome and its
 acceptance checks. Reuse valid evidence for the delivered source. Keep any
-unmet requirement visible in the plan. Once the required checks pass,
-finish the plan in this order:
+unmet requirement visible in the plan. If only future events can supply
+the missing evidence, explain which checks must keep the plan open and
+which you recommend deferring. Apply [the phase rules](../plc-planning/references/shared-format.md#words)
+to approved deferrals. Once the remaining required checks pass, finish
+the plan in this order:
 
 1. Check the phases before changing Status:
    `python3 <skills-dir>/plc-planning/scripts/format_check.py --packet <packet> --strict --lifecycle completed`.

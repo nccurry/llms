@@ -26,6 +26,9 @@ README as one file. These rules are its contract. Other skills link here rather 
   is Medium.
 - **Side states:** Blocked, Deferred, Dropped. Deferred and Dropped need the
   user's approval, in the plan or the conversation.
+  For a partial deferral, name the affected requirement or check and what
+  will trigger its review. A deferred check has no passing result. Apply
+  the rules below to each affected phase separately.
 - **Parts.** A phase's parts are the tasks in its plan section and each of
   its requirements that no listed task builds. When one requirement or task
   names work that can be built separately, such as a function and the call
@@ -52,9 +55,9 @@ README as one file. These rules are its contract. Other skills link here rather 
   `moved to P<n>` in the old phase's note, and choose the old phase's word
   from the parts it still holds. A part recorded only as an
   `Open question:` line stays a part of its phase.
-- **Merged is not Verified.** A phase whose parts have all merged, but whose
-  checks have not passed on the merged code, stays Merged, its note naming
-  the checks still to pass. For a check that has to wait, write a note such as
+- **Merged is not Verified.** Once all parts have merged, keep the phase
+  Merged until the remaining required checks pass on the merged code.
+  Name outstanding checks in the phase note. For example:
   `Merged — !12 @ abc1234, final validation waits for the test rig`.
   A check that does not exist because its work was never built marks a part
   not started, not a check still to pass.

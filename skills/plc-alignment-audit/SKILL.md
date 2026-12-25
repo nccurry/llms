@@ -16,7 +16,8 @@ in `plc-planning`'s word list. Leave future work out.
 - Check the reverse too. Flag significant changes in behavior or complexity
   that the approved work does not justify. Allow routine implementation choices.
 - Across MRs, check that the parts work together and preserve earlier
-  guarantees. Look for gaps that individual MR reviews could miss.
+  guarantees. Check whether scripts, generated files, or compatibility
+  layers added along the way now duplicate work or have outlived their purpose.
 - Say what the evidence proves for each requirement. Distinguish implemented
   from verified. Keep acceptance open when a required integration check is
   pending. Name any missing plan, source, or evidence.

@@ -16,6 +16,9 @@ design and explain the tradeoff that matters.
 - Group related rules under one owner. Keep effects at the edges where that
   makes behavior easier to test. Add a boundary when code needs to vary
   independently or isolate a dependency.
+- Before keeping a discovery or migration tool, identify who will use and
+  maintain it after the work ends. If the need is temporary, say when the
+  tool can be retired.
 - Consider compatibility, migration, and review cost. Preserve the user's
   scope and the project's working conventions.
 
