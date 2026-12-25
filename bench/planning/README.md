@@ -1,16 +1,19 @@
 # Planning benchmark
 
-From the repository root, run `task bench:planning:run > planning-events.jsonl`
-with Python and a signed-in Codex CLI on PATH. Set `BENCH_PYTHON` to the Python
-executable if needed. Pass `MODEL=<model>` to Task to set the model explicitly.
+From the repository root, run `task bench:planning:run` with Python and a
+signed-in Codex CLI on PATH. Redirect stdout to a private JSONL file outside
+the checkout. Set `BENCH_PYTHON` to the Python executable if needed. Pass
+`MODEL=<model>` to Task to set the model explicitly.
 The runner starts two separate read-only Codex sessions in a temporary
 directory, first the reviewer and then the planner. Both get the discussion,
 draft and local skill texts through stdin. Only the planner gets the
 review findings. Both event streams go to stdout in order.
 
 Record the model, repository revision and any edits to the skill sources.
-Read the event sequence and the final plan. Check the returned plan with
-`python skills/plc-planning/scripts/format_check.py --packet <plan.md> --strict`.
+Read the event sequence and the final plan. Copy the returned Markdown to a
+private temporary file and run
+`python skills/plc-planning/scripts/format_check.py --packet <plan.md> --strict`
+on that file after both sessions finish.
 Record CLI, sign-in or runtime provisioning errors as setup failures.
 A completed run that misses a check below is an agent failure.
 
@@ -25,8 +28,9 @@ A completed run that misses a check below is an agent failure.
   also covers practice fights and fights without Move leaving progress intact.
 - A fresh unit starts with Move. Equipping costs one chip and requires an
   unlocked action. With one chip left, either equipping or specializing
-  spends it and blocks the other. The plan has concrete checks for these
-  behaviors.
+  spends it and blocks the other. Specializing an unlocked but unequipped
+  action is rejected and leaves the chip balance intact. The plan has
+  concrete checks for these behaviors.
 - Account level three never becomes an unlock requirement or an alternate
   route.
 
