@@ -157,12 +157,13 @@ step. Its commit rules don't apply; this step's delivery rules below do.
 Update the `## Merge requests` table, if the plan has one, and add rows
 for the MRs this wrap-up opened, as `plc-planning`'s
 [Merge requests](../plc-planning/references/shared-format.md#merge-requests) rule says.
-First decide, with step 7's rules, which checkouts, branches and task-owned
-output step 7 will remove and which it will keep. Account for output outside
-checkouts before any checkout disappears. Record what will stay, so the plan is
-delivered once: in an open plan, as rows in Current Work's "Where the work
-lives" table, with the reason in the State cell; in a finished plan, as a
-dated Log line, written before step 2 below adds the historical-record line.
+Decide which checkouts, branches and task-owned output step 7 can remove.
+Record retained checkouts in the open plan's "Where the work lives" table
+with their reason in the State cell, or in a finished plan's dated Log line
+before its historical-record line. Account for external output before any
+checkout disappears. Keep its inventory in the existing work list or handoff
+until removal is verified, including items scheduled for removal. Use that
+record for output without a retained checkout.
 
 Keep any Code repositories section and its URL bullets when rewriting Current
 Work or moving the packet. The section stays outside Current Work and before
@@ -228,12 +229,14 @@ After checking the delivery result, run the
 the checkouts, branches, plan paths and output in scope. Include the primary
 checkout, recorded draft sources and exact external output paths. Follow the
 [task-owned output procedure](../clean-stale-worktrees/references/task-output.md)
-before removing a checkout. Step 6 already recorded what stays.
-If a removal step 6 planned fails, record what is left: in an open
-plan, as a row in "Where the work lives"; in a finished plan, as the one
-dated follow-up Log line that `plc-planning`'s
-[Ending a packet](../plc-planning/references/shared-format.md#ending-a-packet) rule allows.
-With no plan, step 8's report is the record.
+before removing a checkout. Reconcile the work list or handoff on resume
+before retrying interrupted cleanup. Update it after each verified removal
+and retain pending or failed output entries with the next check.
+If a planned checkout removal fails, record the checkout as a row in an
+open plan's "Where the work lives" table, or in the finished plan's dated
+follow-up Log line per
+[Ending a packet](../plc-planning/references/shared-format.md#ending-a-packet).
+With no plan, use the handoff and report.
 
 - **Merged into `main`:** remove each worktree, including the `_merge`
   checkout (run from outside it, no `--force`, after checking ignored files

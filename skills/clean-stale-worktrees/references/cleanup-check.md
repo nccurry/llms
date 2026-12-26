@@ -4,28 +4,38 @@ Use this check for the assignment or campaign in scope after accepting work,
 after verifying a merge, and when resuming or replacing work. Use Git and the
 existing plan's Current Work block, work list, or handoff to track the work.
 
-Inventory actual campaign folders and recorded checkouts before losing their
-paths. This command also works for a read-only output preview. It reads local
-Git registrations and selected paths without fetching or invoking build tools.
-Use an existing Python 3.10 or later. The helper makes no removal decisions.
+Before inventory, check the path components, directory identity and mount
+for each existing campaign and named output path. Use absolute canonical
+paths. Check for nested mounts before any recursive measurement and inspect
+links without following their targets. Treat a path or mount that cannot be
+checked as pending.
+
+For each existing campaign, run this read-only command from a remaining
+checkout. It reads local Git registrations and selected paths without
+fetching or invoking build tools. Use Python 3.10 or later and set
+`cleanup_skill_dir` to the directory containing `clean-stale-worktrees/SKILL.md`.
 
 ```sh
 python3 "$cleanup_skill_dir/scripts/worktree_report.py" --path "<remaining checkout>" \
-  --campaign-root "<absolute campaign folder>" --disk-usage \
-  --recorded-checkout "<absolute checkout from the existing work record>"
+  --campaign-root "<canonical campaign folder>" \
+  --recorded-checkout "<checkout in this campaign>"
 ```
 
-Pass `--recorded-checkout` with every path in the current record, or
+Group recorded checkout arguments by campaign. Pass `--recorded-checkout`
 without paths for an explicitly empty checkout record. Repeat
-`--recorded-output <absolute path>` for each known task-owned output, including
-custom targets outside the campaign. External paths are inspected only when
-explicitly named. Keep ownership evidence in the existing work record.
+`--recorded-output <canonical path>` for each known output in that campaign,
+including named paths outside it. Check primary or legacy paths outside a
+campaign and paths in missing campaigns directly against Git and disk.
+Leave missing directories absent.
 
-Without a recorded-path option the report gives inventory only. Review
-`unrecorded` and `missing` before changing the record. Check usage errors and
-report partial measurements. Apparent bytes can double-count hard links and
-do not measure reclaimable space. Use
-[host cache maintenance](cache-maintenance.md) for shared cache inventory.
+Review `unrecorded` and `missing` before changing the record. Keep ownership
+evidence there. Measure only known paths whose boundaries you verified.
+Use `--disk-usage` only if every path the report will scan is safe to traverse,
+including unrecorded paths and nested mounts. Otherwise measure safe paths
+individually without crossing mounts. Report usage errors and partial
+measurements. Apparent bytes can double-count hard links and do not measure
+reclaimable space. Use [host cache maintenance](cache-maintenance.md) for
+shared cache inventory.
 
 1. **Find what is pending.** Match recorded paths and local branches against
    Git, including detached checkouts and branches with no checkout. Read each
@@ -56,8 +66,7 @@ do not measure reclaimable space. Use
    change.
 3. **Verify and record the result.** From a remaining checkout of the same
    repository, run the report helper with Python 3.10 or later. Use the exact
-   absolute path from Git's worktree listing and the short local branch name. Set
-   `cleanup_skill_dir` to the directory containing `clean-stale-worktrees/SKILL.md`.
+   absolute path from Git's worktree listing and the short local branch name.
 
    ```sh
    python3 "$cleanup_skill_dir/scripts/worktree_report.py" \
@@ -79,12 +88,7 @@ do not measure reclaimable space. Use
 Record verified removals and carry forward what is still pending, even if
 delivery succeeded. For each pending item, keep its exact path or branch,
 source commit, owner, and the next check or release condition. For delivery
-pending on a review, also record the PR or MR and target. For example:
-
-- Checkout removed. The local branch at the recorded revision stays until its
-  owner verifies delivery to the intended target.
-- Checkout held. The staged edits are in the successor. A local patch still
-  needs the owner's review.
+pending on a review, also record the PR or MR and target.
 
 Use the same work record on resume. If there is no plan, include pending
 entries in the handoff for the next session.

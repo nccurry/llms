@@ -52,7 +52,7 @@ class GitFailureTests(unittest.TestCase):
 class WorktreeReportTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        base = Path(self.tmp.name)
+        base = Path(self.tmp.name).resolve()
         self.remote = base / "remote.git"
         self.repo = base / "repo"
         self.wt = base / "repo-wt" / "c1"
@@ -351,8 +351,45 @@ class WorktreeReportTest(unittest.TestCase):
         self.assertTrue(row["usage"]["errors"])
         self.assertEqual(link.readlink(), self.repo)
 
+    def test_cli_rejects_parent_segments_in_inventory_paths(self):
+        self.assert_invalid_inventory_paths(self.wt / "merged" / "..", "must not contain")
+
+    @unittest.skipIf(os.name == "nt", "Symlink creation requires Windows privileges")
+    def test_cli_rejects_linked_inventory_ancestors(self):
+        link = self.wt / "linked-parent"
+        link.symlink_to(self.wt.parent, target_is_directory=True)
+        self.assert_invalid_inventory_paths(link / self.wt.name, "without linked ancestors")
+
+    def assert_invalid_inventory_paths(self, alternate_root, message):
+        for root, records in (
+            (alternate_root, []),
+            (self.wt, ["--recorded-checkout", str(alternate_root / "merged")]),
+            (self.wt, ["--recorded-output", str(alternate_root / "merged")]),
+        ):
+            with self.subTest(root=root, records=records):
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        str(SCRIPT),
+                        "--path",
+                        str(self.repo),
+                        "--campaign-root",
+                        str(root),
+                        "--disk-usage",
+                        *records,
+                    ],
+                    check=False,
+                    capture_output=True,
+                    text=True,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(message, result.stderr)
+                self.assertEqual(result.stdout, "")
+
     def test_cli_verification_refuses_success_after_git_refuses_removal(self):
         checkout = self.wt / "open"  # Locked and contains untracked source.
+        draft = checkout / "new.txt"
+        before = draft.read_bytes()
         removal = subprocess.run(
             ["git", "-C", str(self.repo), "worktree", "remove", str(checkout)],
             check=False,
@@ -382,7 +419,7 @@ class WorktreeReportTest(unittest.TestCase):
             [{"path": str(checkout), "pathExists": True, "registered": True}],
         )
         self.assertEqual(report["branches"], [{"branch": "open", "refExists": True}])
-        self.assertEqual((checkout / "new.txt").read_bytes(), b"draft\n")
+        self.assertEqual(draft.read_bytes(), before)
 
     def test_usage_surfaces_incomplete_measurement(self):
         def incomplete_walk(path, onerror):
