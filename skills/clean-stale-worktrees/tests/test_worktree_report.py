@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "worktree_report.py"
@@ -203,6 +204,54 @@ class WorktreeReportTest(unittest.TestCase):
         (output / "file-link").symlink_to(self.repo / "a.txt")
         self.assertEqual(worktree_report.disk_usage(output)["apparentBytes"], 2)
         self.assertIsNone(worktree_report.disk_usage(output / "external")["apparentBytes"])
+
+    def test_usage_skips_junctions_and_reports_unreadable_directory_entries(self):
+        output = self.wt / "_output"
+        output.mkdir()
+        (output / "local").write_bytes(b"ok")
+        junction = output / "junction"
+        junction.mkdir()
+        (junction / "external").write_bytes(b"must not be counted")
+        unreadable = output / "unreadable"
+        unreadable.mkdir()
+        (unreadable / "external").write_bytes(b"must not be counted")
+        original_lstat = Path.lstat
+
+        def inspect(item):
+            if item == junction:
+                return SimpleNamespace(
+                    st_mode=original_lstat(item).st_mode, st_reparse_tag=0xA0000003
+                )
+            if item == unreadable:
+                raise PermissionError("cannot inspect directory entry")
+            return original_lstat(item)
+
+        with (
+            patch.object(
+                worktree_report.stat, "IO_REPARSE_TAG_MOUNT_POINT", 0xA0000003, create=True
+            ),
+            patch.object(Path, "lstat", inspect),
+        ):
+            usage = worktree_report.disk_usage(output)
+        self.assertEqual(usage, {"apparentBytes": 2, "errors": ["cannot inspect directory entry"]})
+
+    def test_inventory_matches_unusual_worktree_paths_once(self):
+        names = ["with\u0085separator"]
+        if os.name != "nt":
+            names.append("with\rreturn")
+        for name in names:
+            with self.subTest(name=name):
+                checkout = self.wt / name
+                run(self.repo, "worktree", "add", "-q", "--detach", str(checkout), "main")
+                report = worktree_report.campaign_inventory(
+                    str(self.repo), self.wt, [checkout.as_posix()], False
+                )
+                rows = [row for row in report["entries"] if row["path"] == str(checkout)]
+                (row,) = rows
+                self.assertTrue(row["registered"])
+                self.assertTrue(row["onDisk"])
+                self.assertTrue(row["recordedCheckout"])
+                self.assertNotIn(str(checkout), report["unrecorded"])
 
     def test_inventory_rejects_out_of_scope_records(self):
         with self.assertRaisesRegex(SystemExit, "inside the campaign"):
