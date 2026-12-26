@@ -252,21 +252,24 @@ def table(report: dict) -> str:
     )
 
 
-def verify_removals(start: str, checkouts: list[str], branches: list[str]) -> dict:
-    """Check exact paths and local refs after cleanup."""
+def registered_worktrees(start: str) -> set[Path]:
     registry = git_bytes(start, "worktree", "list", "--porcelain", "-z")
-    refs = git_bytes(start, "for-each-ref", "--format=%(refname)", "refs/heads/")
-    for result in (registry, refs):
-        if result.returncode or result.stderr:
-            raise SystemExit(
-                os.fsdecode(result.stderr).strip() or "Could not read Git worktrees or refs."
-            )
-
-    registered = {
+    if registry.returncode or registry.stderr:
+        raise SystemExit(os.fsdecode(registry.stderr).strip() or "Could not read Git worktrees.")
+    return {
         Path(os.fsdecode(field.removeprefix(b"worktree ")))
         for field in registry.stdout.split(b"\0")
         if field.startswith(b"worktree ")
     }
+
+
+def verify_removals(start: str, checkouts: list[str], branches: list[str]) -> dict:
+    """Check exact paths and local refs after cleanup."""
+    registered = registered_worktrees(start)
+    refs = git_bytes(start, "for-each-ref", "--format=%(refname)", "refs/heads/")
+    if refs.returncode or refs.stderr:
+        raise SystemExit(os.fsdecode(refs.stderr).strip() or "Could not read Git refs.")
+
     checkout_checks = []
     for path in map(Path, checkouts):
         if not path.is_absolute():
@@ -299,26 +302,35 @@ def verify_removals(start: str, checkouts: list[str], branches: list[str]) -> di
     }
 
 
-def disk_usage(path: Path) -> dict:
-    """Count apparent file bytes without following directory or file symlinks."""
+def disk_usage(path: Path, info: os.stat_result | None = None) -> dict:
+    """Count apparent file bytes without following links or junctions."""
     errors: list[str] = []
     total = 0
-    if path.is_symlink():
-        return {"apparentBytes": None, "errors": [f"Refusing symlink root: {path}"]}
     try:
-        if path.is_file():
-            return {"apparentBytes": path.stat().st_size, "errors": []}
+        if info is None:
+            info = path.lstat()
     except OSError as error:
         return {"apparentBytes": None, "errors": [str(error)]}
-    for directory, dirs, files in os.walk(path, onerror=lambda e: errors.append(str(e))):
-        dirs[:] = [name for name in dirs if not (Path(directory) / name).is_symlink()]
-        for name in files:
+    if is_inventory_link(info):
+        return {"apparentBytes": None, "errors": [f"Refusing link root: {path}"]}
+    if not stat.S_ISDIR(info.st_mode):
+        return {"apparentBytes": info.st_size, "errors": []}
+    for directory, dirs, files in os.walk(path, onerror=lambda error: errors.append(str(error))):
+        allowed_dirs = []
+        for name in dirs + files:
             item = Path(directory) / name
             try:
-                if not item.is_symlink():
-                    total += item.stat().st_size
+                child = item.lstat()
             except OSError as error:
                 errors.append(str(error))
+                continue
+            if is_inventory_link(child):
+                continue
+            if stat.S_ISDIR(child.st_mode):
+                allowed_dirs.append(name)
+            else:
+                total += child.st_size
+        dirs[:] = allowed_dirs
     return {"apparentBytes": total, "errors": errors}
 
 
@@ -359,32 +371,25 @@ def campaign_inventory(
         raise SystemExit(f"Could not inspect campaign directory {root}: {error}") from error
     if is_inventory_link(root_info) or not stat.S_ISDIR(root_info.st_mode):
         raise SystemExit("Use an existing campaign directory that is not a link.")
-    checkouts = set(recorded or [])
-    output_paths = set(outputs or [])
+    checkouts = set(map(Path, recorded or []))
+    output_paths = set(map(Path, outputs or []))
     expected = checkouts | output_paths
     for path in checkouts:
-        if not Path(path).is_absolute() or not Path(path).is_relative_to(root):
+        if not path.is_absolute() or not path.is_relative_to(root):
             raise SystemExit(f"Recorded path must be absolute and inside the campaign: {path}")
     for path in output_paths:
-        if not Path(path).is_absolute():
+        if not path.is_absolute():
             raise SystemExit(f"Recorded output path must be absolute: {path}")
-    for name in sorted(expected):
-        check_inventory_path(Path(name))
-    result = git(start, "worktree", "list", "--porcelain")
-    if result.returncode:
-        raise SystemExit(result.stderr.strip() or "Cannot list worktrees.")
-    registered = {
-        entry["path"]
-        for entry in parse_worktrees(result.stdout)
-        if Path(entry["path"]).is_relative_to(root)
-    }
+    for path in sorted(expected):
+        check_inventory_path(path)
+    registered = {path for path in registered_worktrees(start) if path.is_relative_to(root)}
     # Include output folders too: a campaign directory need not be a checkout.
-    disk = {str(path) for path in root.iterdir()}
+    disk = set(root.iterdir())
     reconcile = recorded is not None or outputs is not None
     rows = []
-    for name in sorted(registered | disk | expected):
-        path = Path(name)
-        if name not in expected:
+    missing = []
+    for path in sorted(registered | disk | expected, key=str):
+        if path not in expected:
             check_inventory_path(path)
         try:
             path_info = path.lstat()
@@ -393,28 +398,23 @@ def campaign_inventory(
         except OSError as error:
             raise SystemExit(f"Could not inspect inventory path {path}: {error}") from error
         row: dict[str, Any] = {
-            "path": name,
-            "registered": name in registered,
+            "path": str(path),
+            "registered": path in registered,
             "onDisk": path_info is not None,
-            "recorded": name in expected if reconcile else None,
-            "recordedCheckout": name in checkouts,
-            "recordedOutput": name in output_paths,
+            "recorded": path in expected if reconcile else None,
+            "recordedCheckout": path in checkouts,
+            "recordedOutput": path in output_paths,
         }
         if sizes and path_info is not None:
-            if is_inventory_link(path_info):
-                row["usage"] = {"apparentBytes": None, "errors": [f"Refusing link root: {path}"]}
-            else:
-                row["usage"] = disk_usage(path)
+            row["usage"] = disk_usage(path, path_info)
+        if path in expected and path not in registered and path_info is None:
+            missing.append(str(path))
         rows.append(row)
     return {
         "campaignRoot": str(root),
         "entries": rows,
-        "unrecorded": sorted((registered | disk) - expected) if reconcile else None,
-        "missing": [
-            row["path"]
-            for row in rows
-            if row["path"] in expected and not row["registered"] and not row["onDisk"]
-        ],
+        "unrecorded": sorted(map(str, (registered | disk) - expected)) if reconcile else None,
+        "missing": missing,
         "note": "Facts only; sizes are apparent bytes, not reclaimable space or deletion approval.",
     }
 
