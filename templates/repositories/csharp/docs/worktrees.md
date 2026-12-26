@@ -11,9 +11,8 @@ cd "../linked trial"
 ```
 
 Doctor identifies the current root and Git revision when Git metadata is
-accessible. Tool downloads can be shared. Built executables, run profiles and
-reports live under the active checkout, so builds in a sibling can proceed
-independently.
+accessible. It also prints the checkout's `artifacts/` path and the worker
+limits.
 
 On a Linux Docker host, open a trusted local linked checkout in the
 devcontainer by mounting the common Git directory at the same absolute path.
@@ -30,6 +29,19 @@ If the linked pointer refers to a path the container cannot resolve, use the
 owning Git environment or a compatible mount. Doctor warns when Git metadata
 is inaccessible. With a source-only mount, ordinary build and test commands
 still work. Commands that record the Git revision require accessible metadata.
+
+## Build output and reports
+
+Keep the NuGet global packages and HTTP caches available to sibling
+checkouts. Run `dotnet nuget locals all --list` in the restore environment
+to see the effective NuGet paths. Task sets `DOTNET_CLI_HOME` to
+`.tools/dotnet-home/` for this checkout's .NET CLI state.
+
+.NET writes build output and intermediates to each project's `bin/` and
+`obj/`. Task publishes to `artifacts/bin/` and runs the package audit
+restore under `artifacts/audit/`. Save any reports you still need from
+`artifacts/test/`, `artifacts/e2e/` and `artifacts/bench/` before clearing
+generated output.
 
 ## Worker settings
 

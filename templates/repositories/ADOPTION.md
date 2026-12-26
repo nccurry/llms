@@ -65,3 +65,20 @@ The validator reported that it expected `stable` or `preview` and got `porview`.
 The build's exit status, output streams and artifact bytes matched the
 pre-change runs. Record **Commands** as **proven** for this check. Leave the
 other capabilities at **unverified** until you evaluate them.
+
+## Example of output ownership
+
+Suppose two Rust checkouts build into the same absolute Cargo target
+directory. Remove that override to use Cargo's workspace-relative output
+defaults. Keep using the same Cargo home for dependency downloads. Save any
+test or benchmark reports needed for review outside the disposable build
+directory. The [Rust starter guide](rust/docs/worktrees.md) shows how its
+Task commands lay out these files.
+
+Run the usual build and tests concurrently in two linked checkouts. Record
+the resolved output and cache paths and verify that each checkout has its
+own build output and reports. After the jobs finish, clear the generated
+build output in one checkout and rebuild it. Check that the sibling's output,
+local user files, and shared dependencies are still usable. If a task owns
+output outside its checkout, record the resolved path and owner before
+building so it can be accounted for at cleanup.
