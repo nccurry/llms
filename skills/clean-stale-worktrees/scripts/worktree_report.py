@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -321,6 +322,26 @@ def disk_usage(path: Path) -> dict:
     return {"apparentBytes": total, "errors": errors}
 
 
+def is_inventory_link(info: os.stat_result) -> bool:
+    return stat.S_ISLNK(info.st_mode) or (
+        getattr(info, "st_reparse_tag", 0) == getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", -1)
+    )
+
+
+def check_inventory_path(path: Path) -> None:
+    if ".." in path.parts:
+        raise SystemExit(f"Inventory path must not contain '..': {path}")
+    for parent in reversed(path.parents):
+        try:
+            info = parent.lstat()
+        except FileNotFoundError:
+            return
+        except OSError as error:
+            raise SystemExit(f"Could not inspect inventory path {parent}: {error}") from error
+        if is_inventory_link(info):
+            raise SystemExit(f"Use a canonical inventory path without linked ancestors: {parent}")
+
+
 def campaign_inventory(
     start: str,
     root: Path,
@@ -329,8 +350,26 @@ def campaign_inventory(
     outputs: list[str] | None = None,
 ) -> dict:
     """Inventory a campaign, including disk folders absent from Git or the record."""
-    if not root.is_absolute() or root.is_symlink() or not root.is_dir():
-        raise SystemExit("Use an existing absolute campaign directory that is not a symlink.")
+    if not root.is_absolute():
+        raise SystemExit("Use an absolute campaign directory.")
+    check_inventory_path(root)
+    try:
+        root_info = root.lstat()
+    except OSError as error:
+        raise SystemExit(f"Could not inspect campaign directory {root}: {error}") from error
+    if is_inventory_link(root_info) or not stat.S_ISDIR(root_info.st_mode):
+        raise SystemExit("Use an existing campaign directory that is not a link.")
+    checkouts = set(recorded or [])
+    output_paths = set(outputs or [])
+    expected = checkouts | output_paths
+    for path in checkouts:
+        if not Path(path).is_absolute() or not Path(path).is_relative_to(root):
+            raise SystemExit(f"Recorded path must be absolute and inside the campaign: {path}")
+    for path in output_paths:
+        if not Path(path).is_absolute():
+            raise SystemExit(f"Recorded output path must be absolute: {path}")
+    for name in sorted(expected):
+        check_inventory_path(Path(name))
     result = git(start, "worktree", "list", "--porcelain")
     if result.returncode:
         raise SystemExit(result.stderr.strip() or "Cannot list worktrees.")
@@ -341,29 +380,31 @@ def campaign_inventory(
     }
     # Include output folders too: a campaign directory need not be a checkout.
     disk = {str(path) for path in root.iterdir()}
-    checkouts = set(recorded or [])
-    output_paths = set(outputs or [])
-    expected = checkouts | output_paths
-    for path in checkouts:
-        if not Path(path).is_absolute() or not Path(path).is_relative_to(root):
-            raise SystemExit(f"Recorded path must be absolute and inside the campaign: {path}")
-    for path in output_paths:
-        if not Path(path).is_absolute():
-            raise SystemExit(f"Recorded output path must be absolute: {path}")
     reconcile = recorded is not None or outputs is not None
     rows = []
     for name in sorted(registered | disk | expected):
         path = Path(name)
+        if name not in expected:
+            check_inventory_path(path)
+        try:
+            path_info = path.lstat()
+        except FileNotFoundError:
+            path_info = None
+        except OSError as error:
+            raise SystemExit(f"Could not inspect inventory path {path}: {error}") from error
         row: dict[str, Any] = {
             "path": name,
             "registered": name in registered,
-            "onDisk": path.exists() or path.is_symlink(),
+            "onDisk": path_info is not None,
             "recorded": name in expected if reconcile else None,
             "recordedCheckout": name in checkouts,
             "recordedOutput": name in output_paths,
         }
-        if sizes and row["onDisk"]:
-            row["usage"] = disk_usage(path)
+        if sizes and path_info is not None:
+            if is_inventory_link(path_info):
+                row["usage"] = {"apparentBytes": None, "errors": [f"Refusing link root: {path}"]}
+            else:
+                row["usage"] = disk_usage(path)
         rows.append(row)
     return {
         "campaignRoot": str(root),

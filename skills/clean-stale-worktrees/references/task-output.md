@@ -3,9 +3,9 @@
 Use this procedure for generated output that belongs to a task, including paths
 outside its checkout. Start with the [cleanup check](cleanup-check.md) and the
 existing [output record](../../plc-feature-start/references/worktree-layout.md#record-output-outside-the-checkout).
-Run cleanup from outside any checkout being removed. Keep its workspace
-available until the build-tool cleanup is done or the retained output no longer
-needs it. Apply the skill's Git delivery checks separately.
+Run the build tool from the workspace it requires. Run `git worktree remove`
+from outside the checkout being removed. Keep the workspace available until
+the build-tool cleanup is verified or the retained output no longer needs it. Apply the skill's Git delivery checks separately.
 
 ## Confirm each path
 

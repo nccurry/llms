@@ -36,10 +36,13 @@ them. Apply the [path and use checks](task-output.md#confirm-each-path), includi
 coordination with current and future writers, before an authorized change.
 
 Use the tool's documented retention or removal method for the scoped cache
-category. With a missing or reused workspace, leave a base pending unless an
-independently proven identity, disposable contents and separate maintenance
-authority support a method that needs no original workspace. Avoid removing a
-shared parent to clear one candidate. Preserve paths with blockers, verify
-attempts using the [output procedure](task-output.md#clean-and-verify), and
-report the reason and next check for each retained path. A repeat run leaves
-confirmed absences alone.
+category. For retention within a cache, verify that the selected entries
+expired and the expected newer or protected entries remain. For complete
+removal, verify absence with the [output procedure](task-output.md#clean-and-verify).
+Preserve paths with blockers and report the reason and next check. A repeat
+run leaves confirmed absences alone.
+
+A base whose workspace is missing or reused stays pending unless a separate
+maintenance request covers that orphaned base. Confirm its identity and
+disposable contents independently and use a documented method that needs no
+original workspace. Avoid removing a shared parent to clear one candidate.
