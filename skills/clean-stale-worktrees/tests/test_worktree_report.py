@@ -212,8 +212,8 @@ class WorktreeReportTest(unittest.TestCase):
         campaign = self.wt.parent / "retired"
         output = campaign / "_output"
         output.mkdir(parents=True)
-        receipt = output / "gbxx.bundle"
-        receipt.write_bytes(b"retained GBxx input")
+        receipt = output / "receipt.bundle"
+        receipt.write_bytes(b"retained task input")
         command = [
             sys.executable,
             str(SCRIPT),
@@ -237,8 +237,8 @@ class WorktreeReportTest(unittest.TestCase):
         (row,) = retained["entries"]
         self.assertTrue(row["recordedOutput"])
         self.assertFalse(row["recordedCheckout"])
-        self.assertEqual(row["usage"]["apparentBytes"], len(b"retained GBxx input"))
-        self.assertEqual(receipt.read_bytes(), b"retained GBxx input")
+        self.assertEqual(row["usage"]["apparentBytes"], len(b"retained task input"))
+        self.assertEqual(receipt.read_bytes(), b"retained task input")
 
     def test_inventory_accounts_for_explicit_external_output(self):
         output = self.repo.parent / "custom-target"
@@ -252,6 +252,137 @@ class WorktreeReportTest(unittest.TestCase):
         self.assertTrue(row["recordedOutput"])
         self.assertEqual(row["usage"]["apparentBytes"], 5)
         self.assertEqual(report["missing"], [str(missing)])
+
+    def test_cli_reconciles_external_output_before_and_after_checkout_removal(self):
+        checkout = self.wt / "merged"
+        output = self.repo.parent / "private-output"
+        sibling = self.repo.parent / "sibling-output"
+        output.mkdir()
+        sibling.mkdir()
+        artifact = output / "binary"
+        artifact.write_bytes(b"build")
+        sibling_artifact = sibling / "binary"
+        sibling_artifact.write_bytes(b"sibling build")
+        git_index = self.repo / ".git" / "index"
+        before_index = git_index.stat().st_mtime_ns, git_index.read_bytes()
+        command = [
+            sys.executable,
+            str(SCRIPT),
+            "--path",
+            str(self.repo),
+            "--campaign-root",
+            str(self.wt),
+            "--disk-usage",
+            "--recorded-checkout",
+            str(checkout),
+            "--recorded-output",
+            str(output),
+        ]
+
+        preview = json.loads(subprocess.check_output(command, text=True))
+        rows = {row["path"]: row for row in preview["entries"]}
+        self.assertTrue(rows[str(checkout)]["registered"])
+        self.assertTrue(rows[str(output)]["recordedOutput"])
+        self.assertTrue(rows[str(output)]["onDisk"])
+        self.assertNotIn(str(sibling), rows)
+        self.assertEqual((git_index.stat().st_mtime_ns, git_index.read_bytes()), before_index)
+        self.assertEqual(artifact.read_bytes(), b"build")
+        self.assertEqual(sibling_artifact.read_bytes(), b"sibling build")
+
+        artifact.unlink()
+        output.rmdir()
+        run(self.repo, "worktree", "remove", str(checkout))
+        after = json.loads(subprocess.check_output(command, text=True))
+        self.assertCountEqual(after["missing"], [str(checkout), str(output)])
+        repeat = json.loads(subprocess.check_output(command, text=True))
+        self.assertEqual(repeat, after)
+        self.assertEqual(sibling_artifact.read_bytes(), b"sibling build")
+
+    def test_cli_distinguishes_reused_directory_from_original_registration(self):
+        checkout = self.wt / "merged"
+        command = [
+            sys.executable,
+            str(SCRIPT),
+            "--path",
+            str(self.repo),
+            "--campaign-root",
+            str(self.wt),
+            "--recorded-checkout",
+            str(checkout),
+        ]
+        first = json.loads(subprocess.check_output(command, text=True))
+        row = next(row for row in first["entries"] if row["path"] == str(checkout))
+        self.assertTrue(row["registered"])
+
+        run(self.repo, "worktree", "remove", str(checkout))
+        checkout.mkdir()
+        replacement = checkout / "new-owner"
+        replacement.write_bytes(b"keep this")
+        second = json.loads(subprocess.check_output(command, text=True))
+        row = next(row for row in second["entries"] if row["path"] == str(checkout))
+        self.assertTrue(row["recordedCheckout"])
+        self.assertTrue(row["onDisk"])
+        self.assertFalse(row["registered"])
+        self.assertEqual(replacement.read_bytes(), b"keep this")
+
+    @unittest.skipIf(os.name == "nt", "Symlink creation requires Windows privileges")
+    def test_cli_reports_external_symlink_without_measuring_target(self):
+        link = self.repo.parent / "output-alias"
+        link.symlink_to(self.repo, target_is_directory=True)
+        report = json.loads(
+            subprocess.check_output(
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    "--path",
+                    str(self.repo),
+                    "--campaign-root",
+                    str(self.wt),
+                    "--disk-usage",
+                    "--recorded-output",
+                    str(link),
+                ],
+                text=True,
+            )
+        )
+        row = next(row for row in report["entries"] if row["path"] == str(link))
+        self.assertTrue(row["onDisk"])
+        self.assertIsNone(row["usage"]["apparentBytes"])
+        self.assertTrue(row["usage"]["errors"])
+        self.assertEqual(link.readlink(), self.repo)
+
+    def test_cli_verification_refuses_success_after_git_refuses_removal(self):
+        checkout = self.wt / "open"  # Locked and contains untracked source.
+        removal = subprocess.run(
+            ["git", "-C", str(self.repo), "worktree", "remove", str(checkout)],
+            check=False,
+            capture_output=True,
+        )
+        self.assertNotEqual(removal.returncode, 0)
+        verification = subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--path",
+                str(self.repo),
+                "--removed-checkout",
+                str(checkout),
+                "--removed-branch",
+                "open",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(verification.returncode, 1)
+        report = json.loads(verification.stdout)
+        self.assertFalse(report["verified"])
+        self.assertEqual(
+            report["checkouts"],
+            [{"path": str(checkout), "pathExists": True, "registered": True}],
+        )
+        self.assertEqual(report["branches"], [{"branch": "open", "refExists": True}])
+        self.assertEqual((checkout / "new.txt").read_bytes(), b"draft\n")
 
     def test_usage_surfaces_incomplete_measurement(self):
         def incomplete_walk(path, onerror):

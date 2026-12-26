@@ -4,8 +4,10 @@ Use this check for the assignment or campaign in scope after accepting work,
 after verifying a merge, and when resuming or replacing work. Use Git and the
 existing plan's Current Work block, work list, or handoff to track the work.
 
-For delivery cleanup, inventory actual campaign folders as well as recorded
-checkouts. The helper makes no removal decisions:
+Inventory actual campaign folders and recorded checkouts before losing their
+paths. This command also works for a read-only output preview. It reads local
+Git registrations and selected paths without fetching or invoking build tools.
+Use an existing Python 3.10 or later. The helper makes no removal decisions.
 
 ```sh
 python3 "$cleanup_skill_dir/scripts/worktree_report.py" --path "<remaining checkout>" \
@@ -13,18 +15,17 @@ python3 "$cleanup_skill_dir/scripts/worktree_report.py" --path "<remaining check
   --recorded-checkout "<absolute checkout from the existing work record>"
 ```
 
-Repeat `--recorded-checkout` for every retained path in the prior work record.
-Pass `--recorded-checkout` without paths when the record has no checkouts.
-Use repeated `--recorded-output <absolute path>` for retained task-owned output,
-including custom targets outside the campaign. For example, after removing the
-last checkout, `--recorded-checkout --recorded-output <campaign>/_output`
-accounts for deliberately retained output. Keep its owner, purpose and release
-condition in the existing work record; an argument is not proof of ownership.
-Without either recorded-path option, inventory does not reconcile records. Review `unrecorded` and `missing` before rewriting the record; classify
-output files and folders separately from checkouts. Inspect each entry's usage errors;
-a partial measurement is not a complete size. Apparent bytes can double-count
-hard links and do not measure reclaimable space. External output is inspected only when explicitly named; exclude shared caches. Do not delete
-by size, folder name, or missing ledger entry alone.
+Pass `--recorded-checkout` with every path in the current record, or
+without paths for an explicitly empty checkout record. Repeat
+`--recorded-output <absolute path>` for each known task-owned output, including
+custom targets outside the campaign. External paths are inspected only when
+explicitly named. Keep ownership evidence in the existing work record.
+
+Without a recorded-path option the report gives inventory only. Review
+`unrecorded` and `missing` before changing the record. Check usage errors and
+report partial measurements. Apparent bytes can double-count hard links and
+do not measure reclaimable space. Use
+[host cache maintenance](cache-maintenance.md) for shared cache inventory.
 
 1. **Find what is pending.** Match recorded paths and local branches against
    Git, including detached checkouts and branches with no checkout. Read each
@@ -45,9 +46,10 @@ by size, folder name, or missing ledger entry alone.
 2. **Act on each eligible item.** Follow the
    [cleanup rules](../SKILL.md) for delivery, successor proof, local changes
    (including ignored files), active users, and access failures. Release
-   satisfied task-owned holds and remove eligible checkouts. Decide branch
-   deletion separately. With cleanup authorized, recheck candidate files
-   before removing them. Remove only verified superseded files, files
+   satisfied task-owned holds and remove eligible checkouts. Before removing a
+   checkout, follow [task-owned output](task-output.md) for output it may need
+   to clean while present. Decide branch deletion separately. With cleanup
+   authorized, recheck candidate files before removing them. Remove only verified superseded files, files
    explicitly dropped by the owner, and any packet directory now empty.
    Preserve unique content until it is carried forward or explicitly dropped.
    Leave unrelated plans alone. Use the caller's authorization for any remote
@@ -66,8 +68,12 @@ by size, folder name, or missing ledger entry alone.
    deleted, use `--removed-branch "<local branch>"`. Repeat either flag to
    check several removals. The command prints JSON and exits nonzero if
    anything remains or Git cannot be read. It makes no removals. Rerun the
-   scoped path check for plan files and account for anything retained. Without
-   Python, check the directory, `git worktree list --porcelain`, and
+   scoped path check for plan files and verify each attempted output removal
+   with the [output procedure](task-output.md). Reconcile the campaign after
+   cleanup while its directory exists. Remove the campaign folder only after
+   eligible output is handled, retained items are recorded and the folder is
+   empty. Verify its absence from the parent. Without Python, check the
+   directory, `git worktree list --porcelain`, and
    `git show-ref --verify refs/heads/<branch>` directly.
 
 Record verified removals and carry forward what is still pending, even if
@@ -75,10 +81,10 @@ delivery succeeded. For each pending item, keep its exact path or branch,
 source commit, owner, and the next check or release condition. For delivery
 pending on a review, also record the PR or MR and target. For example:
 
-- Checkout removed. Local branch `alice/collector` at `<source SHA>` is
-  pending. Alice will check MR !42 against `origin/main` on resume.
-- Checkout held. The staged edits are in the successor, but the patch in
-  `target/qualification/source.patch` still needs the owner's review.
+- Checkout removed. The local branch at the recorded revision stays until its
+  owner verifies delivery to the intended target.
+- Checkout held. The staged edits are in the successor. A local patch still
+  needs the owner's review.
 
 Use the same work record on resume. If there is no plan, include pending
 entries in the handoff for the next session.
