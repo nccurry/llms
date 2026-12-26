@@ -52,7 +52,8 @@ plan" through "Tidy what is finished" for each plan in scope: read its last
 Current Work block, gather what changed, and tidy what is already merged.
 The scope above names the plans, so don't stop at the checkpoint's "several
 plans, none named" question when the session's own work identifies them.
-Don't rewrite Current Work yet; step 6 writes it once, with the end state.
+Defer checkout removal to step 7 so the output inventory can use the
+original workspaces. Step 6 writes Current Work with the end state.
 
 ## 2. Collect what's in flight
 
@@ -156,8 +157,9 @@ step. Its commit rules don't apply; this step's delivery rules below do.
 Update the `## Merge requests` table, if the plan has one, and add rows
 for the MRs this wrap-up opened, as `plc-planning`'s
 [Merge requests](../plc-planning/references/shared-format.md#merge-requests) rule says.
-First decide, with step 7's rules, which checkouts and branches step 7 will
-remove and which it will keep. Record what it will keep now, so the plan is
+First decide, with step 7's rules, which checkouts, branches and task-owned
+output step 7 will remove and which it will keep. Account for output outside
+checkouts before any checkout disappears. Record what will stay, so the plan is
 delivered once: in an open plan, as rows in Current Work's "Where the work
 lives" table, with the reason in the State cell; in a finished plan, as a
 dated Log line, written before step 2 below adds the historical-record line.
@@ -223,8 +225,10 @@ ticket or comment on it.
 
 After checking the delivery result, run the
 [cleanup check](../clean-stale-worktrees/references/cleanup-check.md) for
-the checkouts, branches, and plan paths in scope. Include the primary checkout
-and any recorded draft source. Step 6 already recorded what stays.
+the checkouts, branches, plan paths and output in scope. Include the primary
+checkout, recorded draft sources and exact external output paths. Follow the
+[task-owned output procedure](../clean-stale-worktrees/references/task-output.md)
+before removing a checkout. Step 6 already recorded what stays.
 If a removal step 6 planned fails, record what is left: in an open
 plan, as a row in "Where the work lives"; in a finished plan, as the one
 dated follow-up Log line that `plc-planning`'s
@@ -237,8 +241,8 @@ With no plan, step 8's report is the record.
   folder and registration are gone, delete the local branch, and delete the
   remote branch with
   `git push --force-with-lease=<branch>:<merged-sha> <remote> --delete
-  <branch>`, so later pushes to it aren't lost. Remove the campaign folder
-  and its `_output/` once it's empty of live work.
+  <branch>`, so later pushes to it aren't lost. Close the campaign folder
+  and its `_output/` through the cleanup check.
 - **Local only:** the same, except remote branches stay, pending.
 - **PR/MR left open:** remove the worktrees once the branch is pushed with no
   local changes. Record local branch cleanup as pending with the PR/MR,
@@ -256,12 +260,13 @@ With no plan, step 8's report is the record.
 - The plan: complete and moved, or open with what's left and the next step.
 - Removed: each worktree, local branch, and remote branch.
 - Kept: each one, with its reason and what releases it.
-- Local plan files removed or retained, with the reason for any retained file.
+- Local plan files and task-owned output removed or retained. For retained
+  output, give the exact path, owner, reason and next check.
 
 Call the wrap-up complete only when everything selected is merged, or its
 PR/MR is left ready or set to merge when green, as step 3 chose; the plan
-says what's true; and every checkout and local plan copy for this work is
-removed or accounted for.
+says what's true; and every checkout, local plan copy and task-owned output
+path for this work is removed or accounted for.
 
 ## Gotchas
 
