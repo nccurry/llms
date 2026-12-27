@@ -18,17 +18,17 @@ The [installer](../../../../scripts/install_skills.py) already selects skills by
 
 | ID | Priority | Requirement | Check |
 | --- | --- | --- | --- |
-| REQ-001 | Must | Coordinate independent assignments across plans, branches and reviews. Show owners, overlaps, dependencies and the next safe action. Relay a handoff only when authorized. | [FIX-001](FIXTURES.md) distinguishes advice, confirmed delivery and an unavailable recipient. |
+| REQ-001 | Must | Identify owners, overlapping changes, shared resources and dependencies across assignments. Recommend what can proceed. Relay only the authorized handoff. | [FIX-001](FIXTURES.md) checks a busy resource, an unknown owner and confirmed or unavailable messaging. |
 | REQ-002 | Must | Carry the selected phases, execution settings, checks and delivery limits through a handoff. Continue within scope and stop at the agreed boundary. | Replay [FIX-002](FIXTURES.md) after a fresh start. Verify action order and the final target of each change. |
-| REQ-003 | Must | Answer status questions read-only. At milestones explain what users can do, what proves it and whether the next step still serves the goal. | Ask about a merged change with an unmet check. The answer names the gap and leaves files and refs untouched. |
+| REQ-003 | Must | Answer status questions read-only. At milestones explain what users can do, what proves it and whether the next step still serves the goal. | In FIX-002 distinguish missing evidence from a demonstrated failure. Recommend the next step without changing the plan or refs. |
 | REQ-004 | Must | One wrapup request verifies delivery, updates the plan and handles scoped cleanup. Distinguish code, verification, delivery and retained work. | In FIX-002 inspect the plan, target and worktrees. A queued change stays open. |
-| REQ-005 | Must | Compare selected sessions on request. Identify avoidable repetition, useful review findings and missing evidence. | Use [FIX-003](FIXTURES.md). The review distinguishes a justified rerun from a duplicate and proposes a narrow remedy. |
-| REQ-006 | Must | Show the source being checked, affected targets, changes, backup locations when used and the next useful command. | On each OS compare preview, install, repeat install and doctor for a changed reference file, a missing skill and a conflicting copy. |
+| REQ-005 | Must | Compare selected sessions on request. Identify avoidable repetition, useful review findings and missing evidence. | [FIX-003](FIXTURES.md) distinguishes justified reruns from duplicates and recommends the smallest adequate review. |
+| REQ-006 | Must | Show the source, affected targets, changes, backup locations when used and the next useful action. A conflicting copy rules out a clean report. | On each OS compare preview, install, repeat install and doctor. Check a changed reference file, a missing skill and an alternate copy separately. |
 | REQ-007 | Must | Preserve target selection, pinned versions, unrelated skills, backups, failure recovery and scripted use. | Exercise a rejected target, interrupted write and unchanged reinstall in disposable directories. Compare JSON, exit codes, pins and files. |
 | REQ-008 | Must | Test skill selection separately from task success. Retain genuine misses and distinguish invalid trials. | Run P4 controls and fresh trials. Verify a completed wrong action fails even if the right skill loaded. |
-| REQ-009 | Must | Readers can find the shortest appropriate workflow, install it, recover from a mismatch and check the result using the guides. | Perform the [P5 walkthrough](IMPLEMENTATION_PLAN.md#p5-rewrite-the-user-guides) from the rendered README. |
+| REQ-009 | Must | Readers can choose a workflow, install skills, recover from a mismatch and check results using short examples, diagrams and plain English. | Follow the [P5 walkthrough](IMPLEMENTATION_PLAN.md#p5-rewrite-the-user-guides) from the rendered README. Check the flow and wording as well as the commands. |
 | REQ-010 | Must | Update all managed targets on Windows and Linux from the same latest integrated source. | Complete the [P6 checks](IMPLEMENTATION_PLAN.md#p6-update-both-machines) for both systems. One machine cannot stand in for the other. |
-| REQ-011 | Must | Public files use invented scenarios and safe summaries. Keep session records and machine-specific details private. | Inspect the complete publication diff, fixtures, screenshots, links and sample output for identifying details. |
+| REQ-011 | Must | Public files use invented scenarios and safe summaries. Keep session records and machine-specific details private. | Inspect every outgoing commit, including intermediate files absent from the final diff. Check fixtures, screenshots, links and sample output. |
 
 ## User Experience And Public Surface
 
@@ -61,6 +61,6 @@ Keep the current command names and machine-readable fields. A preview leaves ins
 
 | Item | Type | Affected requirements or phases | Blocks work? | Owner | Resolution or permitted assumption |
 | --- | --- | --- | --- | --- | --- |
-| Different source histories | Risk | P1, P6 | Integration | @nccurry | Verify both histories survive and recheck the upstream tip before rollout. |
+| Different source histories | Risk | P1, P6 | Integration | @nccurry | Preserve both lines of work. Verify only intended changes go upstream and refresh the target before rollout. |
 | Missing agent access or activity records | Prerequisite | REQ-008, REQ-010 | Required live checks only | @nccurry | Check Codex benchmark access and one usable client per OS early. Report unobservable skill selection separately. |
 | Local edits or conflicting copies | Risk | REQ-006, REQ-010 | Affected install | @nccurry | Preview, preserve local work and verify the active copy after repair. |
