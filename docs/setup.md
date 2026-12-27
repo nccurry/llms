@@ -43,7 +43,7 @@ report. Read stdout separately from setup diagnostics and check the exit code.
 | `tools:run TOOL=... -- ...` | Runs a local tool with its arguments in the caller's project or worktree; `TOOL` is any tool in `agent-dependencies.json`, and an unknown name fails with the list of valid names |
 | `skills:install TARGET=...` | Installs the managed skills and the external skills they need |
 | `agents:configure TARGET=...` | Adds the tools to each agent's configuration and keeps existing settings |
-| `doctor TARGET=...` | Reports tool versions and agent configuration (not live connections) |
+| `doctor TARGET=...` | Checks installed files, launcher settings and Codex hook trust. Lists missing clients. |
 | `deps:versions` | Reports the selected tool versions |
 | `deps:check` | Reports available updates without changing pins |
 
@@ -84,8 +84,14 @@ and reconcile the commits before installing.
 | --- | --- |
 | Missing or changed files | Inspect local edits, preview that target, install and run doctor again. |
 | Conflicting copies, even with zero updates | Compare the two paths. Preserve local changes and move the stale alternate outside skill search paths. Reinstalling leaves it in place. |
+| Codex hooks pending review | Open `/hooks` in Codex. Review each changed command before trusting it. |
+| Serena cannot find `pwsh` | Run `tools:install` and `agents:configure`. On Windows, install PowerShell 7 first. |
 | Missing external source | Run `skills:fetch` and retry validation. |
 | Matching skill files and a tool warning | Check the named tool separately in the [agent tools guide](agent-tools.md). |
+
+A configuration error makes doctor exit nonzero. A missing client or a
+pending hook review appears under `warnings`, even when `healthy` is true.
+Doctor never approves hooks. If it can’t check trust, use `/hooks`.
 
 Restart the affected client. In a new session ask “Which path did you load
 for `coordinate-workstreams`?” Check its file read against the target
@@ -142,7 +148,7 @@ error. Installing from a temporary worktree could leave shims pointing
 at a binary that disappears when you remove the worktree.
 
 Lint tools use `.tools/lint-mise/data`. If you linked the entire `.tools`
-folder, run `deps:dev-tools` in its owning checkout too.
+folder, run `tools:install` and `deps:dev-tools` in its owning checkout.
 
 ## Windows setup: what Linux checks cannot prove
 

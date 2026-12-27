@@ -182,6 +182,16 @@ class SkillTargetTests(unittest.TestCase):
     def install(self, dry_run=False):
         return installer.install_skills(self.source, self.targets, dry_run, manifest=self.manifest)
 
+    def test_codex_creating_system_skills_does_not_move_the_install(self):
+        original = installer.default_codex_dir(self.root)
+        self.assertEqual(original, self.root / ".agents/skills")
+        installer.install_skills(self.source, {"codex": original}, False, manifest=self.manifest)
+        local = self.root / ".codex/skills"
+        (local / ".system").mkdir(parents=True)
+        self.assertEqual(installer.default_codex_dir(self.root), original)
+        installer.install_skills(self.source, {"codex": local}, False, manifest=self.manifest)
+        self.assertEqual(installer.default_codex_dir(self.root), local)
+
     def test_preview_matches_writes_and_repeat_leaves_files_alone(self):
         self.install()
         kept = self.targets["codex"] / "codex-only" / "SKILL.md"

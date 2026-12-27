@@ -122,6 +122,11 @@ tasks:
     desc: Install pinned Serena, ast-grep, GitNexus, and local cq.
     cmds:
       - task: deps:tools
+      # Serena needs pwsh even on a machine without the development suite.
+      - cmd: '{{.MISE_LINT}} trust --yes --quiet "{{.ROOT_DIR}}/lint/mise.toml"'
+        platforms: [linux, darwin]
+      - cmd: '{{.MISE_LINT}} install powershell --locked --yes'
+        platforms: [linux, darwin]
       - '{{.PYTHON}} scripts/manage_agent_tools.py --command install --target {{.TARGET}} --output {{.OUTPUT}}'
 
   agents:configure:

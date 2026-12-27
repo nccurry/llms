@@ -676,6 +676,18 @@ def skill_names_for_target(names: list[str], target: str, manifest: dict[str, An
     return [name for name in names if name not in rules or target in rules[name]]
 
 
+def default_codex_dir(home: Path) -> Path:
+    # Codex can create .codex/skills/.system between installation and doctor.
+    # Keep the managed location even when both search directories now exist.
+    local = home / ".codex/skills"
+    shared = home / ".agents/skills"
+    if install_record(local).is_file():
+        return local
+    if install_record(shared).is_file():
+        return shared
+    return local if local.is_dir() else shared
+
+
 def resolve_targets(args: argparse.Namespace) -> dict[str, Path]:
     home = Path.home()
     codex_dir = (
@@ -685,9 +697,7 @@ def resolve_targets(args: argparse.Namespace) -> dict[str, Path]:
         if os.environ.get("CODEX_SKILLS_DIR")
         else Path(os.environ["CODEX_HOME"]).expanduser() / "skills"
         if os.environ.get("CODEX_HOME")
-        else home / ".codex" / "skills"
-        if (home / ".codex" / "skills").exists()
-        else home / ".agents" / "skills"
+        else default_codex_dir(home)
     )
     claude_dir = (
         Path(args.claude_dir).expanduser()

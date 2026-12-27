@@ -18,6 +18,7 @@ import stat
 import subprocess
 import tarfile
 import tempfile
+import threading
 import time
 import tomllib
 import urllib.parse
@@ -991,7 +992,27 @@ def serena_configuration(*, apply: bool = False, dry_run: bool = False) -> dict[
     if apply:
         result["action"] = update_file(path, text, dry_run=dry_run, expected_digest=original_digest)
         result["configured"] = result["configured"] or not dry_run
+        # Only seed this checkout. Serena's auto-detection can pick just one language.
+        project = ROOT / ".serena/project.yml"
+        if not project.exists() and not project.is_symlink() and not project.parent.is_symlink():
+            result["project_action"] = update_file(
+                project,
+                f"project_name: {json.dumps(ROOT.name)}\n"
+                "language_servers: [python, powershell]\nagent_interface: tools\n",
+                dry_run=dry_run,
+                expected_digest="",
+            )
     return result
+
+
+def serena_path(path: str) -> str:
+    """Keep a working system pwsh, otherwise use the checkout's locked installation."""
+    pins = ROOT / "lint/mise.toml"
+    if shutil.which("pwsh", path=path) or not pins.is_file():
+        return path
+    version = tomllib.loads(pins.read_text(encoding="utf-8"))["tools"]["powershell"]
+    folder = ROOT / ".tools/lint-mise/data/installs/powershell" / version
+    return os.pathsep.join([str(folder), path]) if folder.is_dir() else path
 
 
 def servers() -> dict[str, Any]:
@@ -1010,7 +1031,11 @@ def servers() -> dict[str, Any]:
                 "--open-web-dashboard",
                 "false",
             ],
-            "env": {**launch_env, "SERENA_HOME": str(serena_home())},
+            "env": {
+                **launch_env,
+                "PATH": serena_path(launch_env["PATH"]),
+                "SERENA_HOME": str(serena_home()),
+            },
             "startup_timeout_sec": 60,
         },
         "gitnexus": {
@@ -1333,6 +1358,14 @@ def server_environment_problems(
     }
     if not required_tool_paths().issubset(actual_paths):
         reasons.append(f"{name} server PATH in {path} lacks the pinned tool folders")
+    if (
+        name == "serena"
+        and "PATH" in wanted.get("env", {})
+        and not shutil.which("pwsh", path=environment.get("PATH", ""))
+    ):
+        reasons.append(
+            f"Serena PATH in {path} lacks pwsh. Install PowerShell 7 or run tools:install"
+        )
     return reasons
 
 
@@ -2005,7 +2038,13 @@ def register_serena(adapter: HostAdapter, upstream: list[str], limitations: list
     if existing_server(adapter, "serena"):
         return
     try:
-        upstream.append(run([*tool_command("serena"), "setup", adapter.serena_client], timeout=90))
+        upstream.append(
+            run_with_server_restore(
+                adapter,
+                [*tool_command("serena"), "setup", adapter.serena_client],
+                adapter.server_files(),
+            )
+        )
     except RuntimeError as error:
         if "not found or not functional" not in str(error) and not (
             adapter.managed_settings_limitation is not None and MANAGED_SETTINGS_ERROR in str(error)
@@ -2079,8 +2118,8 @@ def configure_host(adapter: HostAdapter) -> dict[str, Any]:
     backed_up = back_up_host_files(adapter)
     if adapter.environment_step:
         adapter.environment_step()
-    register_serena(adapter, upstream, limitations)
     server_paths = back_up_server_files(adapter, backed_up)
+    register_serena(adapter, upstream, limitations)
     set_up_gitnexus(adapter, server_paths, upstream)
     run_cq_install(adapter, server_paths, upstream, limitations)
     hooks_action = configure_serena_hooks(adapter)
@@ -2124,6 +2163,71 @@ def host_problems(host: str) -> list[str]:
     return adapter.check_config(adapter, path)
 
 
+def codex_hooks(binary: str) -> list[dict[str, Any]]:
+    """Ask Codex about trust without running hooks or changing any approvals."""
+    hooks_id = 2
+    requests = [
+        {
+            "id": 1,
+            "method": "initialize",
+            "params": {
+                "clientInfo": {"name": "doctor", "version": "1"},
+                "capabilities": {"experimentalApi": True},
+            },
+        },
+        {"method": "initialized", "params": None},
+        {"id": hooks_id, "method": "hooks/list", "params": {"cwds": [str(ROOT)]}},
+    ]
+    # Closing stdin before the reply can make app-server drop the request.
+    with subprocess.Popen(  # noqa: S603 - fixed local Codex invocation
+        [binary, "app-server", "--listen", "stdio://"],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        encoding="utf-8",
+        cwd=ROOT,
+    ) as process:
+        if not process.stdin or not process.stdout:
+            raise RuntimeError("Codex pipes unavailable")
+        timer = threading.Timer(10, process.kill)
+        timer.start()
+        try:
+            process.stdin.write("".join(json.dumps(r) + "\n" for r in requests))
+            process.stdin.flush()
+            for line in process.stdout:
+                response = json.loads(line)
+                if response.get("id") == hooks_id:
+                    return response["result"]["data"][0]["hooks"]
+        finally:
+            process.stdin.close()
+            process.wait()
+            timer.cancel()
+    raise ValueError("no hooks/list response")
+
+
+def codex_hook_warnings(binary: str) -> list[str]:
+    expected = {serena_hook(CODEX, action)["command"] for _, _, action in CODEX.serena_hooks}
+    if manifest()["tools"]["gitnexus"].get("integration_enabled", True):
+        launch = gitnexus_hook_launch(CODEX)
+        expected.add(launch["commandWindows" if os.name == "nt" else "command"])
+    pending: list[str] = []
+    try:
+        for hook in codex_hooks(binary):
+            command = hook.get("command")
+            if hook.get("source") != "user" or command not in expected:
+                continue
+            expected.remove(command)
+            status = hook["trustStatus"] if hook["enabled"] else "disabled"
+            if status != "trusted":
+                pending.append(f"{hook['eventName']} ({status})")
+    except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError, RuntimeError):
+        return ["Codex hook trust could not be checked. Review /hooks in Codex."]
+    if expected:
+        pending.append(f"{len(expected)} configured hook(s) missing from the client")
+    return ["Codex: review /hooks before relying on " + ", ".join(pending)] if pending else []
+
+
 def doctor(target: str) -> dict[str, Any]:
     pins = [
         {
@@ -2142,8 +2246,14 @@ def doctor(target: str) -> dict[str, Any]:
     for tool in tools().values():
         problems.extend(INSTALLERS[tool.installer].problems(tool))
     hosts: list[dict[str, Any]] = []
+    warnings: list[str] = []
     for host in selected_hosts(target):
         reasons = host_problems(host)
+        binary = shutil.which(host, path=os.environ.get("LLMS_ORIGINAL_PATH"))
+        if not binary:
+            warnings.append(f"{host}: CLI not found on PATH. Client behavior is unverified.")
+        elif host == "codex" and not reasons:
+            warnings.extend(codex_hook_warnings(binary))
         problems.extend(
             f"{host}: {reason}; run ./bootstrap.sh agents:configure TARGET={host}"
             for reason in reasons
@@ -2153,13 +2263,18 @@ def doctor(target: str) -> dict[str, Any]:
                 "host": host,
                 "configured": not reasons,
                 "reasons": reasons,
-                "client_available": bool(shutil.which(host)),
+                "client_available": bool(binary),
                 "connection_verified": False,
             }
         )
     skills = skill_health(target)
     problems.extend(skills["problems"])
     serena = serena_configuration()
+    if serena.get("project_languages") == ["powershell"]:
+        warnings.append(
+            "Serena selected only PowerShell for this checkout. For Python symbols, set "
+            "language_servers: [python, powershell] in .serena/project.local.yml."
+        )
     if not serena["configured"]:
         problems.append(
             "Serena dashboard settings differ from agent-dependencies.json; "
@@ -2172,13 +2287,13 @@ def doctor(target: str) -> dict[str, Any]:
         "skills": skills,
         "problems": problems,
         "healthy": not problems,
+        "warnings": warnings,
         "disabled_integrations": [
             name
             for name, spec in manifest()["tools"].items()
             if spec.get("integration_enabled") is False
         ],
-        "note": "doctor only reads files. Restart each agent, approve new hooks if asked, "
-        "and try a query to confirm the tools connect.",
+        "note": "Restart each client and try a query to verify the connection.",
     }
 
 
@@ -2205,6 +2320,8 @@ def print_tools(result: dict[str, Any]) -> None:
     if result.get("serena"):
         serena = result["serena"]
         print("Serena preferences: " + serena.get("action", f"configured={serena['configured']}"))
+        if "project_action" in serena:
+            print(f"Serena project in this checkout: {serena['project_action']}")
     for tool in result.get("tools", []):
         selected = tool.get("version", tool.get("pinned", tool.get("expected")))
         observed = tool.get("installed", tool.get("version"))
@@ -2225,6 +2342,8 @@ def emit(result: dict[str, Any], output: str) -> None:
     print_hosts(result)
     for problem in result.get("problems", []):
         print(f"problem: {problem}")
+    for warning in result.get("warnings", []):
+        print(f"warning: {warning}")
     if result.get("disabled_integrations"):
         print("Disabled integrations: " + ", ".join(result["disabled_integrations"]))
     if result.get("note"):

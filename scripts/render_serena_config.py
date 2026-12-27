@@ -24,6 +24,13 @@ def main() -> None:
     yaml.preserve_quotes = True
     document = yaml.load(original)
     current = {key: document.get(key) for key in defaults}
+    project = Path(__file__).resolve().parents[1] / ".serena"
+    languages = None
+    for name in ("project.yml", "project.local.yml"):
+        file = project / name
+        if file.is_file():
+            config = yaml.load(file) or {}
+            languages = config.get("language_servers", languages)
     text = original
     if current != defaults:
         document.update(defaults)
@@ -35,6 +42,7 @@ def main() -> None:
             {
                 "config": str(path),
                 "current": current,
+                "project_languages": languages,
                 "settings": defaults,
                 "text": text,
                 "original_digest": original_digest,
