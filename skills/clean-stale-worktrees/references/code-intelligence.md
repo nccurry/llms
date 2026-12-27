@@ -1,8 +1,14 @@
 # Retire a checkout's code intelligence state
 
 Before removing the directory, record the canonical checkout path and any
-index alias. Close the Serena process and release index readers you own.
-Keep and report entries whose ownership, location, or use is unclear.
+index alias. Stop only Serena sessions you own and release only index
+readers you own. Keep and report entries whose ownership, location, or
+use is unclear.
+
+Stop checkout removal if anything still uses the checkout or if an
+in-tree code intelligence resource has unresolved ownership, location, or
+use. Check ignored directories such as `.gitnexus` too. Record what needs
+review and who can release it before removing the checkout.
 
 - Remove an idle, owned Serena registration with
   `serena project remove "<absolute checkout path>"`. Verify the printed path.

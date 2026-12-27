@@ -949,7 +949,7 @@ def serena_home() -> Path:
     return Path(selected or Path.home() / ".serena").resolve()
 
 
-def serena_server_command() -> list[str]:
+def serena_launch_command() -> list[str]:
     return [str(uv_python(tools()["serena"])), str(ROOT / "scripts/run_serena.py")]
 
 
@@ -1008,7 +1008,7 @@ def servers() -> dict[str, Any]:
     launch_env = {
         key: environment[key] for key in ("PATH", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR")
     }
-    serena_python, serena_launcher = serena_server_command()
+    serena_python, serena_launcher = serena_launch_command()
     configured = {
         "serena": {
             "command": serena_python,
@@ -2369,8 +2369,10 @@ def run_tool(name: str, extra_arguments: list[str]) -> int:
     if name == "serena":
         environment["SERENA_HOME"] = str(serena_home())
         if arguments[:1] == ["start-mcp-server"]:
-            command = serena_server_command()
+            command = serena_launch_command()
             arguments = arguments[1:]
+        elif arguments[:2] in (["project", "health-check"], ["project", "index"]):
+            command = serena_launch_command()
     return subprocess.run(  # noqa: S603 - runs the pinned tool the user asked for
         [*command, *arguments], check=False, cwd=cwd, env=environment
     ).returncode

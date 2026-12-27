@@ -9,10 +9,18 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("run_serena", ROOT / "scripts/run_serena.py")
-assert spec is not None and spec.loader is not None
-launcher = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(launcher)
+
+
+def load_script(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f"scripts/{name}.py")
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+launcher = load_script("run_serena")
+setup = load_script("manage_agent_tools")
 
 
 class SerenaHostSelectionTests(unittest.TestCase):
@@ -54,6 +62,33 @@ class SerenaHostSelectionTests(unittest.TestCase):
         run.assert_not_called()
         self.assertEqual(os.environ["PATH"].split(os.pathsep)[0], str(self.direct.parent))
 
+    def test_mise_install_is_used_when_path_has_no_direct_host(self):
+        os.environ["PATH"] = str(self.shim.parent)
+        (self.project / "global.json").write_text("{}", encoding="utf-8")
+        with patch.object(
+            launcher, "selects_sdk", side_effect=lambda host, _: host == self.selected
+        ):
+            launcher.configure_dotnet(self.project)
+        self.assertEqual(os.environ["PATH"].split(os.pathsep)[0], str(self.selected.parent))
+
+    def test_project_checks_use_the_launcher_and_remove_keeps_native_cli(self):
+        with (
+            patch.object(setup, "installed_version", return_value=setup.tools()["serena"].version),
+            patch.object(
+                setup.subprocess, "run", return_value=subprocess.CompletedProcess([], 0)
+            ) as run,
+        ):
+            for operation in ("health-check", "index", "remove"):
+                with self.subTest(operation=operation):
+                    args = ["project", operation, str(self.project)]
+                    self.assertEqual(setup.run_tool("serena", args), 0)
+                    prefix = (
+                        setup.tool_command("serena")
+                        if operation == "remove"
+                        else setup.serena_launch_command()
+                    )
+                    self.assertEqual(run.call_args.args[0], [*prefix, *args])
+
     def test_project_sdk_uses_matching_host_from_mise_install(self):
         older_host = self.make_host("older/dotnet", runtime="8.0.0")
         os.environ["PATH"] = str(older_host.parent) + os.pathsep + os.environ["PATH"]
@@ -83,3 +118,51 @@ class SerenaHostSelectionTests(unittest.TestCase):
         ):
             launcher.configure_dotnet(self.project)
         self.assertEqual(os.environ["PATH"], previous_path)
+
+
+class InstalledSerenaLauncherTests(unittest.TestCase):
+    def test_managed_launch_reports_missing_sdk_from_the_selected_checkout(self):
+        tool = setup.tools()["serena"]
+        if not setup.uv_python(tool).is_file() or setup.installed_version("serena") != tool.version:
+            reason = "the pinned Serena interpreter is missing; run tools:install"
+            if os.environ.get("LLMS_REQUIRE_PINNED_TOOLS"):
+                self.fail(reason)
+            self.skipTest(reason)
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            project = root / "target checkout"
+            nested = project / "nested"
+            nested.mkdir(parents=True)
+            (project / ".git").mkdir()
+            (project / "global.json").write_text(
+                '{"sdk":{"version":"999.0.100","rollForward":"disable"}}', encoding="utf-8"
+            )
+            with patch.dict(os.environ, {"SERENA_HOME": str(root / "serena")}):
+                server = setup.host_servers(setup.ADAPTERS["codex"])["serena"]
+            executable, script, *flags = [server["command"], *server["args"]]
+            environment = {
+                **os.environ,
+                **server["env"],
+                "DOTNET_CLI_HOME": str(root / "dotnet"),
+            }
+            for cwd, arguments in (
+                (nested, flags),
+                (root, ["--project", str(project)]),
+                (root, ["project", "health-check", str(project)]),
+                (root, ["project", "index", str(project)]),
+            ):
+                with self.subTest(cwd=cwd, arguments=arguments):
+                    result = subprocess.run(
+                        [executable, script, *arguments],
+                        cwd=cwd,
+                        env=environment,
+                        capture_output=True,
+                        text=True,
+                        timeout=60,
+                        check=False,
+                    )
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertEqual(result.stdout, "")
+                    self.assertIn("SDK required by global.json", result.stderr)
+                    self.assertIn(str(project), result.stderr)
