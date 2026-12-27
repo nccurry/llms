@@ -33,9 +33,9 @@
       "url": "https://example.invalid/mcp"
     },
     "serena": {
-      "command": "{TOOLS}/bin/serena",
+      "command": "{TOOLS}/uv/serena-agent/bin/python",
       "args": [
-        "start-mcp-server",
+        "{REPO}/scripts/run_serena.py",
         "--project-from-cwd",
         "--context",
         "claude-code",
