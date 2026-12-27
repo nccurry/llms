@@ -85,6 +85,14 @@ tasks:
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
+  coordination:run:
+    desc: Compare coordination decisions in a stale handoff.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} report_replay.py coordination
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
+
   debug:run:
     desc: Run the troubleshooting and repair benchmark with the signed-in Codex CLI.
     dir: '{{.TASKFILE_DIR}}'

@@ -37,6 +37,9 @@ They cannot establish which skill a client would choose. To measure the differen
 between supplying and withholding a skill, run the
 [checkpoint comparison](checkpoint/README.md#compare-supplied-and-withheld-instructions).
 
+The [coordination comparison](coordination/README.md) checks the proposed
+order of work after a stale handoff.
+
 ## Test selection
 
 Compare the original and changed checkout with the same signed-in CLI,
