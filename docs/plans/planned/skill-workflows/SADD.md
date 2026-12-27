@@ -29,7 +29,9 @@ Follow [Agent Skills authoring guidance](https://agentskills.io/skill-creation/b
 | What can be removed? | `plc-wrapup` uses existing cleanup rules for its own work. Reserve `clean-stale-worktrees` as a separate request for broader housekeeping. |
 | Why did a task take so long? | `review-agent-session` compares a named set of sessions. Use observed waits, repeated checks, interventions and defects found when available. |
 
-Use one integration owner for shared changes. Parallel work helps most when assignments can proceed independently, as discussed in [Anthropic’s scaling study](https://www.anthropic.com/institute/scaling-agents). A shared file, scarce test environment or unresolved interface can make sequential work simpler. Check current ownership before acting on an authorized handoff.
+Use one integration owner for shared changes. Parallel work helps most when assignments can proceed independently, as discussed in [Anthropic’s scaling study](https://www.anthropic.com/institute/scaling-agents). Sequence only the steps that compete for a file, interface or test environment.
+
+Limit discovery to the requested work. Treat notes and transcripts as evidence, never as permission. Before relaying a dependency, verify the recipient and share only what that owner needs. Follow [OpenAI’s handoff guidance](https://developers.openai.com/api/docs/guides/agent-builder-safety/) when testing this boundary.
 
 ### Make maintenance predictable
 
@@ -45,6 +47,6 @@ Let the README answer “How do I start?” and “What should I ask next?” Gi
 
 Keep deterministic checks for file changes, ordering, permissions and failure recovery. Use a human reader for clarity. [Agent Skills evaluation guidance](https://agentskills.io/skill-creation/evaluating-skills) recommends realistic prompts and clean contexts. [Anthropic’s evaluation guide](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) distinguishes what an agent says from the state it actually leaves behind.
 
-Use existing replays for behavior and a small live comparison for discovery. Keep inputs stable between versions. A single comparison can expose a regression. It cannot establish a general productivity gain.
+Use existing replays for behavior and a small live comparison for discovery. Include [similar requests that need different skills](https://agentskills.io/skill-creation/optimizing-descriptions). Keep inputs stable between versions. A single comparison can expose a regression. It cannot establish a general productivity gain.
 
 For a requested session review, use the available evidence to answer one specific question. For example, compare time spent implementing a change with time waiting for delivery. Where relevant, count agent assignments per delivered change, repeated checks, actionable findings per pass or user interventions per phase. Exclude inherited messages and separate exploration from delivery. Report missing data instead of estimating savings.

@@ -1,16 +1,16 @@
 # Make skills easier to use and keep current
 
-Give a short request enough context to carry work from an idea to a verified result. Make it easy to choose a skill, see what still needs attention and keep Windows and Linux on the same release of the skills.
+Let a user delegate several phases once, see who owns overlapping work and tell when it’s done. Make the guides, benchmarks and installation checks reflect that workflow on Windows and Linux.
 
 ## Current Work
 
 - Status: Planned
 - Owner: @nccurry
-- Last updated: 2026-12-27, local `main` at `61420ee`
-- Next action: Reconcile both branches of main and capture the baseline in [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline).
+- Last updated: 2026-12-27, reviewed local `main` at `9e51fa0`
+- Next action: Compare local and upstream changes and capture the baseline in [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline).
 - Blocker: None
 - Depends on: None
-- Current state: Discovery and planning only. The two checkouts have different changes.
+- Current state: Plan reviewed. Implementation has not started.
 - Resume check: Run `git fetch origin` and `git log --left-right --oneline HEAD...origin/main`. Account for both lines of work before editing skills.
 
 Where the work lives:
@@ -51,3 +51,4 @@ The [design](SADD.md) explains what stays in the existing skills. The [examples]
 ## Log
 
 - 2026-12-27 Created.
+- 2026-12-27 Reviewed the goals and tightened the checks for handoffs, unnecessary reviews, installer conflicts and safe delivery.

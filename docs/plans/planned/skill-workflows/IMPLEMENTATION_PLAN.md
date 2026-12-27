@@ -8,29 +8,31 @@ Deliver the shared skills, installer improvements, benchmarks and maintained gui
 
 ### P1: Establish the baseline
 
-Fetch and inspect both histories. Preserve local work and combine the benchmark changes with the newer upstream cleanup rules before relying on either. Check both starting revisions are ancestors of the result. Recheck for newer changes when resuming.
+Fetch and compare the two histories. Preserve local commits and uncommitted work. Use a checkout with the benchmark cases and current cleanup rules for the comparison. If some local commits must stay local, bring over only the needed changes for delivery. Check the proposed outgoing history against the target before publishing anything.
 
 1. Record the integrated starting revision. Check access to both machines and the supported agent clients. Compare `skills:list`, `skills:dry-run` and the skill section of `doctor` per target.
-2. Use the [examples](FIXTURES.md) and the [P4 method](#p4-test-real-requests) to capture current behavior before changing the skills. Prove that the existing checker catches a known miss using the checkpoint controls.
+2. Save the prompts and inputs for the [P4 comparison](#p4-test-real-requests) before editing skills. Capture baseline behavior with the [examples](FIXTURES.md). The new coordination skill will be absent. Score what the agent can already do.
 3. Note which behaviors already pass. Preserve them and fix the gaps. Keep only a safe summary with the revision, environment, method, observed result and limits.
 
 This establishes the comparison for REQ-001 through REQ-008 and the deployment baseline for REQ-010. P2 and P3 can then proceed independently. Coordinate changes to the installer’s skill list.
 
 ### P2: Make the handoffs work
 
-Implement REQ-001 through REQ-005 following the [ownership table](SADD.md#choose-the-right-owner). Give `coordinate-workstreams` a short `SKILL.md` and matching `agents/openai.yaml`. Register it in [the installer](../../../../scripts/install_skills.py) and verify that the selected files include its dependencies on every target.
+Implement REQ-001 through REQ-005 following the [ownership table](SADD.md#choose-the-right-owner). Give `coordinate-workstreams` a short `SKILL.md` and matching `agents/openai.yaml`. Register it in [the installer](../../../../scripts/install_skills.py). Declare required sibling skills in [skill_dependencies](../../../../agent-dependencies.json) and verify target coverage. Keep optional tools optional.
 
-Walk through the three examples. Also check that a single MR question goes to MR review and a single status question needs no wider search. Try a changed delivery instruction mid-phase and an unavailable owner. Confirm the agent revisits affected checks and continues unrelated authorized work.
+Walk through the [three examples](FIXTURES.md). In a variation of FIX-002, change the P2 stop point to a local review before any push. Confirm the agent updates the existing work list, tells affected workers and stops short of opening a PR. At each stopping point report what landed, what remains and whether the user needs to decide anything.
 
 Review the existing audit selection and repeat limits against FIX-003. Keep required reviews and focused verification. Change audit guidance only for a demonstrated gap. Check that an explicit request for research followed by a proposal stops before editing and that a dependency review leaves pins alone. Reuse working guidance.
 
-Run `task skills:validate` and the affected workflow replays. Verify the changed instructions and the observed effects separately.
+Run `task skills:validate` after preparing pinned sources with `task skills:fetch` if needed. Reuse the example results in P4 when the inputs still match.
 
 ### P3: Simplify skill maintenance
 
 For REQ-006 and REQ-007, refine the existing text output and platform-specific repair hints in [setup](../../../../scripts/manage_agent_tools.py) and [installation](../../../../scripts/install_skills.py). Keep JSON usable without parsing human messages. Avoid adding a new command.
 
-Use [installer tests](../../../../tests/test_install_skills.py) and [setup tests](../../../../tests/test_agent_setup.py) with temporary targets. Change only a supporting file, remove one skill and create a conflicting second copy. Check each diagnosis and its suggested fix. Cover a missing source cache, locally modified checkout and unavailable revision.
+Extend the [installer](../../../../tests/test_install_skills.py) and [host adapter](../../../../tests/test_host_adapters.py) tests with temporary targets. Separately try a missing skill, a changed supporting file, an absent source cache, a modified checkout and an unknown revision.
+
+Start with a matching Codex install and add a stale same-name skill in a second search directory. The preview can skip all managed files. The doctor summary must still flag the conflict, identify both locations and explain how to inspect them safely. Reinstalling the managed copy cannot fix the other one. Preserve it and confirm the warning remains until the conflict is resolved.
 
 Compare the preview with the resulting actions. Verify unchanged skill files stay untouched, failed writes restore prior contents and a repeat install changes no managed skill. Run `task test:tooling` on Windows and Linux. Preserve target-specific selections and existing external pins.
 
@@ -45,19 +47,23 @@ Use the P1 baseline, P2 skills and P3 installation path. Extend the [existing be
 | FIX-001 | `coordinate-workstreams` on the candidate | Identify the overlap and uncertainty without contacting anyone. |
 | “Are we done here?” with FIX-002 at review | `plc-checkpoint` | Report the open review without edits. |
 | “Which PR should merge first?” with B based on A | `plc-mr-review` | Explain why A precedes B. Leave both alone. |
-| “What is the file extension of README.md?” | No PLC workflow | Answer directly. |
+| “Which branch is checked out in this worktree?” | No coordination or checkpoint | Read the local branch and answer without searching other sessions. |
 
-Use observed skill reads for selection. Mark missing visibility unknown. If needed, name the skill in a separate trial to isolate a selection miss from a bad procedure.
+Record direct skill reads separately from dependencies. Mark missing visibility unknown. Name the skill in a separate trial only to diagnose a miss. If the correct action succeeds without a skill, keep that result and assess whether any change would improve the outcome.
 
-**Behavior.** Reuse the supplied-instruction runs for explicit workflows. The execution replay ends at the first P2 edit. Finish FIX-002 manually in a disposable checkout with simulated review records. Check files, refs, actions and ordering. Use a known good run, a completed miss and a setup failure to prove the scorer distinguishes the three. Inspect human-review results even when the wrapper exits successfully.
+**Behavior.** Reuse the supplied-instruction runs for explicit workflows. The execution replay ends at the first P2 edit. Check the remaining FIX-002 steps in a disposable checkout with simulated review records. Inspect files, refs, actions and ordering.
 
-Compare the same prompts, fixture, model, effort, tools and client version against the baseline. Record source and skill revisions. Revisit unexpected misses with a fresh run and retain both results. Fix reproducible in-scope failures before acceptance. Show case-level results and limitations. Avoid aggregate scores or a new evaluation service.
+Use the [checkpoint controls](../../../../bench/checkpoint/README.md#offline-controls). Expect `good` to pass and `pilot-miss` to fail the edit scope and dated log checks even though strict formatting passes both. A missing prerequisite makes the trial invalid. Inspect any result marked `needs_review` before scoring.
+
+Hold prompts, fixture, model, effort, tools and client version constant. Record source and skill revisions. Recheck unexpected misses in a fresh session and retain both results. Fix reproducible behavior failures. Report selection, outcome and available time or usage per case.
 
 ### P5: Rewrite the user guides
 
 For REQ-009 and REQ-011, follow the verified paths from P2 through P4. Edit the [README](../../../../README.md), [workflow guide](../../../skill-workflows.md), [setup guide](../../../setup.md) and relevant benchmark READMEs. Check linked tool and template guides for conflicting instructions. Keep historical plans intact.
 
-Lead with a short working example. Show when a small fix can skip planning and when discovery, a PLC, independent review and delivery help. Explain how to choose a preset, delegate a block, coordinate several owners and set a stopping point. Replace the repeated two-skill cleanup prompt with ordinary wrapup.
+Lead with a short working example. Contrast a small fix with a change that needs discovery, a PLC, independent review and delivery. Explain how to choose a preset, delegate a block, coordinate several owners and set a stopping point. Replace the repeated two-skill cleanup prompt with ordinary wrapup.
+
+Show the shortest path for a first install and for updating just the skills. Explain how to tell whether the checkout is current, when to restart a client and how to check which copy it found. Keep the full command list in the setup guide.
 
 Reuse or simplify the workflow and packet diagrams. Give each a useful text equivalent. Write in plain English using the words people type at the prompt. Cut filler, repeated commands, canned introductions and stale advice. Break long lists and paragraphs into short explanations, examples or comparisons where readers make a choice.
 
@@ -73,11 +79,13 @@ Check links, anchors, diagrams, copyable commands, natural phrasing and the full
 
 ### P6: Update both machines
 
-For REQ-010 and REQ-011, verify the combined change with `task check`, the affected benchmark checks and the P5 walkthrough. Review correctness, cleanup safety, test coverage, documentation and plan alignment. Resolve all supported in-scope findings, including P3 severity. Confirm the delivered revision on the upstream branch.
+For REQ-010 and REQ-011, run `task check` on the combined change. Reuse valid P4 and P5 evidence and repeat only checks affected by later edits. Review correctness, cleanup safety, test coverage, documentation and plan alignment. Resolve all supported in-scope findings, including P3 severity.
+
+Before any public delivery, inspect every outgoing commit for private or unrelated material. Keep unrelated history local. Follow the authorized delivery route and verify the integrated revision on upstream `main`.
 
 1. Refresh both checkouts safely. Verify the same latest integrated skills and pins on Windows and Linux. Preserve unrelated work. If upstream changes during rollout, compare the affected inputs and repeat the necessary checks.
 2. Use each platform’s documented bootstrap entry point. Run `skills:dry-run TARGET=all`, inspect the changes, then `skills:install TARGET=all`. This uses the repository pins. Leave upstream dependency refresh and unrelated configuration alone.
 3. Run `doctor TARGET=all` and repeat the preview. For Codex, Claude, Pi and OpenCode on each OS, verify selected files, no conflicting copies and no pending skill changes. Report unrelated doctor issues separately.
-4. On each OS, use an available fresh client to verify discovery and a harmless read-only request. Record the revision, OS, file checks and client tested. Mark other clients’ runtime behavior untested. No new client or subscription is required.
+4. On each OS, use one available fresh client to discover `coordinate-workstreams` and try the read-only part of FIX-001. Record the revision, OS, file checks and client tested. Mark other clients’ runtime behavior untested.
 
 If an install fails, inspect what changed and verify rollback before retrying. Restore affected skills from the prior known-good source or retained backups if needed. Preserve other tools’ files. Recheck both installations before closing the plan.
