@@ -268,7 +268,8 @@ from the user.
 - Checks run on the combined result, and on which commit.
 - The plan: complete and moved, or open with what's left and the next step.
 - Removed: each worktree, local branch, and remote branch.
-- Kept: each one, with its reason and what releases it.
+- Kept: each one, with its reason and what releases it. A hold or a local
+  edit suffices. Report unique commits only after comparing the refs.
 - Local plan files and task-owned output removed or retained. For retained
   output, give the exact path, owner, reason and next check.
 
