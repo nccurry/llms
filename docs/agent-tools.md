@@ -135,13 +135,21 @@ or the client cannot guarantee a dedicated connection, stop Serena writes and
 continue with text searches and explicit file paths. A session ID or a project
 name alone cannot establish isolation.
 
-For C#, the launcher puts a direct .NET host with the Roslyn runtime on the
-server's PATH, ahead of mise shims. When the startup checkout has a
+For C#, the launcher puts a direct .NET host with the Roslyn runtime on
+PATH, ahead of mise shims. This applies to the MCP server and to
+`tools:run` for `serena project health-check` and `serena project index`.
+When the selected checkout has a
 `global.json` in its root or an ancestor, .NET must accept its SDK selection
 from that checkout before Serena starts. If startup reports a missing SDK,
 check the checkout's SDK and make an installation with the required runtime
 available on PATH. For another checkout, open a fresh connection so the
 launcher can select that checkout's SDK.
+
+Without a `global.json`, the launcher skips SDK selection. If it finds no
+compatible direct host, it preserves PATH and lets Serena start with its
+usual language support. Check the startup log for Roslyn and verify a
+known C# symbol before relying on C# results. If Roslyn fails, use the
+local file fallback.
 
 `task agents:configure` adds these user preferences while keeping other settings,
 registered projects, and comments:

@@ -1,4 +1,4 @@
-"""Start the pinned Serena MCP server with a direct .NET host."""
+"""Run Serena commands that start language servers with a direct .NET host."""
 
 from __future__ import annotations
 
@@ -103,11 +103,17 @@ def main(arguments: list[str]) -> int:
     import click  # noqa: PLC0415  # pyright: ignore[reportMissingImports]
     from serena.cli import find_project_root, top_level  # noqa: PLC0415  # pyright: ignore[reportMissingImports]
 
-    command = top_level.commands["start-mcp-server"]
+    if arguments[:2] in (["project", "health-check"], ["project", "index"]):
+        prefix, operation, *arguments = arguments
+        command = top_level.commands[prefix].commands[operation]
+        program = f"serena {prefix} {operation}"
+    else:
+        command = top_level.commands["start-mcp-server"]
+        program = "serena start-mcp-server"
     try:
-        with command.make_context("serena start-mcp-server", arguments) as context:
-            selected = context.params["project_file_arg"] or context.params["project"]
-            if context.params["project_from_cwd"] and selected is None:
+        with command.make_context(program, arguments) as context:
+            selected = context.params.get("project_file_arg") or context.params["project"]
+            if context.params.get("project_from_cwd") and selected is None:
                 selected = find_project_root()
             project = Path(selected).resolve() if selected and Path(selected).is_dir() else None
             try:
