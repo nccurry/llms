@@ -39,7 +39,9 @@ between supplying and withholding a skill, run the
 
 The [coordination comparison](coordination/README.md) checks the proposed
 order of work after a stale handoff. The [wrap-up comparison](wrapup/README.md)
-checks acceptance evidence and checkout release after a merge.
+checks acceptance evidence and checkout release after a merge. The
+[repeated checks comparison](efficiency/README.md) checks which tests and
+reviews were repeated or missed across sessions.
 
 ## Test selection
 
