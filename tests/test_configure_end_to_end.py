@@ -280,9 +280,9 @@ class Sandbox:
             ),
             encoding="utf-8",
         )
-        # Client programs on PATH. Setup only looks for them; calling one is a failure.
+        # These clients cannot answer a hook trust query. Doctor must still check files.
         self.client_dir.mkdir()
-        clients = ["codex", *(["claude"] if self.options.claude_cli else [])]
+        clients = ["pwsh", "codex", *(["claude"] if self.options.claude_cli else [])]
         for client in clients:
             write_executable(
                 self.client_dir / client, "#!/bin/sh\necho unexpected call >&2\nexit 3\n"
@@ -421,6 +421,16 @@ class ConfigureEndToEndTests(unittest.TestCase):
         for name, run in (("first", self.first_run), ("second", self.second_run)):
             with self.subTest(run=name):
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+
+    def test_serena_project_includes_both_languages_and_keeps_custom_settings(self) -> None:
+        project = self.sandbox.repo / ".serena/project.yml"
+        original = project.read_text()
+        self.assertIn("language_servers: [python, powershell]", original)
+        self.assertIn("agent_interface: tools", original)
+        self.addCleanup(project.write_text, original)
+        project.write_text("language_servers: [python]\n")
+        self.assertEqual(self.sandbox.configure().returncode, 0)
+        self.assertEqual(project.read_text(), "language_servers: [python]\n")
 
     def test_first_run_matches_golden_files(self) -> None:
         for relative in GOLDEN_FILES:

@@ -169,6 +169,29 @@ class ConfigWriteTests(unittest.TestCase):
             {"mcpServers": {"mine": {"command": "a"}}, "projects": {"p": 1}},
         )
 
+    def test_serena_registration_preserves_unrelated_codex_server_on_success_or_failure(self):
+        path = self.root / "config.toml"
+        adapter = setup.CODEX._replace(config_path=lambda: path)
+        original = '[mcp_servers.docs]\ntype = "http"\nurl = "https://example.invalid"\n'
+
+        def register(command, **kwargs):
+            path.write_text(original.replace('type = "http"\n', ""))
+            if fails:
+                raise RuntimeError("client not found or not functional")
+            return "registered"
+
+        for fails in (False, True):
+            path.write_text(original)
+            limitations = []
+            with (
+                patch.object(setup, "run", side_effect=register),
+                patch.object(setup, "private_permissions"),
+                patch.object(setup, "tool_command", return_value=["serena"]),
+            ):
+                setup.register_serena(adapter, [], limitations)
+            self.assertEqual(bool(limitations), fails)
+            self.assertEqual(path.read_text(), original)
+
     def test_restore_servers_on_codex_toml_keeps_comments(self):
         path = self.root / "config.toml"
         path.write_text('# mine\nmodel = "x"\n\n[mcp_servers.mine]\ncommand = "a"\n')
@@ -288,6 +311,67 @@ class HookTests(unittest.TestCase):
 
 
 class DoctorTests(unittest.TestCase):
+    def test_serena_uses_launcher_path_and_can_fall_back_to_pinned_pwsh(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(setup, "ROOT", Path(folder)),
+            patch.object(setup, "required_tool_paths", return_value=set()),
+        ):
+            root = Path(folder)
+            (root / "lint").mkdir()
+            (root / "lint/mise.toml").write_text('[tools]\npowershell = "7.6.10"')
+            path = root / "profile"
+            path.mkdir()
+            env = {"env": {"PATH": str(path)}}
+            check = setup.server_environment_problems
+            args = (setup.CODEX, root / "config.toml", "serena", env)
+            self.assertIn("pwsh", check(*args, env)[0])
+            pinned = root / ".tools/lint-mise/data/installs/powershell/7.6.10"
+            pinned.mkdir(parents=True)
+            binary = pinned / ("pwsh.exe" if os.name == "nt" else "pwsh")
+            binary.touch(mode=0o755)
+            actual = setup.serena_path(str(path))
+            self.assertIn(str(pinned), actual.split(os.pathsep))
+            self.assertEqual(check(*args, {"env": {"PATH": actual}}), [])
+            self.assertEqual(setup.serena_path(actual), actual)
+
+    def test_hook_review_includes_modified_disabled_and_unavailable(self):
+        hooks = [
+            {
+                "source": "user",
+                "eventName": event,
+                "enabled": True,
+                "trustStatus": "trusted",
+                "command": setup.serena_hook(setup.CODEX, action)["command"],
+            }
+            for event, _, action in setup.CODEX.serena_hooks
+        ]
+        launch = {"command": "node reminder", "commandWindows": "powershell encoded"}
+        hooks.append(
+            {
+                "source": "user",
+                "eventName": "PostToolUse",
+                "enabled": True,
+                "trustStatus": "trusted",
+                "command": launch["commandWindows" if os.name == "nt" else "command"],
+            }
+        )
+        with (
+            patch.object(setup, "gitnexus_hook_launch", return_value=launch),
+            patch.object(setup, "codex_hooks", return_value=hooks) as inspect,
+        ):
+            self.assertEqual(setup.codex_hook_warnings("codex"), [])
+            hooks[0]["trustStatus"] = "untrusted"
+            hooks[1]["enabled"] = False
+            hooks[-1]["trustStatus"] = "modified"
+            warning = setup.codex_hook_warnings("codex")[0]
+            for value in ("/hooks", "untrusted", "disabled", "PostToolUse (modified)"):
+                self.assertIn(value, warning)
+            hooks.clear()
+            self.assertIn("missing", setup.codex_hook_warnings("codex")[0])
+            inspect.side_effect = OSError()
+            self.assertIn("could not be checked", setup.codex_hook_warnings("codex")[0])
+
     def test_host_problems_name_the_server_and_file(self):
         with tempfile.TemporaryDirectory() as temp:
             home = Path(temp)

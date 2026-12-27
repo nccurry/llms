@@ -33,7 +33,6 @@
       "url": "https://example.invalid/mcp"
     },
     "serena": {
-      "type": "stdio",
       "command": "{TOOLS}/bin/serena",
       "args": [
         "start-mcp-server",
@@ -48,7 +47,8 @@
         "UV_PYTHON_INSTALL_DIR": "{REPO}/.tools/python",
         "UV_CACHE_DIR": "{REPO}/.tools/uv-cache",
         "SERENA_HOME": "{HOME}/.serena"
-      }
+      },
+      "type": "stdio"
     },
     "gitnexus": {
       "command": "{NODE_DIR}/node",

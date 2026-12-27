@@ -76,6 +76,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1 install:dry-
 powershell -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1 install TARGET=all
 ```
 
+After a full install, read doctor’s warnings. In Codex, use `/hooks` to
+review the new commands. Codex skips them until you trust them.
+
 Restart the client and ask which copy of `coordinate-workstreams` it found.
 Compare the path with the install directory. See [setup and repairs](docs/setup.md#maintain-installed-skills)
 if the file is missing or another copy loads.

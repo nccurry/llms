@@ -85,7 +85,9 @@ Setup also adds Serena's hooks (`serena-hooks activate`, `remind`, and `cleanup`
 Claude and Codex, so agents load Serena's tools and are reminded to use them during long
 grep or file-read runs. Codex asks you to approve new hooks once with `/hooks`.
 
-`doctor` checks launchers and hook entries; test hooks and client trust in the agent app.
+Doctor asks the local Codex CLI which of these hooks still need review.
+If the CLI is missing or cannot report trust, check `/hooks` in the app.
+An enabled hook can still be waiting for approval.
 
 OpenCode setup keeps existing `opencode.jsonc` or legacy `config.json` files and
 preserves JSONC comments with the locked upstream parser. Before tool installation,
@@ -102,6 +104,17 @@ need an extra MCP bridge. After installation, run `doctor` and try real queries 
 the selected project to check language servers, indexes, and agent connections.
 
 ## Serena sessions and dashboards
+
+On Linux and macOS, `tools:install` prepares the locked PowerShell runtime
+for Serena. Setup uses it when `pwsh` is missing from the launcher’s PATH.
+Windows uses the PowerShell 7 prerequisite.
+
+A new checkout gets Python and PowerShell symbol support through the tools
+interface. Setup keeps existing Serena project files. If auto-detection
+selected only PowerShell, add `language_servers: [python, powershell]` to
+`.serena/project.local.yml` in this checkout. Restart the client and ask
+Serena to find `checkout_label` in `scripts/install_skills.py` and
+`Get-PinnedMiseVersion` in `bootstrap.ps1`.
 
 Each agent session gets its own Serena stdio connection. `--project-from-cwd` selects
 the current checkout. Setup leaves repository names and fixed project paths out of

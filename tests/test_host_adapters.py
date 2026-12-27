@@ -160,7 +160,11 @@ class HostTestCase(unittest.TestCase):
             patch.object(setup, "required_tool_paths", return_value=set()),
             patch.object(setup, "serena_home", return_value=Path(SERENA_HOME)),
             patch.object(setup, "node_command", return_value="/managed/node"),
-            patch.object(setup.shutil, "which", return_value=None),
+            patch.object(
+                setup.shutil,
+                "which",
+                side_effect=lambda name, **kw: "/managed/bin/pwsh" if name == "pwsh" else None,
+            ),
             patch.object(
                 setup,
                 "tool_command",
