@@ -1,6 +1,6 @@
 ---
 name: plc-checkpoint
-description: Review progress on active work. Status questions are read-only. An explicit checkpoint updates the existing plan. Use plc-wrapup to close the work.
+description: Answer “Are we done?” or “What’s left?” for active work without edits. An explicit checkpoint saves progress. Use plc-wrapup to finish the work.
 ---
 
 # PLC Checkpoint
@@ -262,7 +262,12 @@ instead of guessing. For a scope change, apply `plc-planning`'s
 
 ## 6. Report
 
-Give the current state, what is left, and any blocker or material change.
+Answer the question first. Distinguish reaching the requested stop from
+finishing the plan. Name what remains, who can act and any decision needed.
+At a milestone, explain what users can now do, what demonstrates it and
+whether the next step still serves the goal. A missing check calls for
+verification. A failed check calls for investigation or repair. Neither
+closes acceptance.
 Use the [report template](references/report-template.md) for a detailed
 checkpoint. Include the records or cleanup that changed when relevant.
 

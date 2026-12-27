@@ -41,7 +41,11 @@ Record the selected requirement IDs and exit criteria in the plan's Current
 Work (`Selected work`) before execution. State where delivery stops for
 the whole assignment or for each item if the goals differ. For example,
 one MR may need to merge while another stays open for review.
-
+For a block of phases, keep the selected preset, checks and stop conditions
+with that scope. On resume, reconcile them with the latest instructions
+and actual delivery. Continue through authorized phases as their prerequisites
+pass. A phase boundary alone needs no new prompt. Pause affected work at
+a requested review, an unresolved decision or a failed acceptance check.
 Before adding work, consider reuse, deletion, or a narrower deliverable that meets the approved
 outcome. Discoveries do not add requirements or phases by themselves.
 Significant expansion includes new deliverables, phases for additional work,
@@ -354,6 +358,8 @@ Write assignments, notes, and reports in plain English using existing product
 names. Show representative behavior/command/config examples when they help the
 user assess the result.
 
+Lead with what reached the requested stopping point, what still needs
+verification or delivery, and any decision the user needs to make.
 Report selected work and prerequisites, integration route, child branches and
 commits, actual models when prescribed, MR/PRs, audit and check evidence, and
 completion-map states. Preserve every open requirement, decision, and missing
