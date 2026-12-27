@@ -33,7 +33,15 @@ Use `BENCH_PYTHON` to select an interpreter if needed.
 
 There are also cases for [planning](planning/README.md) and
 [debugging](debug/README.md). Replays supply instructions directly.
-They cannot establish which skill a client would choose.
+They cannot establish which skill a client would choose. To measure the difference
+between supplying and withholding a skill, run the
+[checkpoint comparison](checkpoint/README.md#compare-supplied-and-withheld-instructions).
+
+The [coordination comparison](coordination/README.md) checks the proposed
+order of work after a stale handoff. The [wrap-up comparison](wrapup/README.md)
+checks acceptance evidence and checkout release after a merge. The
+[repeated checks comparison](efficiency/README.md) checks which tests and
+reviews were repeated or missed across sessions.
 
 ## Test selection
 

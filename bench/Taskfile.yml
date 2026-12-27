@@ -65,6 +65,7 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} execution/run.py
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   mr:run:
     desc: Run the MR feedback and CI benchmark with the signed-in Codex CLI.
@@ -73,6 +74,7 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} -m mr.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   checkpoint:run:
     desc: Run the checkpoint and fresh-session resume benchmark with the signed-in Codex CLI.
@@ -81,6 +83,31 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} -m checkpoint.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
+
+  coordination:run:
+    desc: Replay one coordination decision after a stale handoff.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} report_replay.py coordination
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
+
+  wrapup:run:
+    desc: Replay one wrap-up decision after a merge.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} report_replay.py wrapup
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
+
+  efficiency:run:
+    desc: Replay one review of repeated and missed checks.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: >-
+      {{shellQuote .BENCH_PYTHON}} report_replay.py efficiency
+      {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   debug:run:
     desc: Run the troubleshooting and repair benchmark with the signed-in Codex CLI.

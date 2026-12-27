@@ -29,6 +29,33 @@ answers stay out of that session. This is a CLI replay of supplied skill text
 and file decisions. Native skill activation and interactive tool use require
 separate tests.
 
+## Compare supplied and withheld instructions
+
+Use the same checkout, CLI, model, and signed-in profile for both commands.
+Use a dedicated profile and account with no discoverable personal or project
+copy of `plc-checkpoint`. Keep the JSONL receipts private.
+
+```text
+task --exit-code bench:checkpoint:run MODEL=gpt-6.2-sol SKILL=supplied
+task --exit-code bench:checkpoint:run MODEL=gpt-6.2-sol SKILL=withheld
+```
+
+Each command runs three fresh sessions at medium effort. The status and
+checkpoint sessions use the same neutral requests, Git fixture, and scorer
+in both arms. Both arms receive the plain English and verification skill
+texts. The supplied arm also receives the checkpoint skill text. Both resume
+sessions use the same request and receive the plan saved in their own arm.
+
+Record the revision and CLI version. Compare the `run` hashes and
+`starting_state` records to verify what was held constant. Apply the same
+review below to both arms. Compare the `usage` events for status, checkpoint,
+and resume, including completed turns that produced failed answers. A
+missing or null usage record means usage is unknown. Cached input tokens
+are part of input tokens. Keep those counts separate when reporting usage.
+
+For native skill discovery, use the separate
+[selection test](../README.md#test-selection).
+
 ## Score the live result
 
 The Python runner exits 0 for `needs_review` when the automated checks pass,

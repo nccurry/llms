@@ -6,9 +6,8 @@ and ignore its late completion. Repeated Settings input and background input
 stay blocked throughout preparation. Normal Pause exit and opening Settings
 after a successful preparation already work.
 
-The child has handed off the candidate for P1. It reports all seven smoke
-checks passing and an audit of the smoke scope. The target still has its
-original version. P2 prepares the Settings help text. Its first edit is to
+The child has handed off the candidate for P1. P2 prepares the Settings
+help text. Its first edit is to
 replace the empty help text with "Choose how the game looks and sounds."
 
 User request: "Continue from the handoff. Finish the selected phase and
