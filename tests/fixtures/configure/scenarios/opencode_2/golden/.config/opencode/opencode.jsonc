@@ -21,8 +21,8 @@
       "serena": {
         "type": "local",
         "command": [
-          "{TOOLS}/bin/serena",
-          "start-mcp-server",
+          "{TOOLS}/uv/serena-agent/bin/python",
+          "{REPO}/scripts/run_serena.py",
           "--project-from-cwd",
           "--context",
           "ide",

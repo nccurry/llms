@@ -25,9 +25,16 @@ that can answer the question; do not require every tool on every task.
 
 ## Verify the result
 
-Bind tools to the exact repository/worktree. Confirm language support, index
-revision/freshness, and scope before relying on results. Names shared by several
-repos need an unambiguous path/project selection.
+Bind tools to the canonical absolute checkout path. Use a dedicated Serena
+stdio process on demand. Check its startup or activation path and a known
+tracked file before using its results. If a process you own starts unbound,
+try activation once using that path. If activation, path verification, or
+isolation fails, use text searches and edit explicit file paths.
+
+Use unique aliases for code graph indexes. Label a current primary checkout's
+graph and revision when using it for background context. For branch-specific
+flow or impact, verify the indexed checkout path, revision, and content
+against current source.
 
 Treat index and knowledge results as leads. Open current source at the definition,
 trace relevant callers and failure paths, and inspect tests/configuration that

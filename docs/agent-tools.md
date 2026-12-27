@@ -96,8 +96,9 @@ configuration overrides in OpenCode itself.
 
 ## Check tools in a project
 
-Activate the project or worktree in Serena. Run GitNexus with `--index-only` to avoid
-adding instructions to project repositories. cq stores its data locally.
+Select the checkout by its canonical absolute path. See the Serena and
+GitNexus sections below for what to verify before relying on a query.
+cq stores its data locally.
 
 Use the app's documented integrations where available, or run the CLI. Pi does not
 need an extra MCP bridge. After installation, run `doctor` and try real queries in
@@ -112,13 +113,35 @@ Windows uses the PowerShell 7 prerequisite.
 A new checkout gets Python and PowerShell symbol support through the tools
 interface. Setup keeps existing Serena project files. If auto-detection
 selected only PowerShell, add `language_servers: [python, powershell]` to
-`.serena/project.local.yml` in this checkout. Restart the client and ask
+`.serena/project.local.yml` in this checkout. In a new session, ask
 Serena to find `checkout_label` in `scripts/install_skills.py` and
 `Get-PinnedMiseVersion` in `bootstrap.ps1`.
 
-Each agent session gets its own Serena stdio connection. `--project-from-cwd` selects
-the current checkout. Setup leaves repository names and fixed project paths out of
-agent configuration. In a chat with no project, activate the exact repo or worktree.
+Use a dedicated Serena stdio process on demand for a checkout that needs symbol
+tools. The managed configuration uses `--project-from-cwd` to select the nearest
+Serena or Git root. Open the client in the intended checkout. When configuring a
+dedicated connection manually, run the pinned CLI from this repository with the
+worktree's canonical absolute path.
+
+```sh
+task tools:run TOOL=serena -- start-mcp-server --project "<absolute checkout path>" --context codex --transport stdio --open-web-dashboard false
+```
+
+Use the appropriate context for your client. Check that the startup log or
+activation response names the exact checkout and that a read-only lookup of a
+known tracked file agrees. If the process you own starts without a project,
+try activating the exact path once. If activation or path verification fails,
+or the client cannot guarantee a dedicated connection, stop Serena writes and
+continue with text searches and explicit file paths. A session ID or a project
+name alone cannot establish isolation.
+
+For C#, the launcher puts a direct .NET host with the Roslyn runtime on the
+server's PATH, ahead of mise shims. When the startup checkout has a
+`global.json` in its root or an ancestor, .NET must accept its SDK selection
+from that checkout before Serena starts. If startup reports a missing SDK,
+check the checkout's SDK and make an installation with the required runtime
+available on PATH. For another checkout, open a fresh connection so the
+launcher can select that checkout's SDK.
 
 `task agents:configure` adds these user preferences while keeping other settings,
 registered projects, and comments:
@@ -139,13 +162,13 @@ Setup backs up the configuration and replaces it atomically. Dry runs show chang
 without writing files. `doctor` checks preferences and launcher arguments.
 
 New sessions keep a local dashboard available without opening windows, tray icons,
-or browser tabs. Open it with Serena's `open_dashboard` tool or its logged localhost
-URL. Restart existing sessions to use changed startup settings.
+or browser tabs. Open it with Serena's `open_dashboard` tool or its logs. Apply
+changed startup settings when starting new sessions.
 
-Separate repos and worktrees need their own project state. A shared HTTP server can
-switch the active project for every connected agent; use it only when all agents
-are working in the same checkout. The browser interface works across platforms;
-the pinned release marks its shared tray manager as experimental.
+In Serena 2.1.0, switching away from a checkout with a stopped language server
+can try to restart that server during shutdown. If the old checkout was
+retired, use a fresh stdio process for the surviving checkout. Leave sessions
+owned by other agents running.
 See Serena's [multiple-project guidance](https://oraios.github.io/serena/02-usage/040_workflow.html)
 and [dashboard settings](https://oraios.github.io/serena/02-usage/060_dashboard.html).
 
@@ -169,8 +192,23 @@ GitNexus is enabled for a personal noncommercial trial. Its PolyForm Noncommerci
 license restricts commercial use, including work on private source code. Resolve
 commercial licensing with its maintainers before using it for commercial work.
 
-Index with `--index-only`. Setup stores separate indexes under
+Build an index explicitly with `--index-only` and a unique `--name` for the
+canonical checkout path. Setup stores separate indexes under
 `.tools/agent-tools/gitnexus-indexes`, outside the project being inspected.
+Use a current primary checkout's index for background context and label its
+revision. For branch-specific callers, flows, or impact, verify the index path,
+indexed revision, and source content against the target checkout. If the
+index is missing or stale, inspect current source or run an authorized
+analysis. Starting a worktree, reading docs, and reviewing source need no
+index build. After relevant changes reach the primary branch, coordinate one
+refresh with its index owner when the index is idle.
+
+## Retire a checkout
+
+Use the [checkout cleanup check](../skills/clean-stale-worktrees/references/cleanup-check.md)
+to account for the worktree and its outputs. Follow the
+[Serena and GitNexus retirement steps](../skills/clean-stale-worktrees/references/code-intelligence.md)
+for registrations and indexes before removing the checkout directory.
 
 ## Project boundaries
 
