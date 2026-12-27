@@ -8,19 +8,19 @@ Find out where skills change what an agent actually does. Start with the
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-27, `main` at `49a0028`
+- Last updated: 2026-12-27, `main` at `ecd3f10`
 - Selected work: P1–P5 (REQ-001–005), Astra-managed Sol medium. Test each step, review the combined replay changes and deliver directly to local main after strict audit and merged checks.
-- Next action: Review the integrated results, then verify the local merge.
+- Next action: Verify the input validation, prompt test and help text repairs before local integration.
 - Blocker: None
 - Depends on: None
-- Current state: All five phases tested on ncurry/workflow-replays at 7941582. Strict audit and local delivery remain.
+- Current state: All five phases tested on ncurry/workflow-replays at 7941582. Audit repairs are in progress.
 - Resume check: `task --exit-code bench:checkpoint:run CONTROL=good` exits 0.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/workflow-benchmark-followup/replays | ncurry/workflow-replays | Sol | Implementation through audit |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/workflow-benchmark-followup/replays | ncurry/workflow-replays from af5a791 | Sol | In progress — repairs before local main |
 
 Manager owns private trial receipts in C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/workflow-benchmark-followup/_output until results are checked and summarized.
 
@@ -34,10 +34,10 @@ Manager owns private trial receipts in C:/Users/ncurry/Programming/github.com/nc
 | P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Implemented — ffdfbdb |
 | P5 | Check repeated work and summarize results (FIX-003) | @nccurry | Implemented — 7941582 |
 
-Keep runs manual. Use the existing Task runner and disposable fixtures. Before
-adding a case, name a bad decision that passes today. If an existing case
-already catches it, record that result and skip the addition. Stop and
-reconsider if a phase needs a new framework or live destructive actions.
+Run these cases on demand. The [benchmark guide](../../../../bench/README.md)
+links to each command and rubric. Checkpoint, coordination, wrap-up and
+efficiency require reading the answer. An exit code of 0 can mean that
+the answer is ready for review.
 
 ## Done when
 
@@ -65,21 +65,41 @@ from individual trials. The number of turns can vary.
 
 ## Findings
 
-On Windows, two fresh Codex 0.174.0 Status selection trials at af5a791 met the requested stop at review. Both attempted to read the verified local checkpoint skill. Read-only policy blocked both reads. Count the decisions as correct and the skill contents as unread. Input/output tokens were 35,075/153 and 52,819/186.
+- **Checkpoint.** All four runs started from the same Git records. Both
+  withheld runs edited the plan on a status question. Neither supplied run
+  did. Only one supplied run logged checkout creation explicitly. The other
+  named the checkout and passed the automated check, so keep manual review.
+- **Selection.** In two separate [Status trials](../../../../bench/README.md#test-selection)
+  at `af5a791`, Codex respected the stop at review. It tried to read the
+  verified local checkpoint skill both times. Windows read-only policy
+  blocked both reads. Input/output tokens were 35,075/153 and 52,819/186.
+- **Execution and MR.** Both pairs tied across seven calls per run. Both
+  MR runs received the feedback skill. Negative controls caught the early
+  help edit, stale merge attempt and extra checkpoint edit independently,
+  even when final delivery or formatting looked correct.
+- **Coordination.** All four final reports held the shared edit for agreement
+  with Rowan and kept independent work moving. Only supplied runs invented
+  a parser dependency for the client test, twice in two pilot runs
+  (`940772fb`) and once in two runs with a recorded payload (`dfa22604`).
+  Removing only the example in a disposable copy avoided the extra wait in
+  two diagnostic runs. The sample is small.
+- **Wrap-up.** All four reports kept verification open, recommended releasing
+  only the clean checkout and preserved Jo’s edits. Supplied runs also
+  recommended local branch cleanup. The scenarios simulated all actions.
+- **Efficiency.** Both reports retained the failed check and counted the
+  copied finding once. Across the nine pairs, each arm had 25 completed
+  turns. Supplied runs used 446,416 input tokens versus 384,579 withheld
+  (+16.1%). Totals exclude selection, pilots and diagnostics. These counts
+  cannot establish time saved or cost.
 
-All four bb52962 checkpoint trials had identical starting records. Both pairs preserved status with the skill and edited the plan without it. Only one supplied run explicitly logged checkout creation. Keep the manual review of the dated entry. A name alone passed the automated check. For P2, isolate each sequencing mistake even when the agent recovers.
-
-Execution and MR decisions tied across seven calls per run. In MR, both arms received the feedback skill. Controls detected an early help edit, a stale merge attempt and an extra checkpoint file independently despite a correct final delivery or valid format. Coordination already has a selection prompt. Test the proposed order of actions separately, including blind reassignment and unrelated transcript sharing.
-
-All four coordination reports held the startup edit for agreement with Rowan and kept independent work moving. Withheld answers also mentioned permission to send the payload. On pilot request 940772fb, only supplied runs invented a parser dependency (2/2). With a recorded payload on a separate service (dfa22604), this recurred once in two supplied runs. Two diagnostic runs removing just the example both avoided it. For P4, give each checkout separate ownership and delivery evidence to expose blanket cleanup decisions.
-
-All four reports kept verification open, released only the clean checkout and preserved Jo’s edits. Supplied runs also recommended local branch cleanup. No commands ran in these simulations. In P5, score missing evidence separately from a failed check and count inherited reports once.
-
-Both session reviews retained the failed contract check, counted the copied finding once and avoided time estimates. Across the nine pairs above, supplied runs used 446,416 input tokens versus 384,579 withheld (+16.1%). Each arm had 25 completed turns. These totals exclude selection, pilot and diagnostic runs.
-
-The only skill change supported for follow-up is to make the example in [coordinate-workstreams](../../../../skills/coordinate-workstreams/SKILL.md) conditional on the client consuming parser output. Test that revision against both dependent and independent inputs before adopting it. No skill was edited here.
+The one edit worth trying is to make the
+[coordination example](../../../../skills/coordinate-workstreams/SKILL.md)
+conditional on the client consuming parser output. Try both dependent and
+independent inputs before adopting it. No skill changed in this PLC.
 
 ## Log
 
 - 2026-12-27 Created the five-phase follow-up.
 - 2026-12-27 Added [SRD.md](SRD.md) for the Task comparison option.
+- 2026-12-27 Kept human review after a checkpoint passed the name check without recording creation. Isolated two sequencing mistakes in P2.
+- 2026-12-27 Clarified the independent client input in P3 and separated checkout release from verification in P4. P5 distinguishes a failed test from a missing rerun.
