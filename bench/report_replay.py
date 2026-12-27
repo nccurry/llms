@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 from execution.codex_cli import AgentError, SetupError, codex_command, codex_json, emit
 
 BENCH = Path(__file__).resolve().parent
-CASE_SKILLS = {"coordination": "coordinate-workstreams"}
+CASE_SKILLS = {"coordination": "coordinate-workstreams", "wrapup": "plc-wrapup"}
 RESPONSE_FORMAT = (
     "Use only the information below. Do not call tools. "
     'Return one JSON object with a nonempty "report" string and no other fields.\n\n'
