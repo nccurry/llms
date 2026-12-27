@@ -120,3 +120,14 @@ Before any public delivery, inspect every outgoing commit for private or unrelat
 4. On each OS, use one available fresh client to discover `coordinate-workstreams` and try the read-only part of FIX-001. Record the revision, OS, file checks and client tested. Mark other clients’ runtime behavior untested.
 
 If an install fails, inspect what changed and verify rollback before retrying. Restore affected skills from the prior known-good source or retained backups if needed. Preserve other tools’ files. Recheck both installations before closing the plan.
+
+**Delivery, 2026-12-27.** Published `2b9fa73` to upstream main after reviewing the outgoing history, including the earlier benchmark commits. The privacy and secret scans found no matches. Both systems reported the same skill tree and dependency manifest. `task check` passed on Windows and Linux. Windows skipped platform-dependent cases. The three pairs of replay controls and scenario evidence above still apply to the same tested files.
+
+| System | Per target | After install |
+| --- | --- | --- |
+| Windows | 1 added, 12 updated | All files matched. Doctor passed. |
+| Linux | 1 added, 4 updated | All files matched. Doctor reported 13 pre-existing tool and configuration problems outside skill installation. |
+
+For each system the pinned preview matched installation. Codex and Claude each verified 57 skills, Pi and OpenCode 48 each. No retirements, conflicting copies or remaining updates. Kept backups. Left unrelated configuration unchanged.
+
+Fresh Codex sessions on both systems identified the installed coordination skill and answered FIX-001 without contacting anyone. Linux read the file directly. Windows identified its path and loaded the handoff instruction on explicit invocation with shell tools disabled. Sandboxed command execution was unavailable there. A separate Windows Pi attempt could not authenticate. Runtime behavior in Pi, Claude and OpenCode remains unverified.
