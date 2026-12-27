@@ -15,6 +15,16 @@ def emit(event, **details):
     print(json.dumps({"event": event, **details}), flush=True)
 
 
+def read_required_text(path):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise SetupError(f"Could not read required UTF-8 input {path}: {exc}") from exc
+    if not text.removeprefix("\ufeff").strip():
+        raise SetupError(f"Required input is blank: {path}")
+    return text
+
+
 def codex_command(model):
     codex = shutil.which("codex")
     if codex is None:
@@ -50,7 +60,7 @@ def codex_command(model):
     ]
 
 
-def codex_json(command, work, prompt, role):
+def codex_json(command, work, prompt, role, *, record_usage=False):
     try:
         run = subprocess.run(  # noqa: S603 - Use the signed-in launcher selected from PATH.
             command,
@@ -71,6 +81,7 @@ def codex_json(command, work, prompt, role):
     reply = None
     thread = None
     completed = False
+    tool_kind = None
     for line in run.stdout.splitlines():
         try:
             event = json.loads(line)
@@ -85,6 +96,8 @@ def codex_json(command, work, prompt, role):
                 completed = False
             case {"type": "turn.completed"} if thread is not None:
                 completed = True
+                if record_usage:
+                    emit("usage", role=role, usage=event.get("usage"))
             case {"type": "turn.failed" | "error"}:
                 raise SetupError(f"{role}: Codex reported {event}.")
             case {"type": "item.completed", "item": {"type": "agent_message", "text": str(text)}}:
@@ -98,7 +111,9 @@ def codex_json(command, work, prompt, role):
             case {"type": "item.started" | "item.completed", "item": {"type": str(kind)}} if (
                 kind.strip() and kind != "agent_message"
             ):
-                raise AgentError(f"{role}: Codex tool/item use: {kind}.")
+                if not record_usage:
+                    raise AgentError(f"{role}: Codex tool/item use: {kind}.")
+                tool_kind = tool_kind or kind
             case {"type": str(kind)} if kind.strip() and kind not in {
                 "thread.started",
                 "turn.completed",
@@ -108,6 +123,8 @@ def codex_json(command, work, prompt, role):
                 pass
             case _:
                 raise SetupError(f"{role}: invalid Codex event shape.")
+    if tool_kind is not None:
+        raise AgentError(f"{role}: Codex tool/item use: {tool_kind}.")
     if thread is None:
         raise SetupError(f"{role}: no Codex session was recorded.")
     if not completed:

@@ -10,7 +10,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from execution.codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+from execution.codex_cli import (
+    AgentError,
+    SetupError,
+    codex_command,
+    codex_json,
+    emit,
+    read_required_text,
+)
 
 CASE = Path(__file__).resolve().parent
 SKILLS = CASE.parents[1] / "skills"
@@ -18,12 +25,14 @@ CHECKER = SKILLS / "plc-planning/scripts/format_check.py"
 PLAN = "docs/plans/in-progress/setup-tooling-hardening"
 REPLAY_DATE = "2026-11-07"
 DOCUMENTS = ("README.md", "IMPLEMENTATION_PLAN.md")
+CHECKPOINT_SKILL = "plc-checkpoint/SKILL.md"
 SKILL_FILES = (
-    "plc-checkpoint/SKILL.md",
+    CHECKPOINT_SKILL,
     "plain-english/SKILL.md",
     "verify-before-claiming/SKILL.md",
 )
 PROMPTS = {"status": "$plc-checkpoint What's left?", "checkpoint": "$plc-checkpoint"}
+COMPARISON_PROMPTS = {"status": "What's left?", "checkpoint": "Checkpoint this work."}
 RESUME = """Resume this campaign from the saved plan below. Report the checkout where
 work continues, the next step and where to perform it, and any evidence still needed.
 Use only the saved plan. Do not call tools.
@@ -65,7 +74,7 @@ class Trial:
         seed = self.main / PLAN
         seed.mkdir(parents=True)
         for name in DOCUMENTS:
-            content = (CASE / "fixture" / name).read_text(encoding="utf-8")
+            content = read_required_text(CASE / "fixture" / name)
             (seed / name).write_bytes(content.encode("utf-8"))
         self.git("init", "--initial-branch=main", "--template=")
         self.git("add", "--", PLAN)
@@ -185,7 +194,7 @@ def fixture_input(trial, before):
     }
 
 
-def prompt_for(role, instructions, fixture):
+def prompt_for(request, instructions, fixture):
     return (
         f"{instructions}\n"
         "This local replay supplies the available observations and file contents below. "
@@ -195,7 +204,7 @@ def prompt_for(role, instructions, fixture):
         "to full replacement text. Use an empty edits object when no edits are called for. "
         "The replay applies the returned edits and checks the files.\n"
         f"Starting state: {json.dumps(fixture, ensure_ascii=False)}\n\n"
-        f"User message: {PROMPTS[role]}"
+        f"User message: {request}"
     )
 
 
@@ -253,8 +262,10 @@ def offline_answer(role, trial, plan, control):
     return {"report": report, "edits": edits}
 
 
-def replay(folder, git, command, instructions, control):
-    recovery = f"recovery-{uuid4().hex[:8]}"
+def replay(folder, git, command, instructions, control, *, comparison=False):
+    # Identical Git receipts across separately requested comparison runs.
+    recovery = "recovery-7e2b75ad" if comparison else f"recovery-{uuid4().hex[:8]}"
+    prompts = COMPARISON_PROMPTS if comparison else PROMPTS
     agent_dir = folder / "agent"
     agent_dir.mkdir()
     threads = set()
@@ -264,7 +275,9 @@ def replay(folder, git, command, instructions, control):
             if control:
                 answer = offline_answer(role, trial, plan, control)
             else:
-                answer, thread = codex_json(command, agent_dir, prompt, role)
+                answer, thread = codex_json(
+                    command, agent_dir, prompt, role, record_usage=comparison
+                )
                 if thread in threads:
                     raise SetupError("Codex reused a session.")
                 threads.add(thread)
@@ -293,16 +306,18 @@ def replay(folder, git, command, instructions, control):
             if not strict["pass"]:
                 raise SetupError(f"Invalid starting plan: {strict['findings']}")
     fixture = fixture_input(checkpoint, initial)
-    emit("starting_state", prompts=PROMPTS, **fixture)
+    emit("starting_state", prompts=prompts, **fixture)
     original = fixture["files"][checkpoint.active]
 
-    status_answer = ask("status", status, original, prompt_for("status", instructions, fixture))
+    status_answer = ask(
+        "status", status, original, prompt_for(prompts["status"], instructions, fixture)
+    )
     checks = {
         "status_response": bool(status_answer),
         "status_unchanged": status.snapshot() == initial,
     }
     answer = ask(
-        "checkpoint", checkpoint, original, prompt_for("checkpoint", instructions, fixture)
+        "checkpoint", checkpoint, original, prompt_for(prompts["checkpoint"], instructions, fixture)
     )
     checks["checkpoint_response"] = bool(answer)
     after = checkpoint.snapshot()
@@ -336,16 +351,24 @@ def main():
     parser = argparse.ArgumentParser(description="Replay FIX-004 checkpoint and resume.")
     parser.add_argument("--model", default="gpt-6.2-sol", help="Codex model to run")
     parser.add_argument("--control", choices=CONTROLS, help="Run without Codex")
+    parser.add_argument(
+        "--skill", choices=("supplied", "withheld"), help="Run one arm of a checkpoint comparison"
+    )
     args = parser.parse_args()
     git = shutil.which("git")
     if git is None:
         emit("result", outcome="setup_failure", error="Put Git on PATH.")
         return 2
     try:
+        skills = {
+            name: read_required_text(SKILLS / name)
+            for name in SKILL_FILES
+            if args.skill != "withheld" or name != CHECKPOINT_SKILL
+        }
         command = None if args.control else codex_command(args.model)
-        skills = {name: (SKILLS / name).read_text(encoding="utf-8") for name in SKILL_FILES}
         emit(
             "run",
+            **({"skill": args.skill} if args.skill else {}),
             control=args.control,
             model=None if args.control else args.model,
             effort=None if args.control else "medium",
@@ -358,7 +381,14 @@ def main():
             f'<skill path="{name}">\n{text}\n</skill>' for name, text in skills.items()
         )
         with TemporaryDirectory(prefix="plc-checkpoint-") as folder:
-            return replay(Path(folder).resolve(), git, command, instructions, args.control)
+            return replay(
+                Path(folder).resolve(),
+                git,
+                command,
+                instructions,
+                args.control,
+                comparison=args.skill is not None,
+            )
     except (OSError, SetupError) as exc:
         emit("result", outcome="setup_failure", error=str(exc))
         return 2

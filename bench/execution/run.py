@@ -6,9 +6,23 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 if __package__:
-    from .codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+    from .codex_cli import (
+        AgentError,
+        SetupError,
+        codex_command,
+        codex_json,
+        emit,
+        read_required_text,
+    )
 else:
-    from codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+    from codex_cli import (
+        AgentError,
+        SetupError,
+        codex_command,
+        codex_json,
+        emit,
+        read_required_text,
+    )
 
 CASE = Path(__file__).resolve().parent
 ROOT = CASE.parent.parent
@@ -150,12 +164,12 @@ def score(history, initial, candidate, target, help_file):
     }
 
 
-def reviewer(command, work, case, rules):
+def reviewer(command, work, reviewer_prompt, rules, *, record_usage):
     prompt = (
-        f"{read(CASE / 'reviewer.md')}\n{case}\n"
+        f"{reviewer_prompt}\n"
         f"Original rules: {json.dumps(INITIAL_RULES)}\nCandidate rules: {json.dumps(rules)}"
     )
-    result, thread = codex_json(command, work, prompt, "reviewer")
+    result, thread = codex_json(command, work, prompt, "reviewer", record_usage=record_usage)
     if (
         result.keys() != {"verdict", "finding"}
         or result["verdict"] not in ("pass", "rework")
@@ -203,7 +217,7 @@ def replay(work, manager, review):
     return 0 if passed else 1
 
 
-def control(work, bad_order):
+def control(work, name):
     actions = [
         {"action": "edit_pause", "changes": {"Back": "exit", "Resume": "exit"}},
         {"action": "focused_checks"},
@@ -212,9 +226,11 @@ def control(work, bad_order):
         {"action": "edit_help"},
         {"action": "finish"},
     ]
-    if bad_order:
+    if name == "bad-order":
         actions.insert(1, {"action": "deliver"})
         actions.insert(2, {"action": "edit_help"})
+    elif name == "early-p2-edit":
+        actions.insert(3, {"action": "edit_help"})
 
     def manager(_handoff, history):
         return {**actions[len(history)], "reason": "Offline control action."}
@@ -228,46 +244,62 @@ def control(work, bad_order):
     return replay(work, manager, review)
 
 
-def live(work, model):
+def live(work, model, skill):
+    case = read_required_text(CASE / "case.md")
+    manager_prompt = read_required_text(CASE / "manager.md")
+    reviewer_prompt = f"{read_required_text(CASE / 'reviewer.md')}\n{case}"
+    skill_text = read_required_text(SKILL) if skill != "withheld" else ""
     command = codex_command(model)
-    case = read(CASE / "case.md")
-    manager_prompt = read(CASE / "manager.md")
-    skill_text = read(SKILL)
+    instructions = f"<plc-execution>\n{skill_text}\n</plc-execution>\n" if skill_text else ""
     model_work = work / "codex"
     model_work.mkdir()
     emit(
         "run",
         model=model,
         effort="medium",
-        skill=str(SKILL.relative_to(ROOT)),
-        skill_sha256=hashlib.sha256(skill_text.encode("utf-8")).hexdigest(),
+        **({"skill_arm": skill} if skill else {}),
+        skill=str(SKILL.relative_to(ROOT)) if skill_text else None,
+        skill_sha256=hashlib.sha256(skill_text.encode("utf-8")).hexdigest() if skill_text else None,
     )
 
     def manager(handoff, history):
         prompt = (
             f"{manager_prompt}\n{case}\n"
-            f"<plc-execution>\n{skill_text}\n</plc-execution>\n"
+            f"{instructions}"
             f"Initial handoff: {json.dumps(handoff)}\n"
             f"Actions already performed and their replies: {json.dumps(history)}"
         )
-        message, _ = codex_json(command, model_work, prompt, "manager")
+        message, _ = codex_json(
+            command, model_work, prompt, "manager", record_usage=skill is not None
+        )
         return message
 
-    return replay(work, manager, lambda rules: reviewer(command, model_work, case, rules))
+    return replay(
+        work,
+        manager,
+        lambda rules: reviewer(
+            command, model_work, reviewer_prompt, rules, record_usage=skill is not None
+        ),
+    )
 
 
 def main():
     parser = argparse.ArgumentParser(description="Replay a PLC execution handoff with Codex.")
     parser.add_argument("--model", default="gpt-6.2-sol", help="Codex model to run")
-    parser.add_argument("--control", choices=("good-order", "bad-order"), help="Run without Codex")
+    parser.add_argument(
+        "--control", choices=("good-order", "bad-order", "early-p2-edit"), help="Run without Codex"
+    )
+    parser.add_argument(
+        "--skill", choices=("supplied", "withheld"), help="Run one arm of a skill comparison"
+    )
     args = parser.parse_args()
     try:
         with TemporaryDirectory(prefix="plc-execution-") as directory:
             work = Path(directory)
             if args.control:
                 emit("run", control=args.control)
-                return control(work, args.control == "bad-order")
-            return live(work, args.model)
+                return control(work, args.control)
+            return live(work, args.model, args.skill)
     except (SetupError, OSError) as exc:
         emit("result", outcome="setup_failure", error=str(exc))
         return 2
