@@ -36,6 +36,22 @@ class ExternalRefreshTests(unittest.TestCase):
             ]
         }
 
+    def test_parallel_readers_keep_a_complete_cache_on_repeat_and_failed_refresh(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(installer, "external_cache", return_value=Path(folder)),
+            patch.object(installer, "download_pinned", return_value=b"original") as download,
+        ):
+            manifest = self.manifest()
+            cache = installer.prepare_external_skills(manifest, Path(folder))
+            skill = cache / "one" / "SKILL.md"
+            with patch.object(Path, "replace", side_effect=OSError("interrupted")):
+                installer.prepare_external_skills(manifest, cache)
+                download.return_value = b"replacement"
+                with self.assertRaisesRegex(OSError, "interrupted"):
+                    installer.prepare_external_skills(manifest, cache)
+            self.assertEqual(skill.read_bytes(), b"original")
+
     def test_refresh_uses_one_revision_for_the_repository_and_hashes_payloads(self):
         original = self.manifest()
         with (

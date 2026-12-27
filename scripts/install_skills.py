@@ -524,11 +524,21 @@ def prepare_external_skills(manifest: dict[str, Any], destination: Path) -> Path
         spec = specs[name]
         path = destination / name
         path.mkdir(parents=True, exist_ok=True)
-        (path / "SKILL.md").write_bytes(skill)
-        (path / "LICENSE").write_bytes(license_bytes)
-        (path / "SOURCE.json").write_text(
-            json.dumps(spec, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        metadata = json.dumps(spec, indent=2, sort_keys=True) + "\n"
+        source = metadata.replace("\n", os.linesep).encode()
+        # A concurrent installer may be reading the same pinned files.
+        for filename, data in (
+            ("SKILL.md", skill),
+            ("LICENSE", license_bytes),
+            ("SOURCE.json", source),
+        ):
+            target = path / filename
+            if target.is_file() and target.read_bytes() == data:
+                continue
+            with tempfile.TemporaryDirectory(dir=destination) as staging:
+                staged = Path(staging) / filename
+                staged.write_bytes(data)
+                staged.replace(target)
     return destination
 
 
