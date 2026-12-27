@@ -147,6 +147,36 @@ def display_path(path: Path) -> str:
     return str(path.expanduser().absolute())
 
 
+def checkout_label(source: Path) -> str:
+    """Describe the local checkout without refreshing the index or contacting a remote."""
+    unknown = "revision unknown"
+    git = shutil.which("git", path=os.environ.get("LLMS_ORIGINAL_PATH"))
+    if not git or not (source.parent / ".git").exists():
+        return unknown
+    try:
+        result = subprocess.run(  # noqa: S603 - fixed, read-only Git arguments
+            [git, "--no-optional-locks", "status", "--porcelain=v2", "--branch"],
+            cwd=source.parent,
+            capture_output=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return unknown
+    lines = result.stdout.splitlines()
+    if result.returncode or not lines or not lines[0].startswith(b"# branch.oid "):
+        return unknown
+    revision = lines[0].split()[-1]
+    if revision == b"(initial)":
+        return unknown
+    dirty = any(not line.startswith(b"# ") for line in lines)
+    return revision[:9].decode("ascii") + (" with local changes" if dirty else "")
+
+
+def bootstrap() -> str:
+    return r".\bootstrap.ps1" if os.name == "nt" else "./bootstrap.sh"
+
+
 def parse_frontmatter(skill_md: Path) -> tuple[dict[str, Any], list[str]]:
     errors: list[str] = []
     lines = skill_md.read_text(encoding="utf-8").splitlines()
@@ -573,6 +603,8 @@ def validate_source(
         skill["valid"] = not skill["errors"]
         skills.append(skill)
     errors = [f"{skill['skill']}: {error}" for skill in skills for error in skill["errors"]]
+    if any(not skill["valid"] and skill["skill"] in specs for skill in skills):
+        errors.append(f"Restore pinned external skills with {bootstrap()} skills:fetch")
     available = {skill["skill"] for skill in skills if skill["valid"]}
     declared = set(MANAGED_SKILLS) | set(specs)
     target_rules = manifest.get("skill_targets", {})
@@ -1157,6 +1189,7 @@ def apply_skill_install(
         "command": "install",
         "dry_run": dry_run,
         "source": display_path(source),
+        "checkout": checkout_label(source),
         "timestamp": timestamp,
         "targets": target_results,
     }
@@ -1218,21 +1251,40 @@ def emit(result: dict[str, Any], output: str) -> None:
         return
 
     if command == "install":
-        prefix = "Dry run: " if result["dry_run"] else ""
-        print(f"{prefix}source {result['source']}")
-        for target_name, target in result["targets"].items():
-            print(f"{target_name}: {target['target_dir']}")
-            for legacy in target["legacy_backups"]:
-                print(f"  {legacy['action']}: {Path(legacy['source']).name}")
-            for skill in target["skills"]:
-                line = f"  {skill['action']}: {skill['skill']}"
-                if skill["backup"]:
-                    line += f" (backup: {skill['backup']})"
-                if skill["verified"] is not None:
-                    line += f" verified={str(skill['verified']).lower()}"
-                print(line)
-            for skill in target["retired"]:
-                print(f"  {skill['action']}: {skill['skill']} (to {skill['destination']})")
+        preview = result["dry_run"]
+        label = "Preview" if preview else "Installed"
+        print(f"{label} from {result['source']} ({result['checkout']})")
+        changes = False
+        for name, target in result["targets"].items():
+            skills = target["skills"]
+            changed = [s for s in skills if s["action"] not in {"skipped", "would_skip"}]
+            print(f"{name} at {target['target_dir']}: {len(skills) - len(changed)} unchanged")
+            for action in ("create", "update"):
+                names = [
+                    s["skill"] for s in changed if s["action"] in {f"would_{action}", action + "d"}
+                ]
+                if names:
+                    print(f"  {action if preview else action + 'd'}: {', '.join(names)}")
+            backups = {Path(s["backup"]).parent for s in changed if s["backup"]}
+            for folder in sorted(backups):
+                print(f"  backups: {folder}")
+            for moved in target["legacy_backups"] + target["retired"]:
+                action = moved["action"].removeprefix("would_")
+                print(f"  {action} {moved['source']} to {moved['destination']}")
+            if changed or target["legacy_backups"] or target["retired"]:
+                changes = True
+        hosts = result["targets"]
+        selected = next(iter(hosts)) if len(hosts) == 1 else "all"
+        if result.get("custom_paths"):
+            if preview and changes:
+                print("To apply to these paths, repeat the same command without --dry-run.")
+            return
+        if preview and changes:
+            print(f"Apply with {bootstrap()} skills:install TARGET={selected}")
+        else:
+            if changes:
+                print("Restart affected clients to load the verified files.")
+            print(f"Check for conflicting copies with {bootstrap()} doctor TARGET={selected}")
 
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
@@ -1268,6 +1320,7 @@ def main(argv: list[str]) -> int:
     args = parse_args(argv)
     source = Path(args.source).expanduser()
     targets = selected_targets(resolve_targets(args), args.target)
+    custom_paths = source != default_source() or any(vars(args)[f"{host}_dir"] for host in targets)
 
     try:
         if args.command == "list":
@@ -1304,6 +1357,8 @@ def main(argv: list[str]) -> int:
                             manifest=manifest,
                             external_source=external_source,
                         )
+                        if custom_paths:
+                            result["custom_paths"] = True
                         emit(result, args.output)
                     return 0
             prepare_external_skills(manifest, external_cache())
@@ -1337,6 +1392,8 @@ def main(argv: list[str]) -> int:
             staged = destination.with_name(destination.name + ".new")
             staged.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             os.replace(staged, destination)
+        if custom_paths:
+            result["custom_paths"] = True
         emit(result, args.output)
     except Exception as error:
         failure = {"command": args.command, "error": str(error)}

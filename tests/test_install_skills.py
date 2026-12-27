@@ -166,6 +166,41 @@ class SkillTargetTests(unittest.TestCase):
     def install(self, dry_run=False):
         return installer.install_skills(self.source, self.targets, dry_run, manifest=self.manifest)
 
+    def test_preview_matches_writes_and_repeat_leaves_files_alone(self):
+        self.install()
+        kept = self.targets["codex"] / "codex-only" / "SKILL.md"
+        before = kept.stat().st_mtime_ns
+        changed = self.targets["codex"] / "shared" / "agents" / "openai.yaml"
+        changed.write_text("local edit")
+        preview = self.install(dry_run=True)
+        self.assertEqual(preview["checkout"], "revision unknown")
+        self.assertEqual(changed.read_text(), "local edit")
+        with redirect_stdout(io.StringIO()) as output:
+            installer.emit(preview, "text")
+        self.assertIn("update: shared", output.getvalue())
+        self.assertNotIn("would_skip", output.getvalue())
+        actual = self.install()
+        for host in self.targets:
+            planned = preview["targets"][host]["skills"]
+            written = actual["targets"][host]["skills"]
+            self.assertEqual(
+                [(s["skill"], s["action"]) for s in planned],
+                [
+                    (s["skill"], {"updated": "would_update", "skipped": "would_skip"}[s["action"]])
+                    for s in written
+                ],
+            )
+        backup = actual["targets"]["codex"]["skills"][0]["backup"]
+        self.assertEqual((Path(backup) / "agents/openai.yaml").read_text(), "local edit")
+        self.assertTrue(
+            all(
+                s["action"] == "skipped"
+                for t in self.install()["targets"].values()
+                for s in t["skills"]
+            )
+        )
+        self.assertEqual(kept.stat().st_mtime_ns, before)
+
     def test_install_and_records_include_only_allowed_skills(self):
         result = self.install()
         for host, target in self.targets.items():

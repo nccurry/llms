@@ -1920,7 +1920,7 @@ def skill_health(target: str) -> dict[str, Any]:
         ]
         roots = adapter_for(host).skill_roots() or [path]
         conflicts = [
-            name
+            root / name
             for name in selected
             for root in roots
             if root != path
@@ -1930,24 +1930,33 @@ def skill_health(target: str) -> dict[str, Any]:
         if missing:
             problems.append(
                 f"{host}: skills missing or changed: {', '.join(missing)}; "
-                f"run ./bootstrap.sh skills:install TARGET={host}"
+                f"preview with {installer.bootstrap()} skills:dry-run TARGET={host}"
             )
-        if conflicts:
-            problems.append(
-                f"{host}: other copies of {', '.join(sorted(set(conflicts)))} differ from the "
-                "installed skills and may load instead; remove them or rerun skills:install"
-            )
+        problems.extend(
+            f"{host}: {alternate} differs from the source and may load instead. "
+            f"Compare with {path / alternate.name}. Save local edits before moving the "
+            "alternate copy outside skill search paths. Reinstalling leaves it in place."
+            for alternate in conflicts
+        )
         hosts.append(
             {
                 "host": host,
                 "directory": str(path),
                 "expected_count": len(selected),
                 "digest_verified": not missing,
-                "conflicts": sorted(set(conflicts)),
+                "conflicts": sorted({p.name for p in conflicts}),
+                "conflict_paths": [str(p) for p in conflicts],
+                "missing_or_changed": missing,
                 "runtime_discovery_verified": False,
             }
         )
-    result = {"hosts": hosts, "source_valid": validation["valid"], "problems": problems}
+    result = {
+        "hosts": hosts,
+        "source_valid": validation["valid"],
+        "problems": problems,
+        "source": str(source),
+        "checkout": installer.checkout_label(source),
+    }
     if skipped:
         result["skipped"] = skipped
     return result
@@ -2182,8 +2191,13 @@ def print_hosts(result: dict[str, Any]) -> None:
             print(f"{host['host']}: {state}")
             for limitation in host.get("limitations", []):
                 print(f"  skipped (needs follow-up): {limitation}")
-    for host in result.get("skills", {}).get("hosts", []):
-        state = "all up to date" if host["digest_verified"] else "some missing or changed"
+    skills = result.get("skills", {})
+    if skills:
+        print(f"Skill source: {skills['source']} ({skills['checkout']})")
+    for host in skills.get("hosts", []):
+        state = "match local source" if host["digest_verified"] else "some missing or changed"
+        if host["conflicts"]:
+            state += ", conflicting copies found"
         print(f"{host['host']} skills: {host['expected_count']} expected, {state}")
 
 

@@ -18,11 +18,13 @@ the upstream installers and the server list.
 """
 
 import importlib.util
+import io
 import json
 import os
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
@@ -416,8 +418,7 @@ class SkillHealthTargetTests(unittest.TestCase):
                 patch.dict(os.environ, {"CODEX_HOME": str(target.parent)}),
             ):
                 initial = setup.skill_health("codex")
-                skills = initial["problems"][-1].split("skills missing or changed: ")[1]
-                names = skills.split(";")[0].split(", ")
+                names = initial["hosts"][0]["missing_or_changed"]
                 self.assertIn("performance-experiments", names)
                 self.assertNotIn("monitored-opus-plc-execution", names)
                 alternate_skill = alternate / "monitored-opus-plc-execution"
@@ -432,6 +433,21 @@ class SkillHealthTargetTests(unittest.TestCase):
                 self.assertEqual(result["expected_count"], len(names))
                 self.assertTrue(result["digest_verified"])
                 self.assertEqual(result["conflicts"], [])
+                other = alternate / "coordinate-workstreams"
+                other.mkdir()
+                (other / "SKILL.md").write_text("local copy")
+                health = setup.skill_health("codex")
+                host = health["hosts"][0]
+                self.assertTrue(host["digest_verified"])
+                self.assertEqual(host["conflict_paths"], [str(other)])
+                self.assertEqual(host["conflicts"], [other.name])
+                self.assertIn(str(target / other.name), health["problems"][0])
+                with redirect_stdout(io.StringIO()) as output:
+                    setup.print_hosts({"skills": health})
+                self.assertIn("conflicting copies", output.getvalue())
+                self.assertEqual((other / "SKILL.md").read_text(), "local copy")
+                (other / "SKILL.md").unlink()
+                other.rmdir()
                 (target / "performance-experiments" / "SKILL.md").write_text("changed")
                 changed = setup.skill_health("codex")
                 self.assertFalse(changed["hosts"][0]["digest_verified"])

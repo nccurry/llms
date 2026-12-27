@@ -94,14 +94,16 @@ tasks:
 
   deps:verify:
     desc: Show resolved native development tools.
-    cmds:
-      - '{{.MISE}} --version'
-      - '{{.MISE}} exec -- task --version'
-      - '{{.UV}} --version'
-      - '{{.MISE}} exec -- node --version'
-      - '{{.MISE}} which task'
-      - '{{.MISE}} which uv'
-      - '{{.MISE}} which node'
+    cmd: |
+      set -e
+      {{if eq .OUTPUT "json"}}exec 1>&2{{end}}
+      {{.MISE}} --version
+      {{.MISE}} exec -- task --version
+      {{.UV}} --version
+      {{.MISE}} exec -- node --version
+      {{.MISE}} which task
+      {{.MISE}} which uv
+      {{.MISE}} which node
 
   deps:versions:
     desc: Report selected native and agent tool versions.
