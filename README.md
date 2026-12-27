@@ -39,6 +39,10 @@ Install [Git](https://git-scm.com/downloads). Linux and macOS need `curl`
 or `wget` and `sha256sum` or `shasum`. On Windows, install PowerShell 7
 for the agent tools with `winget install --id Microsoft.PowerShell -e`.
 
+Install the [clients you use](docs/setup.md#client-setup) first. Check that
+their commands work in the shell where you’ll run setup. The installer
+manages skills and tools and leaves client installation and sign-in to you.
+
 ```sh
 git clone https://github.com/nccurry/llms.git
 cd llms

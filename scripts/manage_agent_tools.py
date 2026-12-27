@@ -1719,7 +1719,7 @@ def merge_opencode_servers(
     binary = shutil.which(adapter.name)
     version = run([binary, "--version"], timeout=15) if binary else "2"
     mcp: dict[str, Any] = data.setdefault(adapter.servers_key, {})
-    if version.startswith("1."):
+    if version.startswith("1.") and "servers" not in mcp:
         container = mcp
     else:
         container = mcp.setdefault("servers", {})
@@ -1734,6 +1734,9 @@ def merge_opencode_servers(
                 del mcp[name]
     for name, server in servers.items():
         existing = container.setdefault(name, {})
+        # Serena uses the initialize handshake. OpenCode v2 can negotiate the wrong protocol.
+        if name == "serena" and container is not mcp and not version.startswith("1."):
+            existing.setdefault("protocol", "legacy")
         for key in REMOTE_SERVER_FIELDS:
             existing.pop(key, None)
         environment = {**existing.get(adapter.env_key, {}), **server.get("env", {})}
@@ -2228,6 +2231,80 @@ def codex_hook_warnings(binary: str) -> list[str]:
     return ["Codex: review /hooks before relying on " + ", ".join(pending)] if pending else []
 
 
+def opencode_warnings(probe: Callable[..., subprocess.CompletedProcess[str]]) -> list[str]:
+    check = probe("mcp", "list")
+    if "no session table" in check.stderr + check.stdout:
+        return [
+            "OpenCode: check for a v1 CLI with a v2 database. Match the desktop "
+            "and CLI major versions before retrying opencode mcp list."
+        ]
+    if not check.returncode and "No MCP servers configured" in check.stdout:
+        time.sleep(2)  # The background service can still be loading its configuration.
+        check = probe("mcp", "list")
+    if check.returncode:
+        return ["OpenCode failed to start. Run opencode mcp list for details."]
+    output = re.sub(r"\x1b\[[0-9;]*m", "", check.stdout)
+    missing = [
+        name
+        for name in managed_servers(OPENCODE)
+        if not re.search(rf"\b{re.escape(name)}[ \t]+connected\b", output)
+    ]
+    if missing:
+        return [
+            "OpenCode: no confirmed connection for "
+            + ", ".join(missing)
+            + ". Run opencode mcp list and check the server settings."
+        ]
+    return []
+
+
+def client_warnings(host: str, binary: str) -> list[str]:
+    """Check the caller's client without sending prompts or copying private output."""
+
+    def probe(*args: str, request: str = "") -> subprocess.CompletedProcess[str]:
+        env = os.environ.copy()
+        env["PATH"] = env.get("LLMS_ORIGINAL_PATH", env["PATH"])
+        return subprocess.run(  # noqa: S603 - resolved client and fixed arguments
+            [binary, *args],
+            cwd=ROOT,
+            env=env,
+            input=request,
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=20,
+            check=False,
+        )
+
+    warnings: list[str] = []
+    try:
+        if host == "claude":
+            status = probe("auth", "status", "--json")
+            if not json.loads(status.stdout)["loggedIn"]:
+                warnings.append("Claude: signed out. Run claude auth login to use Claude Code.")
+            check = probe("mcp", "get", "serena")
+            if "folder not trusted" in check.stdout + check.stderr:
+                warnings.append("Claude: run claude in this checkout to review folder trust.")
+            elif check.returncode or not re.search(r"Status:.*\bConnected\b", check.stdout):
+                warnings.append("Claude: check the Serena connection with claude mcp get serena.")
+        elif host == "pi":
+            reply = probe(
+                "--offline",
+                "--no-session",
+                "--mode",
+                "rpc",
+                request='{"type":"get_available_models"}\n',
+            )
+            reply.check_returncode()
+            if not json.loads(reply.stdout)["data"]["models"]:
+                warnings.append("Pi: no models available. Check your provider or use /login in Pi.")
+        elif host == "opencode":
+            return opencode_warnings(probe)
+    except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):
+        warnings.append(f"{host}: runtime check failed. Check the CLI in this shell.")
+    return warnings
+
+
 def doctor(target: str) -> dict[str, Any]:
     pins = [
         {
@@ -2248,12 +2325,18 @@ def doctor(target: str) -> dict[str, Any]:
     hosts: list[dict[str, Any]] = []
     warnings: list[str] = []
     for host in selected_hosts(target):
+        runtime: list[str] = []
         reasons = host_problems(host)
         binary = shutil.which(host, path=os.environ.get("LLMS_ORIGINAL_PATH"))
         if not binary:
-            warnings.append(f"{host}: CLI not found on PATH. Client behavior is unverified.")
+            warnings.append(
+                f"{host}: CLI not found on PATH. Check installation and shell PATH (docs/setup.md)."
+            )
         elif host == "codex" and not reasons:
             warnings.extend(codex_hook_warnings(binary))
+        elif not reasons:
+            runtime = client_warnings(host, binary)
+            warnings.extend(runtime)
         problems.extend(
             f"{host}: {reason}; run ./bootstrap.sh agents:configure TARGET={host}"
             for reason in reasons
@@ -2264,7 +2347,10 @@ def doctor(target: str) -> dict[str, Any]:
                 "configured": not reasons,
                 "reasons": reasons,
                 "client_available": bool(binary),
-                "connection_verified": False,
+                "connection_verified": host == "opencode"
+                and bool(binary)
+                and not reasons
+                and not runtime,
             }
         )
     skills = skill_health(target)
