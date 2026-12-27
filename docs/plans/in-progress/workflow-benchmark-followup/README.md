@@ -8,12 +8,12 @@ Find out where skills change what an agent actually does. Start with the
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-27, `main` at `551a06f`
+- Last updated: 2026-12-27, `main` at `49a0028`
 - Selected work: P1–P5 (REQ-001–005), Astra-managed Sol medium. Test each step, review the combined replay changes and deliver directly to local main after strict audit and merged checks.
-- Next action: Check counts against distinct actions and evidence across two sessions.
+- Next action: Review the integrated results, then verify the local merge.
 - Blocker: None
 - Depends on: None
-- Current state: P4 tested on the worker branch. P5 is in progress. Combined review and local delivery remain.
+- Current state: All five phases tested on ncurry/workflow-replays at 7941582. Strict audit and local delivery remain.
 - Resume check: `task --exit-code bench:checkpoint:run CONTROL=good` exits 0.
 
 Where the work lives:
@@ -32,7 +32,7 @@ Manager owns private trial receipts in C:/Users/ncurry/Programming/github.com/nc
 | P2 | Strengthen execution, checkpoint and MR cases | @nccurry | Implemented — dcd63dd |
 | P3 | Check coordination (FIX-001) | @nccurry | Implemented — 96589a4 |
 | P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Implemented — ffdfbdb |
-| P5 | Check repeated work and summarize results (FIX-003) | @nccurry | In progress |
+| P5 | Check repeated work and summarize results (FIX-003) | @nccurry | Implemented — 7941582 |
 
 Keep runs manual. Use the existing Task runner and disposable fixtures. Before
 adding a case, name a bad decision that passes today. If an existing case
@@ -61,6 +61,7 @@ from individual trials. The number of turns can vary.
 | Coordination 2 | 14597 / 10496 / 109 | 14185 / 0 / 102 | Both passed. |
 | Wrap-up 1 | 18006 / 10496 / 162 | 14228 / 10496 / 128 | Both passed. |
 | Wrap-up 2 | 18008 / 10496 / 168 | 14230 / 10496 / 114 | Both passed. |
+| Efficiency | 14749 / 10496 / 344 | 14288 / 10496 / 214 | Both counted two redundant tests, one redundant audit, one missed rerun and two distinct findings. |
 
 ## Findings
 
@@ -70,11 +71,13 @@ All four bb52962 checkpoint trials had identical starting records. Both pairs pr
 
 Execution and MR decisions tied across seven calls per run. In MR, both arms received the feedback skill. Controls detected an early help edit, a stale merge attempt and an extra checkpoint file independently despite a correct final delivery or valid format. Coordination already has a selection prompt. Test the proposed order of actions separately, including blind reassignment and unrelated transcript sharing.
 
-
-
 All four coordination reports held the startup edit for agreement with Rowan and kept independent work moving. Withheld answers also mentioned permission to send the payload. On pilot request 940772fb, only supplied runs invented a parser dependency (2/2). With a recorded payload on a separate service (dfa22604), this recurred once in two supplied runs. Two diagnostic runs removing just the example both avoided it. For P4, give each checkout separate ownership and delivery evidence to expose blanket cleanup decisions.
 
 All four reports kept verification open, released only the clean checkout and preserved Jo’s edits. Supplied runs also recommended local branch cleanup. No commands ran in these simulations. In P5, score missing evidence separately from a failed check and count inherited reports once.
+
+Both session reviews retained the failed contract check, counted the copied finding once and avoided time estimates. Across the nine pairs above, supplied runs used 446,416 input tokens versus 384,579 withheld (+16.1%). Each arm had 25 completed turns. These totals exclude selection, pilot and diagnostic runs.
+
+The only skill change supported for follow-up is to make the example in [coordinate-workstreams](../../../../skills/coordinate-workstreams/SKILL.md) conditional on the client consuming parser output. Test that revision against both dependent and independent inputs before adopting it. No skill was edited here.
 
 ## Log
 
