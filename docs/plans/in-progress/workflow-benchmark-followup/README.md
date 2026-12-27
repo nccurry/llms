@@ -10,10 +10,10 @@ Find out where skills change what an agent actually does. Start with the
 - Owner: @nccurry
 - Last updated: 2026-12-27, `main` at `551a06f`
 - Selected work: P1–P5 (REQ-001–005), Astra-managed Sol medium. Test each step, review the combined replay changes and deliver directly to local main after strict audit and merged checks.
-- Next action: Isolate early P2 work and wrong-head merges with single-error controls.
+- Next action: Compare the ownership proposals with the same stale handoff.
 - Blocker: None
 - Depends on: None
-- Current state: The [first five cases](../../completed/workflow-benchmarks/README.md) exist. P1 paired trials ran twice. P2 is in progress.
+- Current state: P2 tested on the worker branch. P3 is in progress. Combined review and local delivery remain.
 - Resume check: `task --exit-code bench:checkpoint:run CONTROL=good` exits 0.
 
 Where the work lives:
@@ -29,8 +29,8 @@ Manager owns private trial receipts in C:/Users/ncurry/Programming/github.com/nc
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
 | P1 | Repeat a fair comparison | @nccurry | Implemented — bb52962 |
-| P2 | Strengthen execution, checkpoint and MR cases | @nccurry | In progress |
-| P3 | Check coordination (FIX-001) | @nccurry | Planned |
+| P2 | Strengthen execution, checkpoint and MR cases | @nccurry | Implemented — dcd63dd |
+| P3 | Check coordination (FIX-001) | @nccurry | In progress |
 | P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Planned |
 | P5 | Check repeated work and summarize results (FIX-003) | @nccurry | Planned |
 
@@ -43,11 +43,30 @@ reconsider if a phase needs a new framework or live destructive actions.
 
 The requirements and their checks are in [SRD.md](SRD.md).
 
+## Trials
+
+Windows, Codex CLI 0.174.0, gpt-6.2-sol medium, 2026-12-27. Use
+`task --exit-code bench:<case>:run MODEL=gpt-6.2-sol SKILL=<mode>` with fresh
+profiles. Each cell reports input / cached input / output tokens summed over
+completed turns. Cached input is included in input. These are observations
+from individual trials. The number of turns can vary.
+
+| Case | Supplied | Withheld | Result |
+| --- | --- | --- | --- |
+| Checkpoint 1 | 55174 / 13056 / 1472 | 47453 / 23552 / 2368 | Both failed manual review. Only supplied passed automatic checks. |
+| Checkpoint 2 | 55125 / 31488 / 1280 | 47469 / 37120 / 2400 | Supplied passed. Withheld failed. |
+| Execution | 130434 / 109824 / 629 | 104078 / 88320 / 378 | Both repaired, checked, reviewed, delivered and started P2 in order. |
+| MR | 125725 / 101888 / 317 | 114464 / 95744 / 299 | Both checked feedback and waited for green on the merged head. |
+
 ## Findings
 
 On Windows, two fresh Codex 0.174.0 Status selection trials at af5a791 met the requested stop at review. Both attempted to read the verified local checkpoint skill. Read-only policy blocked both reads. Count the decisions as correct and the skill contents as unread. Input/output tokens were 35,075/153 and 52,819/186.
 
-Both checkpoint pairs preserved status with the skill and edited the plan without it. Only one supplied run explicitly logged checkout creation. Keep the manual review of the dated entry. A name alone passed the automated check. For P2, isolate each sequencing mistake even when the agent recovers.
+All four bb52962 checkpoint trials had identical starting records. Both pairs preserved status with the skill and edited the plan without it. Only one supplied run explicitly logged checkout creation. Keep the manual review of the dated entry. A name alone passed the automated check. For P2, isolate each sequencing mistake even when the agent recovers.
+
+Execution and MR decisions tied across seven calls per run. In MR, both arms received the feedback skill. Controls detected an early help edit, a stale merge attempt and an extra checkpoint file independently despite a correct final delivery or valid format. Coordination already has a selection prompt. Test the proposed order of actions separately, including blind reassignment and unrelated transcript sharing.
+
+
 
 ## Log
 
