@@ -1,6 +1,6 @@
 ---
 name: clean-stale-worktrees
-description: Assess and remove stale local branches and worktrees. Reconcile campaigns, delivery, superseded drafts, and local changes; discard expired task artifacts and preserve unfinished source. Use for cleanup or previews.
+description: Assess and remove stale local branches, worktrees, and task-owned output. Reconcile delivery, local changes, and external build paths. For host cache maintenance, use a separate scope. Use for cleanup or previews.
 ---
 
 # Clean Stale Worktrees
@@ -19,14 +19,20 @@ sweep, use one owning chat for all checkouts that share the same Git directory.
 If another chat is already sweeping it, coordinate the handoff before removing
 anything. Task owners can still release and clean up their assigned checkouts.
 
-Start with the worktree report:
+For an output-only preview, use the campaign inventory in the
+[cleanup check](references/cleanup-check.md). For a host cache request, start
+with [host cache maintenance](references/cache-maintenance.md). If the
+worktree preview may not write anything, use read-only Git inspection with
+`git --no-optional-locks` and skip the branch-equivalence report below.
+
+For worktree and branch assessment, use the worktree report:
 
 ```sh
 uv run --script <skill-dir>/scripts/worktree_report.py --path .
 ```
 
-For a preview, leave refs untouched. Use live host reads when cached refs
-are insufficient. For authorized removal, refresh the intended target
+For a worktree preview, leave refs untouched. Use live host reads when cached
+refs are insufficient. For authorized removal, refresh the intended target
 before judging delivery and record its exact ref and commit. Use main when
 the user has not named a different destination. Local or integration merges
 do not prove delivery to remote main.
@@ -60,7 +66,8 @@ permanent, and age alone does not release it. Keep active or unresolved holds
 and honor current user keep requests. A hold stated only in a plan or
 handoff does not protect a clean checkout, because removing that checkout keeps
 its branch. Checkout layout, holds, and output locations follow
-[worktree layout](../plc-feature-start/references/worktree-layout.md).
+[worktree layout](../plc-feature-start/references/worktree-layout.md). Before
+releasing a checkout, reconcile its recorded and discovered external output.
 
 ## Remove idle clean checkouts, keep their branches
 
@@ -121,7 +128,10 @@ source check does not require keeping its build output. Inspect these locations
 for unique source and useful notes first; a directory called a cache or an
 experiment archive may contain either. Do not remove output in use or shared
 caches outside the task's scope. Verify the selected output is gone and source
-changes remain intact.
+changes remain intact. Before removing external output, follow
+[task-owned output](references/task-output.md). For cache maintenance across
+tasks, use [host cache maintenance](references/cache-maintenance.md) with
+separate removal authority.
 
 After an MR merges or a checkout closes, task receipts, raw logs, binaries,
 caches, and disposable notes may be deleted without an archive or recovery

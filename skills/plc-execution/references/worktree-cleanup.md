@@ -46,17 +46,21 @@ continue independent work.
 
 ## Before a large build
 
-Before a known large build or parallel build fan-out, check available space on
-the filesystem holding each actual output path. Where available, use the prior
-successful build's observed footprint to estimate additional space, accounting
-for concurrent builds and existing reusable output. Do not impose a fixed quota
-or add this preflight to small checks. If capacity is tight, remove previously
-released task-owned output under the existing cleanup rules, or reuse a
-compatible task-owned target after confirming ownership and no conflicting
-writers. Preserve active evidence and shared caches. If space remains
-insufficient or uncertain for the planned build, reduce fan-out or report the
-capacity blocker before launching it; do not start a duplicate build to retry
-a space failure.
+Before a heavy job, including parallel builds, check the actual mounts for
+the checkout, output, temporary and writable cache paths. For a path yet to be
+created, check its nearest existing parent. Check free bytes everywhere and
+free inodes wherever there is a finite inode limit. Where available, use a prior
+run's footprint to estimate additional capacity, accounting for concurrent
+jobs and reusable output.
+
+Unless local guidance sets other thresholds, warn at 80% used and pause at 90%
+used for either resource independently. Also pause if the job will not fit or
+an expected mount is missing or wrong. Report the limiting path and reason,
+and apply the pause to your own new heavy jobs that depend on that path.
+If helpful, reduce concurrency or reuse a compatible task-owned target with no
+conflicting writers. Recheck the mounts and capacity before starting or resuming.
+If capacity remains uncertain, report the blocker and keep the job paused.
+Diagnose a space failure before retrying, without starting a duplicate build.
 
 ## Clean output in retained checkouts
 
@@ -66,6 +70,10 @@ source check alone does not justify retaining a build cache. Check for unique
 source, useful notes, and active users before removing selected output. Keep
 only output needed for a named active check or recovery step, with its owner
 and release condition; verify source changes remain intact.
+
+When freeing capacity, remove only released task-owned output after confirming
+it is on the intended mount. Preserve shared caches and active evidence. Verify
+removal before rechecking capacity on the affected filesystem.
 
 After a check is accepted or superseded, delete its expired per-attempt output
 even if the wider campaign remains open. Reuse an immutable build only while
