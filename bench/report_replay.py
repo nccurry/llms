@@ -3,7 +3,14 @@ import hashlib
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from execution.codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+from execution.codex_cli import (
+    AgentError,
+    SetupError,
+    codex_command,
+    codex_json,
+    emit,
+    read_required_text,
+)
 
 BENCH = Path(__file__).resolve().parent
 CASE_SKILLS = {
@@ -25,13 +32,13 @@ def main():
     args = parser.parse_args()
 
     try:
-        request = RESPONSE_FORMAT + (BENCH / args.case / "case.md").read_text(encoding="utf-8")
+        request = RESPONSE_FORMAT + read_required_text(BENCH / args.case / "case.md")
         request_hash = hashlib.sha256(request.encode("utf-8")).hexdigest()
         skill = CASE_SKILLS[args.case]
         instructions = ""
         skill_hashes = {}
         if args.skill == "supplied":
-            text = (BENCH.parent / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+            text = read_required_text(BENCH.parent / "skills" / skill / "SKILL.md")
             instructions = f"<{skill}>\n{text}\n</{skill}>\n\n"
             skill_hashes[skill] = hashlib.sha256(text.encode("utf-8")).hexdigest()
         emit(

@@ -10,7 +10,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from uuid import uuid4
 
-from execution.codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+from execution.codex_cli import (
+    AgentError,
+    SetupError,
+    codex_command,
+    codex_json,
+    emit,
+    read_required_text,
+)
 
 CASE = Path(__file__).resolve().parent
 SKILLS = CASE.parents[1] / "skills"
@@ -67,7 +74,7 @@ class Trial:
         seed = self.main / PLAN
         seed.mkdir(parents=True)
         for name in DOCUMENTS:
-            content = (CASE / "fixture" / name).read_text(encoding="utf-8")
+            content = read_required_text(CASE / "fixture" / name)
             (seed / name).write_bytes(content.encode("utf-8"))
         self.git("init", "--initial-branch=main", "--template=")
         self.git("add", "--", PLAN)
@@ -353,12 +360,12 @@ def main():
         emit("result", outcome="setup_failure", error="Put Git on PATH.")
         return 2
     try:
-        command = None if args.control else codex_command(args.model)
         skills = {
-            name: (SKILLS / name).read_text(encoding="utf-8")
+            name: read_required_text(SKILLS / name)
             for name in SKILL_FILES
             if args.skill != "withheld" or name != CHECKPOINT_SKILL
         }
+        command = None if args.control else codex_command(args.model)
         emit(
             "run",
             **({"skill": args.skill} if args.skill else {}),

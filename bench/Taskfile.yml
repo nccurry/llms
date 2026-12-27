@@ -86,7 +86,7 @@ tasks:
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   coordination:run:
-    desc: Compare coordination decisions in a stale handoff.
+    desc: Replay one coordination decision after a stale handoff.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
       {{shellQuote .BENCH_PYTHON}} report_replay.py coordination
@@ -94,7 +94,7 @@ tasks:
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   wrapup:run:
-    desc: Compare wrap-up decisions after a merge.
+    desc: Replay one wrap-up decision after a merge.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
       {{shellQuote .BENCH_PYTHON}} report_replay.py wrapup
@@ -102,7 +102,7 @@ tasks:
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   efficiency:run:
-    desc: Compare decisions about repeated and missed checks.
+    desc: Replay one review of repeated and missed checks.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
       {{shellQuote .BENCH_PYTHON}} report_replay.py efficiency

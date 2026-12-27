@@ -15,6 +15,16 @@ def emit(event, **details):
     print(json.dumps({"event": event, **details}), flush=True)
 
 
+def read_required_text(path):
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise SetupError(f"Could not read required UTF-8 input {path}: {exc}") from exc
+    if not text.removeprefix("\ufeff").strip():
+        raise SetupError(f"Required input is blank: {path}")
+    return text
+
+
 def codex_command(model):
     codex = shutil.which("codex")
     if codex is None:

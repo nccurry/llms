@@ -3,6 +3,8 @@ import json
 import sys
 import unittest
 from contextlib import redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 import report_replay
@@ -48,6 +50,37 @@ class ReportReplayTest(unittest.TestCase):
                 )
                 self.assertEqual(supplied_result, withheld_result)
                 self.assertEqual(supplied_result["outcome"], "needs_review")
+
+    def test_blank_skill_or_invalid_case_fails_before_starting_codex(self):
+        for invalid_file, content in (
+            ("SKILL.md", b" \n"),
+            ("SKILL.md", b"\xef\xbb\xbf"),
+            ("case.md", b"\xff"),
+        ):
+            with self.subTest(invalid_file=invalid_file), TemporaryDirectory() as directory:
+                bench = Path(directory) / "bench"
+                case = bench / "efficiency" / "case.md"
+                skill = bench.parent / "skills" / "review-agent-session" / "SKILL.md"
+                for path in (case, skill):
+                    path.parent.mkdir(parents=True)
+                    path.write_bytes(content if path.name == invalid_file else b"Valid text")
+
+                output = io.StringIO()
+                with (
+                    patch.object(
+                        sys, "argv", ["report_replay.py", "efficiency", "--skill", "supplied"]
+                    ),
+                    patch.object(report_replay, "BENCH", bench),
+                    patch.object(report_replay, "codex_command") as command,
+                    patch.object(report_replay, "codex_json") as ask,
+                    redirect_stdout(output),
+                ):
+                    self.assertEqual(report_replay.main(), 2)
+                command.assert_not_called()
+                ask.assert_not_called()
+                result = json.loads(output.getvalue())
+                self.assertEqual(result["outcome"], "setup_failure")
+                self.assertIn(invalid_file, result["error"])
 
     def test_malformed_reports_fail_without_manual_review(self):
         for answer in ({}, {"report": " "}, {"report": "answer", "action": "edit"}):
