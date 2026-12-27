@@ -4,26 +4,27 @@ Let a user delegate several phases once, see who owns overlapping work and tell 
 
 ## Current Work
 
-- Status: Planned
+- Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-27, reviewed local `main` at `9e51fa0`
-- Next action: Compare local and upstream changes and capture the baseline in [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline).
+- Last updated: 2026-12-27, `skill-workflows` at `ce251fd`
+- Selected work: P1–P6, REQ-001 through REQ-011. Deliver to upstream `main` and verify both installations.
+- Next action: Finish the isolated discovery trials.
 - Blocker: None
 - Depends on: None
-- Current state: Plan reviewed. Implementation has not started.
+- Current state: Combined the local benchmark work and upstream cleanup rules.
 - Resume check: Run `git fetch origin` and `git log --left-right --oneline HEAD...origin/main`. Account for both lines of work before editing skills.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| None | | | |
+| Repository root | skill-workflows | @nccurry | In progress |
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline) | Establish the baseline | | Planned |
+| [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline) | Establish the baseline | | In progress |
 | [P2](IMPLEMENTATION_PLAN.md#p2-make-the-handoffs-work) | Make the handoffs work | | Planned |
 | [P3](IMPLEMENTATION_PLAN.md#p3-simplify-skill-maintenance) | Simplify skill maintenance | | Planned |
 | [P4](IMPLEMENTATION_PLAN.md#p4-test-real-requests) | Test real requests | | Planned |
