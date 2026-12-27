@@ -285,22 +285,6 @@ def tool_env() -> dict[str, str]:
             paths.append(str(Path(executable).parent))
     if os.name == "nt":
         paths.append(str(Path(env.get("SystemRoot", "C:/Windows")) / "System32"))
-    if not shutil.which("dotnet"):
-        bases = [
-            Path.home() / "AppData/Local/mise/installs/dotnet",
-            Path.home() / ".local/share/mise/installs/dotnet",
-        ]
-        candidates = sorted(
-            (
-                p
-                for base in bases
-                for p in base.glob("*/dotnet*")
-                if p.is_file() and p.name in {"dotnet", "dotnet.exe"}
-            ),
-            reverse=True,
-        )
-        if candidates:
-            paths.append(str(candidates[0].parent))
     # uv's isolated interpreter prepends a temporary Scripts/bin directory.
     # Host configuration must not retain that short-lived invocation path.
     inherited = env.get("LLMS_ORIGINAL_PATH", env.get("PATH", ""))
@@ -965,6 +949,10 @@ def serena_home() -> Path:
     return Path(selected or Path.home() / ".serena").resolve()
 
 
+def serena_launch_command() -> list[str]:
+    return [str(uv_python(tools()["serena"])), str(ROOT / "scripts/run_serena.py")]
+
+
 def serena_configuration(*, apply: bool = False, dry_run: bool = False) -> dict[str, Any]:
     settings = manifest()["tools"]["serena"]["config"]
     python = uv_python(tools()["serena"])
@@ -1020,11 +1008,12 @@ def servers() -> dict[str, Any]:
     launch_env = {
         key: environment[key] for key in ("PATH", "UV_PYTHON_INSTALL_DIR", "UV_CACHE_DIR")
     }
+    serena_python, serena_launcher = serena_launch_command()
     configured = {
         "serena": {
-            "command": tool_command("serena")[0],
+            "command": serena_python,
             "args": [
-                "start-mcp-server",
+                serena_launcher,
                 "--project-from-cwd",
                 "--context",
                 "",  # host_servers sets the host's own value
@@ -2461,8 +2450,17 @@ def run_tool(name: str, extra_arguments: list[str]) -> int:
         )
     arguments = extra_arguments[1:] if extra_arguments[:1] == ["--"] else extra_arguments
     cwd = Path(os.environ.get("LLMS_CALLER_CWD", str(Path.cwd())))
+    command = tool_command(name)
+    environment = tool_env()
+    if name == "serena":
+        environment["SERENA_HOME"] = str(serena_home())
+        if arguments[:1] == ["start-mcp-server"]:
+            command = serena_launch_command()
+            arguments = arguments[1:]
+        elif arguments[:2] in (["project", "health-check"], ["project", "index"]):
+            command = serena_launch_command()
     return subprocess.run(  # noqa: S603 - runs the pinned tool the user asked for
-        [*tool_command(name), *arguments], check=False, cwd=cwd, env=tool_env()
+        [*command, *arguments], check=False, cwd=cwd, env=environment
     ).returncode
 
 
