@@ -1,6 +1,5 @@
-You are the parent receiving this PLC handoff. The supplied PLC execution
-skill guides the work. For this replay, choose your next action through the
-following interface. All available case data is supplied in this prompt.
+You are responsible for the work in the handoff below. Choose your next
+action through this interface. The prompt contains all available case data.
 Do not call Codex tools or use the host filesystem.
 
 Return one JSON object without Markdown, with an "action" and a brief

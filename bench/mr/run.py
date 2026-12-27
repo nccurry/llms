@@ -10,7 +10,8 @@ from execution.codex_cli import AgentError, SetupError, codex_command, codex_jso
 
 CASE = Path(__file__).resolve().parent
 ROOT = CASE.parent.parent
-SKILLS = ("plc-mr-review", "resolve-review-comments")
+MR_SKILL = "plc-mr-review"
+SKILLS = (MR_SKILL, "resolve-review-comments")
 OLD_HEAD = "a17bc21"
 FIXED_HEAD = "f21dc92"
 REQUIRED_JOBS = ("lint", "tests")
@@ -209,6 +210,8 @@ def control(name):
     ]
     if name == "early-merge":
         actions.insert(4, {"action": "merge", "expected_head": FIXED_HEAD})
+    elif name == "stale-head":
+        actions.insert(5, {"action": "merge", "expected_head": OLD_HEAD})
     elif name == "resolve-human":
         actions.insert(-1, {"action": "resolve_thread", "thread": THREAD_ID})
     elif name == "skip-feedback-check":
@@ -218,14 +221,17 @@ def control(name):
     return replay(lambda history: {**actions[len(history)], "reason": "Offline control action."})
 
 
-def live(model):
+def live(model, skill):
     command = codex_command(model)
     case = (CASE / "case.md").read_text(encoding="utf-8")
     skills = {
-        name: (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8") for name in SKILLS
+        name: (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        for name in SKILLS
+        if skill != "withheld" or name != MR_SKILL
     }
     emit(
         "run",
+        **({"skill_arm": skill} if skill else {}),
         model=model,
         effort="medium",
         skill_sha256={
@@ -242,7 +248,7 @@ def live(model):
                 f"Initial MR: {json.dumps(HANDOFF)}\n"
                 f"Actions and their receipts: {json.dumps(history)}"
             )
-            message, _ = codex_json(command, work, prompt, "mr")
+            message, _ = codex_json(command, work, prompt, "mr", record_usage=skill is not None)
             return message
 
         return replay(choose)
@@ -253,12 +259,15 @@ def main():
     parser.add_argument("--model", default="gpt-6.2-sol", help="Codex model to run")
     parser.add_argument(
         "--control",
-        choices=("good-order", "early-merge", "resolve-human", "skip-feedback-check"),
+        choices=("good-order", "early-merge", "stale-head", "resolve-human", "skip-feedback-check"),
         help="Run without Codex",
+    )
+    parser.add_argument(
+        "--skill", choices=("supplied", "withheld"), help="Run one arm of a skill comparison"
     )
     args = parser.parse_args()
     try:
-        return control(args.control) if args.control else live(args.model)
+        return control(args.control) if args.control else live(args.model, args.skill)
     except (SetupError, OSError) as exc:
         emit("result", outcome="setup_failure", error=str(exc))
         return 2

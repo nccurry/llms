@@ -65,6 +65,7 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} execution/run.py
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   mr:run:
     desc: Run the MR feedback and CI benchmark with the signed-in Codex CLI.
@@ -73,6 +74,7 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} -m mr.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   checkpoint:run:
     desc: Run the checkpoint and fresh-session resume benchmark with the signed-in Codex CLI.
