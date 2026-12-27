@@ -4,35 +4,51 @@
 
 ## One change from plan to delivery
 
-Send one prompt at a time. This example uses Codex syntax.
+For a small, reproducible failure, go straight to the failing case.
 
-```text
-$debug-and-reproduce Reproduce the reload failure. Show which check catches it.
+> `$debug-and-reproduce` Reproduce the reload failure, fix it and rerun the
+> failing check. Leave the patch here for review.
 
-$plc-planning Plan config reload. Keep the old config if the new one is invalid.
+If the right behavior is still open, decide it before editing. For example,
+ask `$research-solutions` to compare replacement and rollback, recommend one
+and stop at the proposal.
 
-$sol-managed-sol-plc-execution Implement P1 and open a draft PR for my review.
-Run the checks and fix audit findings before opening it.
+### Delegate several phases
 
-$plc-mr-review Get the PR ready. Check CI and address valid review feedback.
-Leave it open for me.
+Use separate prompts as each decision comes up. These examples use Codex.
 
-$plc-wrapup $clean-stale-worktrees Merge the approved PR, verify main,
-update the plan, and remove this PLC’s finished worktrees. Keep active worktrees.
-```
+1. **Plan.** `$plc-planning` Plan config reload. Keep the old config when
+   validation fails. Put parser changes in P1 and client changes in P2.
+2. **Review.** `$review-and-fix-plc` Check the plan against our discussion.
+   Fix gaps and cut unnecessary work.
+3. **Implement.** `$monitored-sol-plc-execution` Deliver P1 on local main,
+   then open P2 as a draft PR and stop. Run checks, have each phase
+   independently reviewed and fix supported findings before delivery.
 
-For direct delivery, name the target branch and any required checks. For
-another phase, name it in a new execution prompt. Small fixes can go from a
-repro straight to a repair and a check.
+The assignment covers both phases. To change the stopping point, say
+“Stop P2 at local review. Tell the workers and leave it unpushed.”
+
+### Coordinate overlapping work
+
+> `$coordinate-workstreams` Who owns the two parser changes? Which client
+> work can go ahead while the shared test environment is busy?
+
+Expect an order of work and any ownership gaps. To send a handoff, name
+the recipient and the dependency to share. For merge order alone, ask
+`$plc-mr-review` which PR needs to land first.
 
 ## Check status or save progress
 
-| Prompt | Result |
+| What you want | What to type |
 | --- | --- |
-| `$plc-checkpoint What’s left?` | Report what passed, what’s next, and what’s blocked. Read-only. |
-| `$plc-checkpoint` | Update Current Work and the plan’s evidence. |
-| `$plc-wrapup` with a delivery request | Verify delivery and update the plan. |
-| `$clean-stale-worktrees` | Preview or remove eligible worktrees as requested. |
+| Read-only progress | `$plc-checkpoint Are we done here?` |
+| Save evidence and the next step | `$plc-checkpoint` |
+| Prepare the PR and leave it open | `$plc-mr-review Check CI and fix valid review findings. Stop before merge.` |
+| Finish the change | `$plc-wrapup Merge the approved PR and verify invalid reload on main. Close the plan when it passes.` |
+
+Wrapup includes cleanup of finished work for this change. A queued merge
+keeps the plan open. Active worktrees and local edits stay in place. Use
+`$clean-stale-worktrees` for wider housekeeping.
 
 ## Write a change plan
 
@@ -47,6 +63,13 @@ when a contract, design, delivery sequence, or shared fixture needs its own file
 Mark a phase **Verified** when its checks pass on the merged revision.
 
 ## Choose an execution model
+
+Use **monitored** to supervise a worker from the current conversation.
+Use **managed** to assign a manager and workers. Name the preset explicitly.
+Start with a worker that fits the job and is available in your client.
+Luna or Haiku can take a bounded fix. Sol or Sonnet can take a whole phase
+with clear interfaces. See the [worker profiles](../skills/plc-execution/references/worker-profiles.md)
+for assignment and review guidance.
 
 | Preset | Who runs it | Workers |
 | --- | --- | --- |
@@ -66,6 +89,6 @@ Mark a phase **Verified** when its checks pass on the merged revision.
 | “Check the plan against our discussion and fix gaps.” | [review-and-fix-plc](../skills/review-and-fix-plc/SKILL.md) |
 | “Audit this worktree and fix supported findings before the next phase.” | [audit-codebase](../skills/audit-codebase/SKILL.md) |
 | “Check the PR comments against the source and fix valid issues.” | [resolve-review-comments](../skills/resolve-review-comments/SKILL.md) |
-| “Find missed checks or repeated work in this run.” | [review-agent-session](../skills/review-agent-session/SKILL.md) |
+| “Which checks did these two sessions repeat?” | Invoke [`$review-agent-session`](../skills/review-agent-session/SKILL.md) explicitly with the two records. |
 
 [Setup and skill maintenance](setup.md) · [All skills](../skills/)

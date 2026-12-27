@@ -1,15 +1,6 @@
 # Setup reference
 
-[Back to the README](../README.md#set-up-a-computer).
-
-For first-time installation, follow [Set up a computer](../README.md#set-up-a-computer).
-This guide covers setup commands, skill maintenance, and recovery.
-
-- [How setup works](#how-setup-works)
-- [Setup commands](#setup-commands)
-- [Maintain installed skills](#maintain-installed-skills)
-- [Recover from a failed install](#recover-from-a-failed-install)
-- [Update tool versions](#update-tool-versions)
+[First install](../README.md#set-up-a-computer) · [Update skills](../README.md#update-skills) · [Read the report](#read-the-report) · [Recovery](#recover-from-a-failed-install)
 
 ## How setup works
 
@@ -27,17 +18,13 @@ leaves your shell profile, PATH, and global mise setup unchanged. uv manages Pyt
 With no arguments, bootstrap runs `deps:install`. That prepares the pinned tools and the piw
 development environment only. It does not install skills or configure agents.
 
-After the first bootstrap, you can call Task in three ways:
+Run tasks from this checkout. Where a guide says `task`, use `./bootstrap.sh`
+on Linux or macOS and `.\.tools\bin\task.cmd` on Windows after the first
+bootstrap. This avoids conflicts with a global mise. For `tools:run`,
+bootstrap remembers the caller’s project in `LLMS_CALLER_CWD`.
 
-- Keep using bootstrap with Task arguments, for example `./bootstrap.sh doctor`.
-- Add `.tools/bin` to your PATH and run `task doctor`.
-- Use a Task you already have installed, as long as it is not run through a global mise older
-  than this checkout's: that mise refuses this checkout's shims.
-
-Bootstrap records the folder you called it from in `LLMS_CALLER_CWD`, so `tools:run` works on
-that project when you call this checkout's bootstrap from somewhere else.
-
-Add `OUTPUT=json` to get reports in JSON format.
+Add `OUTPUT=json` to a skill command or doctor for a machine-readable
+report. Read stdout separately from setup diagnostics and check the exit code.
 
 ## Setup commands
 
@@ -46,7 +33,7 @@ Add `OUTPUT=json` to get reports in JSON format.
 | `install TARGET=...` | Runs `deps:install`, `tools:install`, `skills:install`, `agents:configure`, and `doctor` in order |
 | `install:dry-run TARGET=...` | Shows the tool, skill, and configuration changes without making them |
 | `deps:install`, alias `setup` | Installs pinned Task, uv, and Node, and prepares piw's development environment |
-| `deps:dev-tools` | Not part of `deps:install`. Installs the development-only tools: the hash-pinned Ruff and Pyright from `lint/requirements.txt` into `.tools/lint/`, shellcheck and PowerShell 7 pinned in `lint/mise.toml` (locked in `lint/mise.lock`), and the PowerShell modules Pester and PSScriptAnalyzer into `.tools/powershell-modules/`. Each module download is checked against the SHA-256 in `lint/powershell-modules.json` before it is unpacked. `lint:python`, `lint:shell`, `lint:powershell` and `test:powershell` need it |
+| `deps:dev-tools` | Install the pinned lint tools, PowerShell, Pester and PSScriptAnalyzer for development. Run once before `task check`. |
 | `deps:dev-tools:lock` | Regenerates `lint/requirements.txt` and `lint/mise.lock` after you edit `lint/requirements.in` or `lint/mise.toml` |
 | `lint:python` | Runs Ruff lint, Ruff format check, and Pyright on the Python outside `piw/`; `scripts/manage_agent_tools.py` also gets Ruff's complexity limit (C901, 10) and Pyright strict mode |
 | `lint:shell` | Runs shellcheck on `bootstrap.sh` |
@@ -62,64 +49,70 @@ Add `OUTPUT=json` to get reports in JSON format.
 
 ## Maintain installed skills
 
-The installer checks skill files before changing an installation. It prepares a
-copy, compares file hashes, and backs up changed skills outside the folders agents
-search for skills. If replacement fails, it restores the previous copy. Old
-`*.backup-*` folders are moved out of those search folders to prevent duplicate skills.
+For a routine update, follow the [platform commands](../README.md#update-skills).
+The default is `TARGET=all`. Use `TARGET=codex` for just Codex or substitute
+`claude`, `pi` or `opencode`. For example, `task skills:update TARGET=codex`
+installs only for Codex but changes the shared pins for future installs.
 
-Each install records the skills it installed in `.<skills folder>-installed.json`
-beside the skills folder, for example `~/.claude/.skills-installed.json`. A
-recorded skill that is no longer in this repo, such as one that was renamed, is
-moved to the backup folder on the next install. Skills from other installers are
-never moved. `RETIRED_SKILLS` in `scripts/install_skills.py` lists skills
-removed before installs were recorded.
+| Task | When to use it |
+| --- | --- |
+| `skills:list` | Find the selected skills, install folders and backup locations. |
+| `skills:dry-run` | Preview creates, changes and retirements. Installed files stay untouched. |
+| `skills:install` | Apply the checkout’s skills and pinned external versions. |
+| `doctor` | Check files, alternate copies and tool configuration after installation. |
+| `skills:fetch` | Restore the pinned external cache without changing installed skills. |
+| `skills:validate` | Check cached sources, packaging and dependencies offline. |
+| `skills:test`, `skills:check` | Run script tests, or fetch, validate and test together. |
+| `skills:update` | Install upstream external revisions and rewrite [the pins](../agent-dependencies.json). Review and commit that change separately. |
 
-Normal skill installs validate external files against the commits and checksums
-pinned in `agent-dependencies.json`. Use `skills:update` to check upstream and
-update those pins. All six Ponytail skills use this process. Tool installers
-manage their own bundled skills and integrations. Skill validation checks
-source dependencies.
-`doctor` checks installed packages and configuration. Try the skills in an agent app
-to check that they work.
+### Read the report
 
-```bash
-task skills:list
-task skills:fetch
-task skills:validate
-task skills:test
-task skills:dry-run TARGET=codex
-task skills:install TARGET=codex
-```
+**Check the source first.** On `main`, run `git fetch origin`, then
+`git status --short --branch`. Check for edits or divergence. Compare
+`git rev-parse HEAD origin/main` with the short hash in the first line,
+such as `Preview from ./skills (abc123456)`. In JSON use `checkout` for the
+installer and `skills.checkout` for doctor. If the checkout is only behind,
+`git pull --ff-only` brings it forward. Without Git metadata the revision
+is unknown.
 
-You can also use target-specific commands such as `skills:install:codex` and
-`skills:dry-run:codex`. Matching commands exist for Claude, Pi, and OpenCode.
+If you see local changes, review `git diff`, `git diff --cached` and
+untracked files. Save your work on a branch before updating main. If the
+branches diverged, inspect `git log --oneline --left-right HEAD...origin/main`
+and reconcile the commits before installing.
 
-`skills:fetch` downloads and verifies external skill sources without changing installed
-skills. `skills:validate` works offline and reports missing or invalid sources.
-`skills:check` fetches dependencies, validates skills, and runs their script tests.
-Installation prepares external dependencies before changing installed skills.
-`skills:install` and the dry runs use the commits recorded in `agent-dependencies.json`.
-`skills:update` moves external skills to upstream's latest commit and records it, which
-changes that tracked file. Fetch and validation commands also use the recorded commits,
-so checks do not advance dependency versions.
+| What you see | What to do |
+| --- | --- |
+| Missing or changed files | Inspect local edits, preview that target, install and run doctor again. |
+| Conflicting copies, even with zero updates | Compare the two paths. Preserve local changes and move the stale alternate outside skill search paths. Reinstalling leaves it in place. |
+| Missing external source | Run `skills:fetch` and retry validation. |
+| Matching skill files and a tool warning | Check the named tool separately in the [agent tools guide](agent-tools.md). |
 
-File validation checks packaging rules, not agent behavior. Maintain skill
-instructions from actual use and observed failures. Setup scripts are checked
-by `task test:tooling`. Worktree cleanup uses the agent's assessment, standard Git
-commands, and the read-only `worktree_report.py` fact report in that skill.
+Restart the affected client. In a new session ask “Which path did you load
+for `coordinate-workstreams`?” Check its file read against the target
+directory. File checks alone cannot tell you what the client loaded.
 
-The direct installer remains available through `scripts/install_skills.py`; run it with the
-uv-managed Python version. `scripts/run_install_skills.ps1` is a compatibility wrapper for an
-already available Python runtime. Use root bootstrap for first-time setup.
+### Recover from a failed install
 
-## Recover from a failed install
+The installer backs up changed skills before replacement and attempts to
+restore them if a write fails. Compare the reported backup folder with the
+actual files. A preview shows prospective paths. The install report gives
+the paths used. Preserve backups until you’ve checked the restored files.
 
-Use `OUTPUT=json` to capture the installer error. Dry-run reports show planned
-backup paths and successful install reports show which paths were used. Fix the
-reported prerequisite before retrying. A moved
-checkout needs `agents:configure` again so host launchers point to the current location. To
-restore an earlier managed skill revision, check out that reviewed revision here and rerun
-`skills:install`; retain the external backups until the restored skills are verified.
+Fix the reported error, preview, then retry. To roll back a version, run
+`skills:install` from a checkout of the known good revision. If you moved
+the tools checkout, rerun `agents:configure` there.
+
+Each target has an ownership record beside its skills folder, for example
+`~/.claude/.skills-installed.json`. Previously managed skills removed from
+this repo and known retired names move to backups on install. Legacy
+backup folders also move outside the search path. Unrelated skills stay put.
+
+### For maintainers
+
+Use `task test:tooling` for setup changes and the [benchmark guide](../bench/README.md)
+for behavior. The [Python installer](../scripts/install_skills.py) accepts
+custom paths. [The PowerShell wrapper](../scripts/run_install_skills.ps1)
+requires an existing Python runtime.
 
 ## Update tool versions
 
@@ -127,39 +120,29 @@ For native tool updates, edit `mise.toml`, then refresh `mise.lock` with this
 checkout's mise binary. `vars.mise_version` selects the bootstrap release. Keep exact
 version pins and review lockfile changes. `deps:check` reports updates without applying them.
 
-The Python lint tools are pinned in `lint/requirements.in`, and shellcheck and PowerShell in
-`lint/mise.toml`, apart from `mise.toml`, so the install tasks never download them. None of them is
-reported by `deps:check`. To change one, edit that file, then run:
+### Development tools
 
-```sh
-task deps:dev-tools:lock
-```
+| To change | Edit |
+| --- | --- |
+| Python lint tools | `lint/requirements.in` |
+| ShellCheck or PowerShell | `lint/mise.toml` |
+| Pester or PSScriptAnalyzer | Version and package SHA-256 in `lint/powershell-modules.json` |
 
-It regenerates the hashed `lint/requirements.txt` and `lint/mise.lock` (for the six platforms in
-`mise.lock`) with the same environment the other tasks use. Review the diff, then rerun
-`task deps:dev-tools` and `task lint:python`.
+For Python and mise changes, run `task deps:dev-tools:lock`. Review
+`lint/requirements.txt` and `lint/mise.lock`, then rerun
+`task deps:dev-tools` and the relevant checks. Development pins are separate
+from `deps:check`. PowerShell checks import the pinned modules by exact path.
 
-The lint-only mise tools use their own data directory, `.tools/lint-mise/data`, and read only
-`lint/mise.toml` (Task runs mise with `lint/` as the working directory and stops it at the checkout
-root). mise rebuilds every shim in a data directory it installs into, and points each one at the
-`mise` it runs from, even when the install then fails. Keeping these tools out of
-`.tools/mise/data` means `deps:dev-tools` never changes those shims.
+### Shared worktrees
 
-A worktree can share another checkout's `.tools/mise/data` through a link (at `.tools`,
-`.tools/mise` or `.tools/mise/data`). That checkout owns the shims, and a worktree's `mise`
-disappears when the worktree is removed. So `bootstrap.sh` and `deps:tools` run
-`scripts/ensure_mise_tools.sh`: when the data directory resolves to a place outside the checkout,
-it never installs. It checks with the read-only `mise ls --missing`, passes when the pinned tools
-are there, and otherwise stops and names the owning checkout, where you run
-`./bootstrap.sh deps:tools`. A checkout that owns its data directory installs as usual. (This does
-not cover `deps:dev-tools` when `.tools` itself is a link; that rebuilds only the lint tools' own
-shims in the owner's `.tools/lint-mise`.)
+On Unix, bootstrap and `deps:tools` check whether another checkout owns
+`.tools/mise/data`. A linked worktree can use existing shims. If a tool
+is missing, run `./bootstrap.sh deps:tools` in the checkout named in the
+error. Installing from a temporary worktree could leave shims pointing
+at a binary that disappears when you remove the worktree.
 
-Pester and PSScriptAnalyzer are pinned in `lint/powershell-modules.json`. To change one, set the
-new version and the SHA-256 of its `.nupkg` file from
-`https://www.powershellgallery.com/api/v2/package/<name>/<version>`, then rerun
-`task deps:dev-tools`. `lint:powershell` and `test:powershell` import the pinned copy by its exact
-path and fail if PowerShell loads a module from anywhere else.
+Lint tools use `.tools/lint-mise/data`. If you linked the entire `.tools`
+folder, run `deps:dev-tools` in its owning checkout too.
 
 ## Windows setup: what Linux checks cannot prove
 

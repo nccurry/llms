@@ -1,7 +1,9 @@
 # Checkpoint and resume benchmark
 
-Run from the repository root with Git and a signed-in Codex CLI on PATH.
-Set `BENCH_PYTHON` to a Python 3.11 or newer executable if needed.
+Run from the repository root with Git and Python 3.11 or newer on PATH.
+Set `BENCH_PYTHON` to the Python executable if needed. The
+[offline controls](#offline-controls) run without Codex. For the live replay,
+sign in to the Codex CLI and run this command.
 
 ```text
 task bench:checkpoint:run MODEL=gpt-6.2-sol

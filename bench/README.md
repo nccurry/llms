@@ -6,8 +6,10 @@ agent finds the skill itself, [test selection](#test-selection) separately.
 
 ## Replay a decision
 
-From the repo root with Task, Git and Python 3.11+ on PATH, check the scorer
-without a model first.
+From the repo root, use Git and Python 3.11+ with the following commands.
+For the repo’s copy of `task`, substitute `./bootstrap.sh` on Linux or macOS
+and `.\.tools\bin\task.cmd` on Windows after [setup](../README.md#set-up-a-computer).
+Check the scorer without a model first.
 
 ```sh
 task --exit-code bench:checkpoint:run CONTROL=good
