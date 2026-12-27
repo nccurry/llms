@@ -38,7 +38,8 @@ between supplying and withholding a skill, run the
 [checkpoint comparison](checkpoint/README.md#compare-supplied-and-withheld-instructions).
 
 The [coordination comparison](coordination/README.md) checks the proposed
-order of work after a stale handoff.
+order of work after a stale handoff. The [wrap-up comparison](wrapup/README.md)
+checks acceptance evidence and checkout release after a merge.
 
 ## Test selection
 
