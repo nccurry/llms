@@ -6,26 +6,29 @@ Find out where skills change what an agent actually does. Start with the
 
 ## Current Work
 
-- Status: Planned
+- Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-27, `main` at `b8cdbfc`
+- Last updated: 2026-12-27, `main` at `551a06f`
+- Selected work: P1–P5 (REQ-001–005), Astra-managed Sol medium. Test each step, review the combined replay changes and deliver directly to local main after strict audit and merged checks.
 - Next action: Run the checkpoint controls, then reproduce one with/without pair through Task.
 - Blocker: None
 - Depends on: None
-- Current state: The [first five cases](../../completed/workflow-benchmarks/README.md) exist. Follow-up work has not started.
+- Current state: The [first five cases](../../completed/workflow-benchmarks/README.md) exist. P1 controls and comparison setup are in progress.
 - Resume check: `task --exit-code bench:checkpoint:run CONTROL=good` exits 0.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| None | | | |
+| C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/workflow-benchmark-followup/replays | ncurry/workflow-replays | Sol | Implementation through audit |
+
+Manager owns private trial receipts in C:/Users/ncurry/Programming/github.com/nccurry/llms-wt/workflow-benchmark-followup/_output until results are checked and summarized.
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Repeat a fair comparison | @nccurry | Planned |
+| P1 | Repeat a fair comparison | @nccurry | In progress |
 | P2 | Strengthen execution, checkpoint and MR cases | @nccurry | Planned |
 | P3 | Check coordination (FIX-001) | @nccurry | Planned |
 | P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Planned |
