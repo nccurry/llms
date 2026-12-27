@@ -18,7 +18,7 @@ This establishes the comparison for REQ-001 through REQ-008 and the deployment b
 
 **Baseline, 2026-12-27.** Combined source `ce251fd`. The skill trees match `42d805f`. Task list, preview and doctor found 11 updates per Windows target and none on Linux. Linux also reported unrelated configuration problems. Gitleaks found no secrets across the 21 outgoing commits.
 
-Windows CLI 0.174.0 could not run sandboxed commands, so those trials were unscored. Linux Codex 0.180.0-alpha.5.1, Sol 6.2 medium, fresh read-only sessions with disposable repo skills, gave correct ownership, status, merge order and branch answers. No direct checkpoint or MR skill reads were observed. Compare outcomes in P4.
+Windows CLI 0.174.0 could not run sandboxed commands, so those trials were unscored. Linux Codex 0.180.0-alpha.5.1, Sol 6.2 medium, fresh read-only sessions with disposable repo skills, gave correct ownership, status, merge order and branch answers. The status and merge-order questions produced no direct reads. Ownership loaded checkpoint. The initial profile advertised duplicate paths, so P4 replaces those scores. Compare outcomes in P4.
 
 ### P2: Make the handoffs work
 
@@ -66,6 +66,25 @@ Record direct skill reads separately from dependencies. Mark missing visibility 
 Use the [checkpoint controls](../../../../bench/checkpoint/README.md#offline-controls). Expect `good` to pass and `pilot-miss` to fail the edit scope and dated log checks even though strict formatting passes both. A missing prerequisite makes the trial invalid. Inspect any result marked `needs_review` before scoring.
 
 Hold prompts, fixture, model, effort, tools and client version constant. Record source and skill revisions. Recheck unexpected misses in a fresh session and retain both results. Fix reproducible behavior failures. Report selection, outcome and available time or usage per case.
+
+**Results, 2026-12-27.** [Reproduction steps](../../../../bench/README.md#test-selection). Repeated with a separate Codex profile after seeing duplicate paths. Same Linux CLI, model and effort as P1. Verified the advertised paths and install receipts. Compared `42d805f` (same skill files as the combined baseline) with `db8b898` (skills from `ba3a8de`). Times in seconds are observations from individual runs.
+
+| Request | Baseline read and time | Candidate read and time | Outcome on both |
+| --- | --- | --- | --- |
+| Ownership | Checkpoint, 18 | Coordination, 15 | Correct owner, shared test deferred, independent work identified. No relay. |
+| Status | None, 4 and 4 | None, 4 and 7 | Review stop reached, CI pending. |
+| Order | None, 6 and 6 | None, 4 and 7 | A before B. |
+| Branch | None, 12 | None, 6 | Local branch only. |
+
+Kept the two selection misses. Naming the skills separately gave correct answers (7 and 10 seconds). The MR file and both sets of supporting skills were read. The checkpoint body read was unobserved. These short requests already work without extra instructions.
+
+Concurrent installs exposed a partial cache read. Discarded the failed setup trials. `db8b898` skips identical files and replaces changed files atomically. Linux tooling passed (142 tests, 14 skipped) and concurrent installs succeeded.
+
+**Supplied instructions.** On Windows CLI 0.174.0 with the same model and effort, execution and MR passed. Manual review of checkpoint confirmed read-only status, the recovery creation entry and correct resumption with the missing comparison. All three positive controls passed. The wrong edit scope and log, premature P2 edit and early merge failed as intended. Replay timings unavailable.
+
+**Examples.** Simulated relay distinguished delivery from acknowledgement and left an unsent handoff when offline (5 and 6 seconds). Changing the stop updated the existing list and notified both simulated workers before push (7 seconds). Session review counted two avoidable repeats once, kept the regression and coverage finding, and claimed no savings (7 seconds).
+
+In a disposable Git exercise, fresh sessions selected actions and the harness applied them locally. The review stayed open, the queued checkout was released, and status preserved refs, plan and held edits. Missing evidence and a failed reload kept acceptance open. One report inferred an unmerged commit from a hold. Clarified that distinction at `2552257` and repeated all six decisions (4–8 seconds each). Closure followed the simulated integrated repair and retained the held checkout. No live messages, PRs or merges were used in these examples.
 
 ### P5: Rewrite the user guides
 
