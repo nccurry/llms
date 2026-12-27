@@ -3,9 +3,11 @@
 import importlib.util
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +19,61 @@ setup = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(setup)
 
 CLAUDE_WITHOUT_ENVIRONMENT_STEP = setup.ADAPTERS["claude"]._replace(environment_step=None)
+
+
+class ClientRuntimeTests(unittest.TestCase):
+    def test_opencode_checks_each_managed_server_even_on_success(self):
+        reply = subprocess.CompletedProcess(
+            [], 0, "cq connected\nserena failed: private detail", ""
+        )
+        with (
+            patch.object(setup, "managed_servers", return_value={"cq": {}, "serena": {}}),
+            patch.object(subprocess, "run", return_value=reply),
+        ):
+            warning = setup.client_warnings("opencode", "client")[0]
+            self.assertIn("serena", warning)
+            self.assertNotIn("private detail", warning)
+            reply.stdout = "cq connected\nserena \x1b[90mconnected"
+            self.assertEqual(setup.client_warnings("opencode", "client"), [])
+
+    def test_database_version_mismatch(self):
+        reply = subprocess.CompletedProcess(
+            [], 1, "", "Database is not empty and has no session table"
+        )
+        with patch.object(subprocess, "run", return_value=reply):
+            self.assertIn("v2 database", setup.client_warnings("opencode", "client")[0])
+
+    def test_claude_auth_and_folder_trust_are_independent(self):
+        replies = [
+            subprocess.CompletedProcess([], 1, '{"loggedIn":false}', ""),
+            subprocess.CompletedProcess([], 0, "Not checked (folder not trusted)", ""),
+        ]
+        with patch.object(subprocess, "run", side_effect=replies):
+            warnings = setup.client_warnings("claude", "client")
+        self.assertIn("signed out", warnings[0])
+        self.assertIn("folder trust", warnings[1])
+
+    def test_pi_offline_model_discovery_and_timeout(self):
+        reply = subprocess.CompletedProcess([], 0, '{"data":{"models":[]}}', "")
+        with patch.object(subprocess, "run", return_value=reply) as run:
+            self.assertIn("/login", setup.client_warnings("pi", "client")[0])
+            self.assertIn("--offline", run.call_args.args[0])
+            run.side_effect = subprocess.TimeoutExpired("client", 20)
+            self.assertIn("failed", setup.client_warnings("pi", "client")[0])
+
+    def test_opencode_v2_keeps_explicit_protocol(self):
+        data: dict[str, Any] = {"mcp": {"serena": {"type": "local", "protocol": "custom"}}}
+        with (
+            patch.object(Path, "exists", return_value=True),
+            patch.object(setup, "read_host_json", return_value=data),
+            patch.object(setup.shutil, "which", return_value="opencode"),
+            patch.object(setup, "run", return_value="opencode v2.6.7"),
+            patch.object(setup, "write_json_config"),
+        ):
+            setup.merge_opencode_servers(
+                setup.OPENCODE, {"serena": {"command": "serena", "args": []}}
+            )
+        self.assertEqual(data["mcp"]["servers"]["serena"]["protocol"], "custom")
 
 
 class AgentSetupTests(unittest.TestCase):

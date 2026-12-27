@@ -19,6 +19,7 @@
         "url": "https://example.invalid/mcp"
       },
       "serena": {
+        "protocol": "legacy",
         "type": "local",
         "command": [
           "{TOOLS}/bin/serena",

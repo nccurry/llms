@@ -26,6 +26,24 @@ bootstrap remembers the caller’s project in `LLMS_CALLER_CWD`.
 Add `OUTPUT=json` to a skill command or doctor for a machine-readable
 report. Read stdout separately from setup diagnostics and check the exit code.
 
+## Client setup
+
+Install only the clients you plan to use. Open a new terminal and check
+each command with `--version`. Run doctor from that same terminal.
+
+| Client | First run |
+| --- | --- |
+| [Codex](https://developers.openai.com/codex/cli/) | Sign in and review the local commands in `/hooks` after setup. |
+| [Claude Code](https://code.claude.com/docs/en/setup) | Run `claude` in the checkout to sign in and review folder trust. On Windows, if `claude.exe` is in `%USERPROFILE%\.local\bin`, add that folder to your user PATH. |
+| [Pi](https://pi.dev/) | Configure a provider or use `/login` in Pi. |
+| [OpenCode](https://opencode.ai/docs/) | Match the CLI to the desktop app’s major version. A v1 CLI can report a missing session table against a v2 database. Check the version before changing any data. |
+
+For SSH, check `ssh HOST 'command -v pi; command -v opencode'` from your
+local machine. If only interactive shells find the commands, make the
+client directories available before the noninteractive return in the
+remote shell profile. Check `~/.local/bin` and `$(npm prefix -g)/bin` on
+Linux, or the prefix you chose when installing with npm.
+
 ## Setup commands
 
 | Task | What it does |
@@ -43,7 +61,7 @@ report. Read stdout separately from setup diagnostics and check the exit code.
 | `tools:run TOOL=... -- ...` | Runs a local tool with its arguments in the caller's project or worktree; `TOOL` is any tool in `agent-dependencies.json`, and an unknown name fails with the list of valid names |
 | `skills:install TARGET=...` | Installs the managed skills and the external skills they need |
 | `agents:configure TARGET=...` | Adds the tools to each agent's configuration and keeps existing settings |
-| `doctor TARGET=...` | Checks installed files, launcher settings and Codex hook trust. Lists missing clients. |
+| `doctor TARGET=...` | Checks installed files, launcher settings and the selected clients. See [runtime checks](#read-the-report). |
 | `deps:versions` | Reports the selected tool versions |
 | `deps:check` | Reports available updates without changing pins |
 
@@ -89,9 +107,15 @@ and reconcile the commits before installing.
 | Missing external source | Run `skills:fetch` and retry validation. |
 | Matching skill files and a tool warning | Check the named tool separately in the [agent tools guide](agent-tools.md). |
 
-A configuration error makes doctor exit nonzero. A missing client or a
-pending hook review appears under `warnings`, even when `healthy` is true.
-Doctor never approves hooks. If it can’t check trust, use `/hooks`.
+A configuration error makes doctor exit nonzero. Client warnings can appear
+even when `healthy` is true. Doctor checks Codex hook trust, Claude sign-in
+and Serena status, Pi’s offline model list and OpenCode’s managed MCP
+connections. These checks can start clients and servers. They send no
+model prompts and grant no trust.
+
+If OpenCode reports a Serena handshake error, run `agents:configure TARGET=opencode`
+and reload OpenCode. Setup defaults Serena to the legacy handshake on v2
+and keeps any explicit protocol you chose. Check `opencode mcp list` again.
 
 Restart the affected client. In a new session ask “Which path did you load
 for `coordinate-workstreams`?” Check its file read against the target
