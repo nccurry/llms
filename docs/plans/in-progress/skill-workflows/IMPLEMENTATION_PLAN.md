@@ -106,6 +106,8 @@ Have a reviewer unfamiliar with the edits start at the rendered README and follo
 
 Check links, anchors, diagrams, copyable commands, natural phrasing and the full public diff. Fix any step that requires the author to explain it.
 
+**Reader check, 2026-12-27.** A fresh Codex reviewer followed the rendered Markdown from the README through setup, delivery and the offline checkpoint case. It identified missing first-install preview steps, ambiguous preset changes, Task path assumptions and gaps in repair and pin guidance. Fixed these and clarified the offline prerequisites in `edc9dd6`. Checked 67 local links and anchors, both SVG descriptions and the linked tool and template guidance. This was a simulated first install. P6 exercises real updates.
+
 ### P6: Update both machines
 
 For REQ-010 and REQ-011, run `task check` on the combined change. Reuse valid P4 and P5 evidence and repeat only checks affected by later edits. Review correctness, cleanup safety, test coverage, documentation and plan alignment. Resolve all supported in-scope findings, including P3 severity.

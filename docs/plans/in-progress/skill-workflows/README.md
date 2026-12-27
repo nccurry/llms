@@ -6,12 +6,12 @@ Let a user delegate several phases once, see who owns overlapping work and tell 
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-27, `skill-workflows` at `2552257`
+- Last updated: 2026-12-27, `skill-workflows` at `edc9dd6`
 - Selected work: P1–P6, REQ-001 through REQ-011. Deliver to upstream `main` and verify both installations.
-- Next action: Follow the revised guides from the README in P5.
+- Next action: Verify the release, publish main and check all eight installations.
 - Blocker: None
 - Depends on: None
-- Current state: Compared fresh sessions and checked the handoff and review examples.
+- Current state: Skill, installer, benchmark and guide changes are ready for delivery checks.
 - Resume check: Check `git status` and the last phase entry before resuming.
 
 Where the work lives:
@@ -28,8 +28,8 @@ Where the work lives:
 | [P2](IMPLEMENTATION_PLAN.md#p2-make-the-handoffs-work) | Make the handoffs work | | Implemented, awaiting P4 |
 | [P3](IMPLEMENTATION_PLAN.md#p3-simplify-skill-maintenance) | Simplify skill maintenance | | Implemented, tested on both platforms |
 | [P4](IMPLEMENTATION_PLAN.md#p4-test-real-requests) | Test real requests | | Implemented, see P4 results |
-| [P5](IMPLEMENTATION_PLAN.md#p5-rewrite-the-user-guides) | Rewrite the user guides | | In progress |
-| [P6](IMPLEMENTATION_PLAN.md#p6-update-both-machines) | Update both machines | | Planned |
+| [P5](IMPLEMENTATION_PLAN.md#p5-rewrite-the-user-guides) | Rewrite the user guides | | Implemented, reader walkthrough complete |
+| [P6](IMPLEMENTATION_PLAN.md#p6-update-both-machines) | Update both machines | | In progress |
 
 ## Done when
 
@@ -56,3 +56,4 @@ The [design](SADD.md) explains what stays in the existing skills. The [examples]
 - 2026-12-27 Compared both hosts and implemented the handoffs. Started installer work.
 - 2026-12-27 Checked installer changes on Windows and Linux. Started benchmark comparison.
 - 2026-12-27 Fixed a cache race and clarified retention reports. Repeated affected trials.
+- 2026-12-27 Walked through the rendered guides and addressed the reader’s findings.
