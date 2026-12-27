@@ -1,0 +1,4 @@
+interface:
+  display_name: "Coordinate Workstreams"
+  short_description: "Find owners, overlaps and the next safe step"
+  default_prompt: "Use $coordinate-workstreams to find who owns these changes and what can proceed independently."

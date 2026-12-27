@@ -7,7 +7,9 @@ description: Land or explicitly drop the selected work, update its plan, and cle
 
 Close the selected work by verifying what reached its intended target,
 recording what remains, and cleaning up released task checkouts. Use the
-authorized delivery route for work that still needs to land. If the MRs
+authorized delivery route for work that still needs to land. This includes
+eligible cleanup for the selected work in the same request. Use a separate
+`clean-stale-worktrees` request for wider housekeeping. If the MRs
 have already merged, verify the outcome and finish the records and cleanup.
 
 Use `plc-checkpoint` to report progress or update a plan while work continues.
@@ -257,6 +259,10 @@ With no plan, use the handoff and report.
   failures alone do not retain build caches. Honor other agents' ownership.
 
 ## 8. Report
+
+Lead with the outcome. For example, “The PR is queued. I released its
+clean checkout. Target verification is pending.” Name any action needed
+from the user.
 
 - Route, what merged, and the merge commit(s) on `main`.
 - Checks run on the combined result, and on which commit.

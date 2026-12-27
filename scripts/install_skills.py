@@ -40,6 +40,7 @@ MANAGED_SKILLS = [
     "audit-tests",
     "clean-stale-worktrees",
     "code-quality-audit",
+    "coordinate-workstreams",
     "correctness-reliability-audit",
     "create-mr-description",
     "dead-code-audit",

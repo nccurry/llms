@@ -1,7 +1,7 @@
 interface:
   display_name: "Review Agent Session"
   short_description: "Find and prevent repeated agent workflow failures"
-  default_prompt: "Use $review-agent-session to find what caused missed checks, repeated work, or scope drift in this PLC run."
+  default_prompt: "Use $review-agent-session to review the selected sessions for missed checks, repeated work or scope drift."
 
 policy:
   allow_implicit_invocation: false

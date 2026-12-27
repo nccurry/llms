@@ -126,6 +126,9 @@
     }
   ],
   "skill_dependencies": {
+    "coordinate-workstreams": [
+      "plc-mr-review"
+    ],
     "plc-execution": [
       "clean-stale-worktrees",
       "create-mr-description"
