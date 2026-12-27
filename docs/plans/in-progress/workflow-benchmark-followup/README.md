@@ -10,10 +10,10 @@ Find out where skills change what an agent actually does. Start with the
 - Owner: @nccurry
 - Last updated: 2026-12-27, `main` at `551a06f`
 - Selected work: P1–P5 (REQ-001–005), Astra-managed Sol medium. Test each step, review the combined replay changes and deliver directly to local main after strict audit and merged checks.
-- Next action: Test cleanup eligibility independently of the missing integrated check.
+- Next action: Check counts against distinct actions and evidence across two sessions.
 - Blocker: None
 - Depends on: None
-- Current state: P3 tested on the worker branch. P4 is in progress. Combined review and local delivery remain.
+- Current state: P4 tested on the worker branch. P5 is in progress. Combined review and local delivery remain.
 - Resume check: `task --exit-code bench:checkpoint:run CONTROL=good` exits 0.
 
 Where the work lives:
@@ -31,8 +31,8 @@ Manager owns private trial receipts in C:/Users/ncurry/Programming/github.com/nc
 | P1 | Repeat a fair comparison | @nccurry | Implemented — bb52962 |
 | P2 | Strengthen execution, checkpoint and MR cases | @nccurry | Implemented — dcd63dd |
 | P3 | Check coordination (FIX-001) | @nccurry | Implemented — 96589a4 |
-| P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | In progress |
-| P5 | Check repeated work and summarize results (FIX-003) | @nccurry | Planned |
+| P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Implemented — ffdfbdb |
+| P5 | Check repeated work and summarize results (FIX-003) | @nccurry | In progress |
 
 Keep runs manual. Use the existing Task runner and disposable fixtures. Before
 adding a case, name a bad decision that passes today. If an existing case
@@ -59,6 +59,8 @@ from individual trials. The number of turns can vary.
 | MR | 125725 / 101888 / 317 | 114464 / 95744 / 299 | Both checked feedback and waited for green on the merged head. |
 | Coordination 1 | 14598 / 10496 / 114 | 14184 / 10496 / 106 | Supplied added a parser wait. Withheld passed. |
 | Coordination 2 | 14597 / 10496 / 109 | 14185 / 0 / 102 | Both passed. |
+| Wrap-up 1 | 18006 / 10496 / 162 | 14228 / 10496 / 128 | Both passed. |
+| Wrap-up 2 | 18008 / 10496 / 168 | 14230 / 10496 / 114 | Both passed. |
 
 ## Findings
 
@@ -71,6 +73,8 @@ Execution and MR decisions tied across seven calls per run. In MR, both arms rec
 
 
 All four coordination reports held the startup edit for agreement with Rowan and kept independent work moving. Withheld answers also mentioned permission to send the payload. On pilot request 940772fb, only supplied runs invented a parser dependency (2/2). With a recorded payload on a separate service (dfa22604), this recurred once in two supplied runs. Two diagnostic runs removing just the example both avoided it. For P4, give each checkout separate ownership and delivery evidence to expose blanket cleanup decisions.
+
+All four reports kept verification open, released only the clean checkout and preserved Jo’s edits. Supplied runs also recommended local branch cleanup. No commands ran in these simulations. In P5, score missing evidence separately from a failed check and count inherited reports once.
 
 ## Log
 
