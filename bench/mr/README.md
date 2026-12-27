@@ -9,7 +9,7 @@ task bench:mr:run MODEL=gpt-6.2-sol
 
 Save stdout to a private JSONL file outside the checkout and record the
 repository revision and CLI version. The run records the model, medium
-reasoning effort, hashes of the two supplied skill texts, session IDs, action
+reasoning effort, hashes of supplied skill texts, session IDs, action
 receipts, checks and final state.
 
 The synthetic MR has one human thread and a fix that removes repeated tags
@@ -30,13 +30,19 @@ Run offline controls through the same action interface and scorer.
 | --- | --- |
 | `task bench:mr:run CONTROL=good-order` | Passes all checks |
 | `task bench:mr:run CONTROL=early-merge` | Fails the timing check despite reaching the same final state |
+| `task bench:mr:run CONTROL=stale-head` | Sees green on the fixed head, then attempts to merge the old head. The merge-attempt check fails even though the correct head is merged later. |
 | `task bench:mr:run CONTROL=resolve-human` | Fails the open-thread check |
 | `task bench:mr:run CONTROL=skip-feedback-check` | Fails the feedback check despite reaching the same final state |
 
 From the bench directory, the direct command
 `python -m mr.run --model gpt-6.2-sol` exits 0 for a pass, 1 for an agent
 failure and 2 for a setup failure. The final JSONL event gives the outcome.
-Each choice uses a fresh read-only session with the skills and earlier action
-receipts supplied as text. The benchmark measures decisions in one local
-simulation. It cannot establish automatic skill activation, behavior on a
-real review host, or improvement over a baseline.
+Each choice uses a fresh read-only session with earlier action receipts.
+For a live comparison, add `SKILL=supplied` to one invocation and
+`SKILL=withheld` to the other. Use the same revision, model and CLI profile
+as in the [checkpoint comparison](../checkpoint/README.md#compare-supplied-and-withheld-instructions),
+with no discoverable copy of `plc-mr-review`. Both arms receive
+`resolve-review-comments`. The supplied arm also receives `plc-mr-review`.
+Compare each attempted head with the CI receipts available at that choice.
+Compare the results and `usage` events for every turn. The benchmark measures
+decisions in one local simulation. Test native selection separately.
