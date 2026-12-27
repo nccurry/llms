@@ -16,6 +16,10 @@ Fetch and compare the two histories. Preserve local commits and uncommitted work
 
 This establishes the comparison for REQ-001 through REQ-008 and the deployment baseline for REQ-010. P2 and P3 can then proceed independently. Coordinate changes to the installer’s skill list.
 
+**Baseline, 2026-12-27.** Combined source `ce251fd`. The skill trees match `42d805f`. Task list, preview and doctor found 11 updates per Windows target and none on Linux. Linux also reported unrelated configuration problems. Gitleaks found no secrets across the 21 outgoing commits.
+
+Windows CLI 0.174.0 could not run sandboxed commands, so those trials were unscored. Linux Codex 0.180.0-alpha.5.1, Sol 6.2 medium, fresh read-only sessions with disposable repo skills, gave correct ownership, status, merge order and branch answers. No direct checkpoint or MR skill reads were observed. Compare outcomes in P4.
+
 ### P2: Make the handoffs work
 
 Implement REQ-001 through REQ-005 following the [ownership table](SADD.md#choose-the-right-owner). Give `coordinate-workstreams` a short `SKILL.md` and matching `agents/openai.yaml`. Register it in [the installer](../../../../scripts/install_skills.py). Declare required sibling skills in [skill_dependencies](../../../../agent-dependencies.json) and verify target coverage. Keep optional tools optional.
@@ -25,6 +29,8 @@ Walk through the [three examples](FIXTURES.md). In a variation of FIX-002, chang
 Review the existing audit selection and repeat limits against FIX-003. Keep required reviews and focused verification. Change audit guidance only for a demonstrated gap. Check that an explicit request for research followed by a proposal stops before editing and that a dependency review leaves pins alone. Reuse working guidance.
 
 Run `task skills:validate` after preparing pinned sources with `task skills:fetch` if needed. Reuse the example results in P4 when the inputs still match.
+
+**Implementation, 2026-12-27.** `ba3a8de` adds coordination on all targets and updates execution, checkpoint, wrapup and session review. The existing audit rules already limit repeat reviews. Research can end at a proposal and dependency review leaves pins intact. Kept those instructions. See P4 for scenario checks.
 
 ### P3: Simplify skill maintenance
 
