@@ -42,6 +42,10 @@ Start with a matching Codex install and add a stale same-name skill in a second 
 
 Compare the preview with the resulting actions. Verify unchanged skill files stay untouched, failed writes restore prior contents and a repeat install changes no managed skill. Run `task test:tooling` on Windows and Linux. Preserve target-specific selections and existing external pins.
 
+**Checks, 2026-12-27.** `5727fb2` passed Python lint and `task test:tooling` on the same sources on Windows (155 tests, 28 skipped) and Linux (141 tests, 14 skipped). The suite covers target rules, cancellation and rollback. Windows doctor emitted parseable JSON even on exit 1.
+
+On both systems a disposable Codex install flagged a missing file and an edited support file separately. The preview matched the repair. A second install skipped all 57 while doctor still reported the stale alternate. Moving that copy outside the search path cleared the warning. Missing cache, dirty checkout and unknown revision each produced distinct guidance. Pins stayed fixed.
+
 ### P4: Test real requests
 
 Use the P1 baseline, P2 skills and P3 installation path. Extend the [existing benchmarks](../../../../bench/Taskfile.yml) only where needed for REQ-008. Keep live runs on demand. Start with the [checkpoint](../../../../bench/checkpoint/README.md), [execution](../../../../bench/execution/README.md) and [review](../../../../bench/mr/README.md) cases.

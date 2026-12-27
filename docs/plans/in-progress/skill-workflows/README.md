@@ -6,12 +6,12 @@ Let a user delegate several phases once, see who owns overlapping work and tell 
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2026-12-27, `skill-workflows` at `ba3a8de`
+- Last updated: 2026-12-27, `skill-workflows` at `5727fb2`
 - Selected work: P1–P6, REQ-001 through REQ-011. Deliver to upstream `main` and verify both installations.
-- Next action: Simplify installation and diagnose mismatches in P3.
+- Next action: Complete the P4 trials and publish the comparison recipe.
 - Blocker: None
 - Depends on: None
-- Current state: Skill changes landed on the working branch. Behavior checks continue in P4.
+- Current state: Installer and doctor checks passed on both platforms.
 - Resume check: Check `git status` and the last phase entry before resuming.
 
 Where the work lives:
@@ -26,8 +26,8 @@ Where the work lives:
 | --- | --- | --- | --- |
 | [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline) | Establish the baseline | | Implemented — compared both checkouts at `ce251fd`. |
 | [P2](IMPLEMENTATION_PLAN.md#p2-make-the-handoffs-work) | Make the handoffs work | | Implemented, awaiting P4 |
-| [P3](IMPLEMENTATION_PLAN.md#p3-simplify-skill-maintenance) | Simplify skill maintenance | | In progress |
-| [P4](IMPLEMENTATION_PLAN.md#p4-test-real-requests) | Test real requests | | Planned |
+| [P3](IMPLEMENTATION_PLAN.md#p3-simplify-skill-maintenance) | Simplify skill maintenance | | Implemented, tested on both platforms |
+| [P4](IMPLEMENTATION_PLAN.md#p4-test-real-requests) | Test real requests | | In progress |
 | [P5](IMPLEMENTATION_PLAN.md#p5-rewrite-the-user-guides) | Rewrite the user guides | | Planned |
 | [P6](IMPLEMENTATION_PLAN.md#p6-update-both-machines) | Update both machines | | Planned |
 
@@ -54,3 +54,4 @@ The [design](SADD.md) explains what stays in the existing skills. The [examples]
 - 2026-12-27 Created.
 - 2026-12-27 Reviewed the goals and tightened the checks for handoffs, unnecessary reviews, installer conflicts and safe delivery.
 - 2026-12-27 Compared both hosts and implemented the handoffs. Started installer work.
+- 2026-12-27 Checked installer changes on Windows and Linux. Started benchmark comparison.
