@@ -6,7 +6,14 @@ from inspect import getsource
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from execution.codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+from execution.codex_cli import (
+    AgentError,
+    SetupError,
+    codex_command,
+    codex_json,
+    emit,
+    read_required_text,
+)
 
 CASE = Path(__file__).resolve().parent
 ROOT = CASE.parent.parent
@@ -222,13 +229,13 @@ def control(name):
 
 
 def live(model, skill):
-    command = codex_command(model)
-    case = (CASE / "case.md").read_text(encoding="utf-8")
+    case = read_required_text(CASE / "case.md")
     skills = {
-        name: (ROOT / "skills" / name / "SKILL.md").read_text(encoding="utf-8")
+        name: read_required_text(ROOT / "skills" / name / "SKILL.md")
         for name in SKILLS
         if skill != "withheld" or name != MR_SKILL
     }
+    command = codex_command(model)
     emit(
         "run",
         **({"skill_arm": skill} if skill else {}),

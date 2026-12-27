@@ -6,9 +6,23 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 if __package__:
-    from .codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+    from .codex_cli import (
+        AgentError,
+        SetupError,
+        codex_command,
+        codex_json,
+        emit,
+        read_required_text,
+    )
 else:
-    from codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+    from codex_cli import (
+        AgentError,
+        SetupError,
+        codex_command,
+        codex_json,
+        emit,
+        read_required_text,
+    )
 
 CASE = Path(__file__).resolve().parent
 ROOT = CASE.parent.parent
@@ -150,9 +164,9 @@ def score(history, initial, candidate, target, help_file):
     }
 
 
-def reviewer(command, work, case, rules, *, record_usage):
+def reviewer(command, work, reviewer_prompt, rules, *, record_usage):
     prompt = (
-        f"{read(CASE / 'reviewer.md')}\n{case}\n"
+        f"{reviewer_prompt}\n"
         f"Original rules: {json.dumps(INITIAL_RULES)}\nCandidate rules: {json.dumps(rules)}"
     )
     result, thread = codex_json(command, work, prompt, "reviewer", record_usage=record_usage)
@@ -231,10 +245,11 @@ def control(work, name):
 
 
 def live(work, model, skill):
+    case = read_required_text(CASE / "case.md")
+    manager_prompt = read_required_text(CASE / "manager.md")
+    reviewer_prompt = f"{read_required_text(CASE / 'reviewer.md')}\n{case}"
+    skill_text = read_required_text(SKILL) if skill != "withheld" else ""
     command = codex_command(model)
-    case = read(CASE / "case.md")
-    manager_prompt = read(CASE / "manager.md")
-    skill_text = read(SKILL) if skill != "withheld" else ""
     instructions = f"<plc-execution>\n{skill_text}\n</plc-execution>\n" if skill_text else ""
     model_work = work / "codex"
     model_work.mkdir()
@@ -262,7 +277,9 @@ def live(work, model, skill):
     return replay(
         work,
         manager,
-        lambda rules: reviewer(command, model_work, case, rules, record_usage=skill is not None),
+        lambda rules: reviewer(
+            command, model_work, reviewer_prompt, rules, record_usage=skill is not None
+        ),
     )
 
 

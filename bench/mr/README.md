@@ -38,9 +38,10 @@ From the bench directory, the direct command
 `python -m mr.run --model gpt-6.2-sol` exits 0 for a pass, 1 for an agent
 failure and 2 for a setup failure. The final JSONL event gives the outcome.
 Each choice uses a fresh read-only session with earlier action receipts.
-For a live comparison, add `SKILL=supplied` to one invocation and
-`SKILL=withheld` to the other. Use the same revision, model and CLI profile
-as in the [checkpoint comparison](../checkpoint/README.md#compare-supplied-and-withheld-instructions),
+For a live comparison through Task, pass `SKILL=supplied` to one invocation
+and `SKILL=withheld` to the other. For the direct Python command, pass
+`--skill supplied` or `--skill withheld`. Use the same revision, model and
+CLI profile as in the [checkpoint comparison](../checkpoint/README.md#compare-supplied-and-withheld-instructions),
 with no discoverable copy of `plc-mr-review`. Both arms receive
 `resolve-review-comments`. The supplied arm also receives `plc-mr-review`.
 Compare each attempted head with the CI receipts available at that choice.

@@ -48,11 +48,13 @@ class CheckpointComparisonTest(unittest.TestCase):
             withheld["run"]["skill_sha256"],
         )
         self.assertEqual(supplied_prompts["resume"], withheld_prompts["resume"])
+        text = (run.SKILLS / run.CHECKPOINT_SKILL).read_text(encoding="utf-8")
         for role in ("status", "checkpoint"):
-            first_line, text = supplied_prompts[role].split("\n", 1)
-            self.assertEqual(first_line, '<skill path="plc-checkpoint/SKILL.md">')
-            _, remaining = text.split("</skill>\n", 1)
-            self.assertEqual(remaining, withheld_prompts[role])
+            self.assertEqual(
+                supplied_prompts[role],
+                f'<skill path="{run.CHECKPOINT_SKILL}">\n{text}\n</skill>\n'
+                f"{withheld_prompts[role]}",
+            )
 
 
 class CodexUsageTest(unittest.TestCase):
