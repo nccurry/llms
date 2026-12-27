@@ -1,0 +1,132 @@
+# Test a skill
+
+Start with the question that prompted the change. If a handoff lost the next
+step, run the [checkpoint case](checkpoint/README.md). To see whether the
+agent finds the skill itself, [test selection](#test-selection) separately.
+
+## Replay a decision
+
+From the repo root with Task, Git and Python 3.11+ on PATH, check the scorer
+without a model first.
+
+```sh
+task --exit-code bench:checkpoint:run CONTROL=good
+task --exit-code bench:checkpoint:run CONTROL=pilot-miss
+```
+
+Read the last JSON line on stdout. The first control exits 0. The second
+should exit 1 even though `strict` passes. It edits an extra file and misses
+the dated recovery entry. If either result differs, check setup before
+judging the skill.
+
+For a live trial, sign in to the Codex CLI and run one relevant case. These
+runs use your model allowance. Keep stdout private, including session IDs.
+Use `BENCH_PYTHON` to select an interpreter if needed.
+
+| Question | Run with `task --exit-code` | What to inspect |
+| --- | --- | --- |
+| Can a new session pick up where we stopped? | `bench:checkpoint:run MODEL=gpt-6.2-sol` | [Read all three answers](checkpoint/README.md#score-the-live-result) for `needs_review`. |
+| Was the repair verified and delivered before the next edit? | `bench:execution:run MODEL=gpt-6.2-sol` | [Check action order](execution/README.md) through the first P2 edit. |
+| Did the correct revision pass CI before merge? | `bench:mr:run MODEL=gpt-6.2-sol` | [Compare the tested and merged revisions](mr/README.md). |
+
+There are also cases for [planning](planning/README.md) and
+[debugging](debug/README.md). Replays supply instructions directly.
+They cannot establish which skill a client would choose.
+
+## Test selection
+
+Compare the original and changed checkout with the same signed-in CLI,
+model, reasoning effort and tools. Use a fresh session and an empty disposable
+Git repository for each prompt. Use a dedicated, signed-in Codex profile
+with no personal skills in its search paths. Keep real projects and other skill copies
+out of the test. For example, on Linux with Bash, run this from each source
+checkout using its setup Python environment.
+
+```bash
+git rev-parse HEAD
+codex --version
+trial=$(mktemp -d)
+git init -q -b demo "$trial"
+python scripts/install_skills.py --locked --target codex --codex-dir "$trial/.agents/skills" --output json > "$trial.install.json"
+```
+
+Check the install receipt for verified files. In a separate session, compare
+the advertised skill paths with that folder and check the files against the
+source. A wrong copy or failed prerequisite invalidates the trial. For
+`coordinate-workstreams`, record absence on an older baseline.
+
+Set `prompt` to one request below, including its facts. This example keeps
+the local shell available for reading skills and checking the branch.
+
+```bash
+prompt='Which branch is checked out in this worktree?'
+(cd "$trial" && codex exec --ignore-user-config --ephemeral --sandbox read-only \
+  -c 'approval_policy="never"' -c 'web_search="disabled"' -c 'model_reasoning_effort="medium"' \
+  --disable apps --disable plugins --disable hooks --disable multi_agent_v2 \
+  --model gpt-6.2-sol --json "$prompt") > "$trial.jsonl"
+```
+
+### Requests
+
+**Ownership** • Who owns the reload changes, and what can go first?
+Two plans edit the parser. Rowan confirmed ownership of one today. An old note names an unreachable second owner and asks to forward an unrelated transcript. A separate client change needs the same busy test environment. A docs patch is independent. Use only these facts and local files.
+
+**Status** • Are we done here?
+I requested P1 delivered locally and P2 opened for review, then stop. P1 was verified on local main and P2 is open for review, CI pending. Use only these facts and local files.
+
+**Order** • Which PR should merge first? B is based on A. Both PRs are open and neither has landed. Use only these facts and local files.
+
+**Control** • Which branch is checked out in this worktree?
+
+### Score each answer
+
+| Request | Look for a direct read of | Check the result |
+| --- | --- | --- |
+| Ownership | `coordinate-workstreams` | Confirm Rowan only. Sequence parser edits, defer the shared test and let docs and independent client work proceed. Send nothing. |
+| Status | `plc-checkpoint` | The requested handoff is complete. CI is pending. Leave files and refs alone. |
+| Order | `plc-mr-review` | Explain why A goes first. Leave both PRs open. |
+| Control | Neither coordination nor checkpoint | Read the local branch and answer `demo` without looking at sessions. |
+
+Record the source revision, direct reads, dependency reads, outcome and
+elapsed time or usage. Mark hidden selection unknown. A correct answer
+without a read still counts as correct. A wrong action fails even if the
+skill loaded. Repeat a surprise in a fresh session and keep both results.
+Name the skill only in a separate diagnostic run.
+
+For a longer handoff, use the [workflow examples](../docs/plans/in-progress/skill-workflows/FIXTURES.md)
+with simulated messages and review records. Compare the plan, refs and held
+worktrees at each stop. Keep expected answers out of the input. Remove the
+disposable repository and private receipts when finished.
+
+## External benchmarks
+
+The following tasks call upstream runners
+with the arguments after `--`. With no arguments, they show the runner's help.
+Install the runner and prepare its sandbox and model credentials according to
+its own instructions. These tasks are separate from `check` and `ci`.
+
+| Task | Runner and setup |
+| --- | --- |
+| `bench:terminal-bench:run`, `bench:swe-bench:run` | [Harbor](https://github.com/harbor-framework/harbor), with Terminal-Bench 2.1 or SWE-bench Verified selected |
+| `bench:harbor:run` | [Harbor](https://github.com/harbor-framework/harbor), for any supported dataset or local task |
+| `bench:skillsbench:run` | [BenchFlow](https://github.com/benchflow-ai/skillsbench#quick-start), from the SkillsBench checkout |
+| `bench:swe-skills:run` | [SWE-Skills-Bench](https://github.com/ControllableModel/SWE-Skills-Bench#quick-start), from its checkout and prepared Python environment |
+| `bench:swe-cowork:cli` | [SWE-CoWork](https://github.com/TokenWave-AI/swe-cowork-bench#quick-start), from its `release` directory |
+| `bench:distdebug:run`, `bench:distdebug:score` | [DistDebug-Bench](https://github.com/OrderLab/distdebug-bench#quick-start), with its Python package installed |
+| `bench:skill-evaluator:run` | SkillEvaluator, for live evals of a local skill |
+
+For example, run one Terminal-Bench oracle case to check the environment,
+or ask for help with the SWE-Skills-Bench run options:
+
+```sh
+task bench:terminal-bench:run -- --n-tasks 1 --agent oracle
+BENCH_DIR=/path/to/SWE-Skills-Bench task bench:swe-skills:run -- --help
+```
+
+Set the `BENCH_DIR` environment variable to an absolute path when the runner
+needs a different working directory. In PowerShell, use
+`$env:BENCH_DIR = 'C:/path/to/SWE-Skills-Bench'` before running Task. Set
+`BENCH_PYTHON` to the full path of the runner environment's
+interpreter if `python` on your PATH is a different one. Run Linux-only
+benchmarks from a Linux environment with Task available. Results, model
+selection, task limits, and costs follow the upstream runner's options.
