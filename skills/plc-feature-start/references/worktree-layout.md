@@ -11,13 +11,11 @@ Use the repository's AGENTS.md "Worktrees" section when it exists. Otherwise:
 <primary-worktree-parent>/<repo-name>-wt/<campaign>/<checkout>
 ```
 
-- `<campaign>` groups related work: a PLC ID such as `l52`, a ticket ID, or the
-  feature slug for standalone work.
+- `<campaign>` identifies related work by its plan, ticket, or feature.
 - `<checkout>` names its role: a short task name, `integration`, or
   `review-<short-commit>`.
-- Create every checkout, review copy, and untracked output for the campaign
-  under its campaign folder. Do not create new sibling folders next to the
-  primary checkout.
+- Create checkouts, review copies, and untracked task output under the
+  campaign folder by default. Record output a tool or repository puts elsewhere.
 - Never reuse a folder for a different branch. Create a new checkout instead.
 
 ## Where evidence and output go
@@ -30,10 +28,35 @@ commit evidence; others keep plans and their records in another repository.
 - Evidence the repository tracks goes to its documented in-repo location.
 - Untracked bulky output (logs, captures, builds, staging copies) stays in the
   checkout's ignored build folder, or in `<campaign>/_output/` when it must
-  outlive one checkout. It is deleted with the campaign.
+  outlive one checkout. Reconcile it when the campaign closes.
 - Do not create "retained", "preserved", "archive", or evidence folders outside
   the campaign folder, and do not move expired output somewhere else instead
   of deleting it.
+
+### Record output outside the checkout
+
+When a build or tool creates reusable or bulky output outside the checkout,
+record it in the existing Current Work block, work list, or handoff. Update
+that entry when settings or paths change. Capture:
+
+- The campaign, exact checkout path, Git registration and source revision.
+  Include the workspace path if it differs from the checkout.
+- The output's exact canonical path, filesystem and mount. Record the
+  directory identity when available, such as device and inode.
+- The owner, tool and version, purpose, known consumers and release condition.
+  Classify the path as task-owned, shared, required for offline use, or unknown.
+- The original binary or wrapper, effective startup options, and the config
+  and environment settings that determine the output path. Refer to protected
+  settings by location; do not record secrets.
+
+For Bazel, capture the actual `output_base` during the normal build workflow.
+Read it from the workflow's own output or query `bazel info output_base` with
+the same binary, workspace and startup settings during that workflow. Record
+explicit overrides and the settings that affect default resolution. Do not
+guess from a cache path or start a build server to discover old output during
+cleanup. If the tool cannot confirm the base, record it as unknown and name
+the next check. Follow [task-owned output](../../clean-stale-worktrees/references/task-output.md)
+when releasing the checkout.
 
 ## Holds
 

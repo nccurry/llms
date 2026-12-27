@@ -8,5 +8,5 @@
 - Follow the [setup guide](docs/setup.md) for the pinned tools. Keep dependency
   updates explicit and generated output under ignored directories.
 - Confirm the active checkout before editing. See [worktrees](docs/worktrees.md)
-  for report locations and worker settings.
+  for output ownership, reports and worker settings.
 - See the [docs index](docs/README.md) for script conventions and test guidance.
