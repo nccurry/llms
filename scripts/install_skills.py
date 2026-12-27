@@ -21,6 +21,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections import deque
@@ -460,7 +461,24 @@ def pinned_external_errors(path: Path, spec: dict[str, Any]) -> list[str]:
 
 
 def download_pinned(url: str, expected_hash: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=30) as response:  # noqa: S310 - manifest URLs are checked to be https
+    try:
+        response = urllib.request.urlopen(url, timeout=30)  # noqa: S310 - validated HTTPS manifest
+    except urllib.error.HTTPError as error:
+        # GitHub's raw CDN and Contents API can fail independently.
+        pinned = re.fullmatch(
+            r"https://raw\.githubusercontent\.com/([\w.-]+/[\w.-]+)/([0-9a-f]{40})/([\w./-]+)",
+            url,
+        )
+        if error.code not in {502, 503, 504} or not pinned:
+            raise
+        error.close()
+        repo, commit, path = pinned.groups()
+        request = urllib.request.Request(
+            f"https://api.github.com/repos/{repo}/contents/{path}?ref={commit}",
+            headers={"Accept": "application/vnd.github.raw+json"},
+        )
+        response = urllib.request.urlopen(request, timeout=30)  # noqa: S310 - fixed HTTPS host
+    with response:
         data = response.read(MAX_EXTERNAL_DOWNLOAD_BYTES + 1)
     if len(data) > MAX_EXTERNAL_DOWNLOAD_BYTES:
         raise ValueError("external skill download exceeds 2 MB")

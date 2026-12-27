@@ -74,6 +74,25 @@ class ExternalRefreshTests(unittest.TestCase):
             self.assertEqual(item["sha256"], installer.hashlib.sha256(b"upstream").hexdigest())
         self.assertEqual(original, self.manifest())
 
+    def test_raw_service_outage_uses_same_commit_and_still_checks_the_bytes(self):
+        url = self.manifest()["external_skills"][0]["url"]
+        digest = installer.hashlib.sha256(b"expected").hexdigest()
+        for payload in (b"expected", b"unexpected"):
+            error = installer.urllib.error.HTTPError(url, 503, "busy", {}, None)
+            with patch.object(
+                installer.urllib.request, "urlopen", side_effect=[error, io.BytesIO(payload)]
+            ) as download:
+                if payload == b"expected":
+                    self.assertEqual(installer.download_pinned(url, digest), payload)
+                else:
+                    with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                        installer.download_pinned(url, digest)
+                self.assertEqual(
+                    download.call_args.args[0].full_url,
+                    "https://api.github.com/repos/example/skills/contents/skills/one/SKILL.md?ref="
+                    + "a" * 40,
+                )
+
     def test_failed_download_keeps_the_original_pins(self):
         original = self.manifest()
         with (
