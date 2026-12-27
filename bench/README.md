@@ -95,7 +95,7 @@ without a read still counts as correct. A wrong action fails even if the
 skill loaded. Repeat a surprise in a fresh session and keep both results.
 Name the skill only in a separate diagnostic run.
 
-For a longer handoff, use the [workflow examples](../docs/plans/in-progress/skill-workflows/FIXTURES.md)
+For a longer handoff, use the [workflow examples](../docs/plans/completed/skill-workflows/FIXTURES.md)
 with simulated messages and review records. Compare the plan, refs and held
 worktrees at each stop. Keep expected answers out of the input. Remove the
 disposable repository and private receipts when finished.

@@ -4,32 +4,34 @@ Let a user delegate several phases once, see who owns overlapping work and tell 
 
 ## Current Work
 
-- Status: In progress
+Historical record as of 2b9fa73; the code is the current truth.
+
+- Status: Complete
 - Owner: @nccurry
-- Last updated: 2026-12-27, `skill-workflows` at `edc9dd6`
+- Last updated: 2026-12-27, `main` at `2b9fa73`
 - Selected work: P1–P6, REQ-001 through REQ-011. Deliver to upstream `main` and verify both installations.
-- Next action: Verify the release, publish main and check all eight installations.
+- Next action: None
 - Blocker: None
 - Depends on: None
-- Current state: Skill, installer, benchmark and guide changes are ready for delivery checks.
-- Resume check: Check `git status` and the last phase entry before resuming.
+- Current state: Published on main. Both systems match the same skill tree and pins.
+- Resume check: None
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| Repository root | skill-workflows | @nccurry | In progress |
+| Repository root | main | @nccurry | Delivered |
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline) | Establish the baseline | | Implemented — compared both checkouts at `ce251fd`. |
-| [P2](IMPLEMENTATION_PLAN.md#p2-make-the-handoffs-work) | Make the handoffs work | | Implemented, awaiting P4 |
-| [P3](IMPLEMENTATION_PLAN.md#p3-simplify-skill-maintenance) | Simplify skill maintenance | | Implemented, tested on both platforms |
-| [P4](IMPLEMENTATION_PLAN.md#p4-test-real-requests) | Test real requests | | Implemented, see P4 results |
-| [P5](IMPLEMENTATION_PLAN.md#p5-rewrite-the-user-guides) | Rewrite the user guides | | Implemented, reader walkthrough complete |
-| [P6](IMPLEMENTATION_PLAN.md#p6-update-both-machines) | Update both machines | | In progress |
+| [P1](IMPLEMENTATION_PLAN.md#p1-establish-the-baseline) | Establish the baseline | | Verified — history and both baselines reconciled at `2b9fa73`. |
+| [P2](IMPLEMENTATION_PLAN.md#p2-make-the-handoffs-work) | Make the handoffs work | | Verified — 66 skills validated and handoffs checked at `2b9fa73`. |
+| [P3](IMPLEMENTATION_PLAN.md#p3-simplify-skill-maintenance) | Simplify skill maintenance | | Verified — previews matched installs on both systems at `2b9fa73`. |
+| [P4](IMPLEMENTATION_PLAN.md#p4-test-real-requests) | Test real requests | | Verified — controls and replay evidence reviewed at `2b9fa73`. |
+| [P5](IMPLEMENTATION_PLAN.md#p5-rewrite-the-user-guides) | Rewrite the user guides | | Verified — walkthrough and links checked at `2b9fa73`. |
+| [P6](IMPLEMENTATION_PLAN.md#p6-update-both-machines) | Update both machines | | Verified — eight targets and two Codex clients checked at `2b9fa73`. |
 
 ## Done when
 
@@ -57,3 +59,4 @@ The [design](SADD.md) explains what stays in the existing skills. The [examples]
 - 2026-12-27 Checked installer changes on Windows and Linux. Started benchmark comparison.
 - 2026-12-27 Fixed a cache race and clarified retention reports. Repeated affected trials.
 - 2026-12-27 Walked through the rendered guides and addressed the reader’s findings.
+- 2026-12-27 Published `2b9fa73`, fast-forwarded both checkouts and verified all managed skills. Removed the merged working branch.
