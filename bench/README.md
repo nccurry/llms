@@ -33,7 +33,9 @@ Use `BENCH_PYTHON` to select an interpreter if needed.
 
 There are also cases for [planning](planning/README.md) and
 [debugging](debug/README.md). Replays supply instructions directly.
-They cannot establish which skill a client would choose.
+They cannot establish which skill a client would choose. To measure the difference
+between supplying and withholding a skill, run the
+[checkpoint comparison](checkpoint/README.md#compare-supplied-and-withheld-instructions).
 
 ## Test selection
 
