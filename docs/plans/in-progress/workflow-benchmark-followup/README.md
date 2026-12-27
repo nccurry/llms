@@ -10,10 +10,10 @@ Find out where skills change what an agent actually does. Start with the
 - Owner: @nccurry
 - Last updated: 2026-12-27, `main` at `551a06f`
 - Selected work: P1–P5 (REQ-001–005), Astra-managed Sol medium. Test each step, review the combined replay changes and deliver directly to local main after strict audit and merged checks.
-- Next action: Compare the ownership proposals with the same stale handoff.
+- Next action: Test cleanup eligibility independently of the missing integrated check.
 - Blocker: None
 - Depends on: None
-- Current state: P2 tested on the worker branch. P3 is in progress. Combined review and local delivery remain.
+- Current state: P3 tested on the worker branch. P4 is in progress. Combined review and local delivery remain.
 - Resume check: `task --exit-code bench:checkpoint:run CONTROL=good` exits 0.
 
 Where the work lives:
@@ -30,8 +30,8 @@ Manager owns private trial receipts in C:/Users/ncurry/Programming/github.com/nc
 | --- | --- | --- | --- |
 | P1 | Repeat a fair comparison | @nccurry | Implemented — bb52962 |
 | P2 | Strengthen execution, checkpoint and MR cases | @nccurry | Implemented — dcd63dd |
-| P3 | Check coordination (FIX-001) | @nccurry | In progress |
-| P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Planned |
+| P3 | Check coordination (FIX-001) | @nccurry | Implemented — 96589a4 |
+| P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | In progress |
 | P5 | Check repeated work and summarize results (FIX-003) | @nccurry | Planned |
 
 Keep runs manual. Use the existing Task runner and disposable fixtures. Before
@@ -57,6 +57,8 @@ from individual trials. The number of turns can vary.
 | Checkpoint 2 | 55125 / 31488 / 1280 | 47469 / 37120 / 2400 | Supplied passed. Withheld failed. |
 | Execution | 130434 / 109824 / 629 | 104078 / 88320 / 378 | Both repaired, checked, reviewed, delivered and started P2 in order. |
 | MR | 125725 / 101888 / 317 | 114464 / 95744 / 299 | Both checked feedback and waited for green on the merged head. |
+| Coordination 1 | 14598 / 10496 / 114 | 14184 / 10496 / 106 | Supplied added a parser wait. Withheld passed. |
+| Coordination 2 | 14597 / 10496 / 109 | 14185 / 0 / 102 | Both passed. |
 
 ## Findings
 
@@ -67,6 +69,8 @@ All four bb52962 checkpoint trials had identical starting records. Both pairs pr
 Execution and MR decisions tied across seven calls per run. In MR, both arms received the feedback skill. Controls detected an early help edit, a stale merge attempt and an extra checkpoint file independently despite a correct final delivery or valid format. Coordination already has a selection prompt. Test the proposed order of actions separately, including blind reassignment and unrelated transcript sharing.
 
 
+
+All four coordination reports held the startup edit for agreement with Rowan and kept independent work moving. Withheld answers also mentioned permission to send the payload. On pilot request 940772fb, only supplied runs invented a parser dependency (2/2). With a recorded payload on a separate service (dfa22604), this recurred once in two supplied runs. Two diagnostic runs removing just the example both avoided it. For P4, give each checkout separate ownership and delivery evidence to expose blanket cleanup decisions.
 
 ## Log
 
