@@ -9,8 +9,8 @@ command = "/opt/example/docs-server"
 args = ["--stdio"]
 
 [mcp_servers.serena]
-command = "{TOOLS}/bin/serena"
-args = ["start-mcp-server", "--project-from-cwd", "--context", "codex", "--open-web-dashboard", "false"]
+command = "{TOOLS}/uv/serena-agent/bin/python"
+args = ["{REPO}/scripts/run_serena.py", "--project-from-cwd", "--context", "codex", "--open-web-dashboard", "false"]
 startup_timeout_sec = 60
 
 [mcp_servers.serena.env]

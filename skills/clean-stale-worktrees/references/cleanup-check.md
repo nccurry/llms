@@ -58,7 +58,9 @@ shared cache inventory.
    (including ignored files), active users, and access failures. Release
    satisfied task-owned holds and remove eligible checkouts. Before removing a
    checkout, follow [task-owned output](task-output.md) for output it may need
-   to clean while present. Decide branch deletion separately. With cleanup
+   to clean while present. For Serena registrations and GitNexus indexes,
+   follow the [agent tool cleanup steps](code-intelligence.md) before
+   removing the directory. Decide branch deletion separately. With cleanup
    authorized, recheck candidate files before removing them. Remove only verified superseded files, files
    explicitly dropped by the owner, and any packet directory now empty.
    Preserve unique content until it is carried forward or explicitly dropped.
