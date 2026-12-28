@@ -4,6 +4,11 @@ vars:
   PRODUCT: sample
   MISE: './.tools/bin/mise{{exeExt}}'
   PWSH: '{{.MISE}} exec -- pwsh -NoProfile -NonInteractive -File'
+  WORK: >-
+    {{.MISE}} exec --{{if not (or (eq (lower (env "CI")) "true") (eq (env "CI") "1"))}}
+    pwsh -NoProfile -NonInteractive -CommandWithArgs
+    './scripts/Invoke-Background.ps1 -Run; exit $LASTEXITCODE' --{{end}}
+  WORK_PS: '{{.WORK}} pwsh -NoProfile -NonInteractive -File'
   BINARY: './artifacts/bin/{{.PRODUCT}}{{exeExt}}'
 
 env:
@@ -42,30 +47,30 @@ tasks:
     desc: Restore the recorded Go dependencies
     cmds:
       - task: deps:check
-      - '{{.MISE}} exec -- go mod download'
+      - '{{.WORK}} go mod download'
 
   deps:check:
     desc: Check tool and Go dependency locks without writing
     cmds:
       - task: sdk
       - '{{.MISE}} lock --check'
-      - '{{.PWSH}} scripts/Test-GoDependencies.ps1'
+      - '{{.WORK_PS}} scripts/Test-GoDependencies.ps1'
 
   format:
     desc: Format Go, Bash and PowerShell source
     cmds:
       - task: sdk
-      - '{{.MISE}} exec -- golangci-lint fmt'
+      - '{{.WORK}} golangci-lint fmt'
       - '{{.MISE}} exec -- shfmt -i 2 -w bootstrap.sh scripts/*.sh'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format'
 
   format:check:
     desc: Check formatting without writing
     cmds:
       - task: sdk
-      - '{{.MISE}} exec -- golangci-lint fmt --diff'
+      - '{{.WORK}} golangci-lint fmt --diff'
       - '{{.MISE}} exec -- shfmt -i 2 -d bootstrap.sh scripts/*.sh'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format-check'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format-check'
 
   lint:
     desc: Check Go, shell scripts and the GitHub workflow
@@ -75,10 +80,10 @@ tasks:
       - task: sdk
       - task: workers
       - '{{.MISE}} exec -- golangci-lint config verify'
-      - '{{.MISE}} exec -- golangci-lint run --concurrency "$STARTER_BUILD_JOBS" --build-tags e2e ./...'
+      - '{{.WORK}} golangci-lint run --concurrency "$STARTER_BUILD_JOBS" --build-tags e2e ./...'
       - '{{.MISE}} exec -- shellcheck bootstrap.sh scripts/*.sh'
       - '{{.MISE}} exec -- actionlint .github/workflows/check.yml'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode lint'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode lint'
 
   build:
     desc: Build the sample executable
@@ -88,7 +93,7 @@ tasks:
       - task: sdk
       - task: workers
       - 'mkdir -p artifacts/bin'
-      - '{{.MISE}} exec -- go build -p "$STARTER_BUILD_JOBS" -trimpath -mod=readonly -buildvcs=false -o "{{.BINARY}}" ./cmd/{{.PRODUCT}}'
+      - '{{.WORK}} go build -p "$STARTER_BUILD_JOBS" -trimpath -mod=readonly -buildvcs=false -o "{{.BINARY}}" ./cmd/{{.PRODUCT}}'
 
   run:
     desc: Build and run the sample with arguments after --
@@ -101,7 +106,7 @@ tasks:
     cmds:
       - task: sdk
       - task: workers
-      - '{{.PWSH}} scripts/Test-Go.ps1 -Suite unit'
+      - '{{.WORK_PS}} scripts/Test-Go.ps1 -Suite unit'
 
   docs:check:
     desc: Check local docs links and Task command references
@@ -118,6 +123,14 @@ tasks:
       - task: build
       - task: test
       - task: docs:check
+
+  test:adhoc:
+    desc: Run a background check (pass the executable and arguments after --)
+    preconditions:
+      - sh: 'test {{len .CLI_ARGS_LIST}} -gt 0'
+        msg: Pass an executable after --.
+    cmds:
+      - '{{.WORK}}{{range .CLI_ARGS_LIST}} {{shellQuote .}}{{end}}'
 
   test:e2e:
     desc: Build and exercise the sample in an isolated process
@@ -142,7 +155,7 @@ tasks:
     desc: Scan Go dependencies with the live vulnerability database
     cmds:
       - task: sdk
-      - '{{.PWSH}} scripts/Invoke-GoAudit.ps1'
+      - '{{.WORK_PS}} scripts/Invoke-GoAudit.ps1'
 
   sdk:
     internal: true
@@ -161,4 +174,4 @@ tasks:
   test:product:
     internal: true
     cmds:
-      - '{{.PWSH}} scripts/Test-Go.ps1 -Suite e2e -Binary "{{.BINARY}}"'
+      - '{{.WORK_PS}} scripts/Test-Go.ps1 -Suite e2e -Binary "{{.BINARY}}"'

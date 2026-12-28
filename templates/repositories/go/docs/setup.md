@@ -4,8 +4,8 @@
 
 - On Linux x64, use glibc 2.39 or newer for the pinned Lychee binary. The
   devcontainer uses Debian trixie. Install Bash, Git, curl, GNU core utilities,
-  GCC and libc development headers for the Go race check, and PowerShell's
-  runtime libraries, including ICU and OpenSSL.
+  util-linux, GCC and libc development headers for the Go race check, and
+  PowerShell's runtime libraries, including ICU and OpenSSL.
 - On Windows x64, use Git, `curl.exe` and either Windows PowerShell 5.1 or
   PowerShell 7 to start bootstrap. The pins include a native Windows Lychee
   binary.

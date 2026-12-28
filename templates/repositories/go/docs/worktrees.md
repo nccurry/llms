@@ -37,7 +37,7 @@ Go's build cache and downloaded modules can be reused across checkouts. Set
 effective locations. Leave the shared caches available when cleaning one
 checkout.
 
-Task builds the executable under `artifacts/bin/`. Save any test or benchmark
+`task build` writes the executable under `artifacts/bin/`. Save any test or benchmark
 reports you still need from `artifacts/test/`, `artifacts/e2e/` and
 `artifacts/bench/` before clearing generated output.
 
@@ -53,6 +53,17 @@ command-line values take precedence, then environment values, then repository
 defaults. Use positive integers. Run `task doctor` with the same overrides to
 see the effective limits.
 
-For sustained background work, try smaller worker limits first. If you need to
-adjust process priority or CPU affinity further, apply it locally to the process
-tree. Keep those settings out of CI, interactive launches and benchmark runs.
+## Local background work
+
+On Windows and Linux, Task lowers the priority of builds, tests and lint
+and uses the first two thirds of the available CPU IDs, rounded down to
+at least one. Copies with the same inherited CPU set share those CPUs.
+The OS divides time between processes. Tool worker limits still apply.
+
+Run `task doctor` to see the policy. For a one-off automated check, use
+`task test:adhoc -- git status --short`. Pass the executable and arguments
+after `--`. Run other tasks directly to avoid applying limits twice.
+
+`task run` builds with the local CPU limits, then launches the application
+without those limits. Benchmarks and CI (`CI=true` or `CI=1`) keep their existing
+settings. Running `task ci` locally still applies the local policy.

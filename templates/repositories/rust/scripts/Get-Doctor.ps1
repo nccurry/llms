@@ -17,6 +17,8 @@ $root = Split-Path -Parent $PSScriptRoot
 "Rust toolchains: $env:RUSTUP_HOME"
 "Workers: BUILD_JOBS=$env:STARTER_BUILD_JOBS TEST_THREADS=$env:STARTER_TEST_THREADS"
 
+& "$PSScriptRoot/Invoke-Background.ps1"
+
 $missing = @()
 if (Get-Command git -CommandType Application -ErrorAction SilentlyContinue) {
     $insideWorkTree, $gitPrefix = & git -C $root rev-parse --is-inside-work-tree --show-prefix 2>$null

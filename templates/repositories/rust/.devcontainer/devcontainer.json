@@ -6,6 +6,7 @@
   "updateRemoteUserUID": true,
   "postCreateCommand": ["bash", "./bootstrap.sh"],
   "waitFor": "postCreateCommand",
+  "containerEnv": { "CI": "${localEnv:CI}" },
   "remoteEnv": {
     "PATH": "${containerWorkspaceFolder}/.tools/bin:/home/developer/.local/share/mise/shims:${containerEnv:PATH}"
   }

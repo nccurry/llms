@@ -18,6 +18,6 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
-$executable = Get-Command -Name $Command -CommandType Application -ErrorAction Stop
+$executable = Get-Command -Name $Command -CommandType Application -TotalCount 1 -ErrorAction Stop
 & $executable.Source @Arguments
 exit $LASTEXITCODE
