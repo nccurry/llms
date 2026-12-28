@@ -105,6 +105,11 @@ or tickets still apply to the selected requirements. Use the current plan and
 source to check relevance. Treat unrelated discoveries as follow-ups and
 continue the selected work.
 
+For a shared contract or an unexpected failure that calls the design into
+question, search active plans by behavior or code name beyond the listed
+dependencies. Check the owning decision against current code and test results
+before reopening a settled question.
+
 Make one work list, in the session's task list rather than a plan file,
 containing each selected block, prerequisites, owner, files,
 behavior, design goals, tests, audits, exit criteria, and readiness. Run a block

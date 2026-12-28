@@ -43,6 +43,10 @@ Record the check's actual result only after running it.
      choices when the design matters. Recommend what to build or keep and
      why. If the existing behavior meets the need, record that result and
      leave implementation out of the plan.
+   - For shared behavior, search active plans and design docs by subsystem,
+     configuration key or code name, even when no dependency is listed.
+     Find who owns the decision and which plans rely on it. Resolve conflicting
+     assumptions before proposing a change.
    - Resolve facts before asking for decisions. Present the recommendation and
      its consequence when a material choice remains. Carry the supported
      conclusion, its evidence, and any open question into the plan.
