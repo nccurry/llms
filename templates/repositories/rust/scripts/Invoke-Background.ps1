@@ -10,8 +10,8 @@ if ($apply) {
     if ($IsLinux) {
         $line = Select-String -LiteralPath /proc/self/status -Pattern '^Cpus_allowed_list:\s*(.+)$'
         $allowed = @(foreach ($range in $line.Matches[0].Groups[1].Value.Split(',')) {
-                $first, $last = $range.Split('-')
-                [int]$first..[int]($last ?? $first)
+                $bounds = $range.Split('-')
+                [int]$bounds[0]..[int]$bounds[-1]
             })
         $priority = 'nice +5'
     }
