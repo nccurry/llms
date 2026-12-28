@@ -34,6 +34,7 @@ from typing import Any
 MANAGED_SKILLS = [
     "abstraction-quality-audit",
     "application-security-review",
+    "astra-managed-astra-plc-execution",
     "astra-managed-luna-plc-execution",
     "astra-managed-sol-plc-execution",
     "astra-managed-terra-plc-execution",

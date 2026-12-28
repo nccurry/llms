@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astra Managed Astra PLC Execution"
+  short_description: "Run PLC work with Astra managing Astra workers at medium effort"
+  default_prompt: "Use $astra-managed-astra-plc-execution to run this PLC with an Astra manager, Astra workers at medium reasoning effort, strict audits, and manager review."

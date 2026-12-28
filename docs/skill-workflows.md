@@ -68,14 +68,16 @@ Use **monitored** to supervise a worker from the current conversation.
 Use **managed** to assign a manager and workers. Name the preset explicitly.
 Start with a worker that fits the job and is available in your client.
 Luna or Haiku can take a bounded fix. Sol or Sonnet can take a whole phase
-with clear interfaces. See the [worker profiles](../skills/plc-execution/references/worker-profiles.md)
+with clear interfaces. Choose Astra at medium effort when one worker should
+trace a failure across components and implement the fix within agreed contracts.
+See the [worker profiles](../skills/plc-execution/references/worker-profiles.md)
 for assignment and review guidance.
 
 | Preset | Who runs it | Workers |
 | --- | --- | --- |
 | Codex monitored | Your current model | [Sol](../skills/monitored-sol-plc-execution/SKILL.md), [Terra](../skills/monitored-terra-plc-execution/SKILL.md), [Luna](../skills/monitored-luna-plc-execution/SKILL.md) |
 | Claude monitored | Opus | [Sonnet](../skills/monitored-sonnet-plc-execution/SKILL.md), [Opus](../skills/monitored-opus-plc-execution/SKILL.md), [Haiku](../skills/monitored-haiku-plc-execution/SKILL.md) |
-| Codex managed | Astra | [Sol](../skills/astra-managed-sol-plc-execution/SKILL.md), [Terra](../skills/astra-managed-terra-plc-execution/SKILL.md), [Luna](../skills/astra-managed-luna-plc-execution/SKILL.md) |
+| Codex managed | Astra | [Astra](../skills/astra-managed-astra-plc-execution/SKILL.md), [Sol](../skills/astra-managed-sol-plc-execution/SKILL.md), [Terra](../skills/astra-managed-terra-plc-execution/SKILL.md), [Luna](../skills/astra-managed-luna-plc-execution/SKILL.md) |
 | Codex managed | Sol | [Sol](../skills/sol-managed-sol-plc-execution/SKILL.md), [Terra](../skills/sol-managed-terra-plc-execution/SKILL.md), [Luna](../skills/sol-managed-luna-plc-execution/SKILL.md) |
 | Claude managed | Opus | [Opus](../skills/opus-managed-opus-plc-execution/SKILL.md), [Sonnet](../skills/opus-managed-sonnet-plc-execution/SKILL.md), [Haiku](../skills/opus-managed-haiku-plc-execution/SKILL.md) |
 | Claude managed | Fable | [Opus](../skills/fable-managed-opus-plc-execution/SKILL.md), [Sonnet](../skills/fable-managed-sonnet-plc-execution/SKILL.md), [Haiku](../skills/fable-managed-haiku-plc-execution/SKILL.md) |
