@@ -23,3 +23,16 @@ exit 7
         { & $helper -Command (Join-Path $TestDrive 'missing') } | Should -Throw
     }
 }
+
+Describe 'Background tool arguments' {
+    It 'preserves native options containing colons and the exit code' {
+        $fixture = Join-Path $TestDrive 'print arguments.ps1'
+        '[Environment]::GetCommandLineArgs()[-2..-1] -join "|"; exit 7' | Set-Content -LiteralPath $fixture
+        $helper = Join-Path $PSScriptRoot 'Invoke-Background.ps1'
+        $pwsh = (Get-Process -Id $PID).Path
+        $output = & $pwsh -NoProfile -File $helper -- $pwsh -NoProfile -File $fixture 'a path' '-jobs:2'
+        $code = $LASTEXITCODE
+        $output | Should -BeExactly 'a path|-jobs:2'
+        $code | Should -Be 7
+    }
+}
