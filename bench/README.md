@@ -43,6 +43,33 @@ checks acceptance evidence and checkout release after a merge. The
 [repeated checks comparison](efficiency/README.md) checks which tests and
 reviews were repeated or missed across sessions.
 
+## Compare two versions of one skill
+
+Use the same signed-in Codex CLI and a [profile with no discoverable copy
+of the target skill](coordination/README.md). Have Task and Python on PATH,
+or pass `BENCH_PYTHON` with the interpreter's absolute path. Run from the
+repo root in Bash or PowerShell 7.4+. Use a new sibling directory for the
+trial. Stop if a command fails or the clone's `HEAD` differs from the
+original. These are two live runs.
+
+```text
+git rev-parse HEAD
+codex --version
+git clone --no-hardlinks . ../coordination-skill-trial
+cd ../coordination-skill-trial
+git rev-parse HEAD
+git restore --source="624fc9c^" -- skills/coordinate-workstreams/SKILL.md
+task --exit-code bench:coordination:run MODEL=gpt-6.2-sol SKILL=supplied > before.jsonl
+git restore --source=624fc9c -- skills/coordinate-workstreams/SKILL.md
+task --exit-code bench:coordination:run MODEL=gpt-6.2-sol SKILL=supplied > after.jsonl
+```
+
+In the private JSONL logs, verify that the `run` events have the same `request_sha256`, model and effort, and
+different `skill_sha256` values for `coordinate-workstreams`. Use the same
+[coordination rubric](coordination/README.md) on both reports. Record each
+decision, its score and the `usage` events, including ties. Keep the logs
+private and remove the disposable copy when finished.
+
 ## Test selection
 
 Compare the original and changed checkout with the same signed-in CLI,
