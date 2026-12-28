@@ -56,9 +56,14 @@ see the effective limits.
 ## Local background work
 
 On Windows and Linux, Task lowers the priority of builds, tests and lint
-and uses the first two thirds of the available CPU IDs, rounded down to
-at least one. Copies with the same inherited CPU set share those CPUs.
-The OS divides time between processes. Tool worker limits still apply.
+and uses two thirds of the inherited CPUs, rounded down with a minimum
+of one. Task prefers lower Windows efficiency classes or lower Linux
+`cpu_capacity` values. It uses ascending CPU IDs for ties or incomplete
+data. Copies with the same CPU set and topology share those CPUs.
+
+On Windows systems with multiple processor groups, Task lowers priority
+and leaves affinity unchanged because one mask cannot represent all groups.
+Tool worker limits still apply.
 
 Run `task doctor` to see the policy. For a one-off automated check, use
 `task test:adhoc -- git status --short`. Pass the executable and arguments

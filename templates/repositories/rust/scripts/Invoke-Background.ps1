@@ -7,29 +7,48 @@ param([switch] $Run)
 $ErrorActionPreference = 'Stop'
 $apply = $env:CI -notin 'true', '1' -and ($IsWindows -or $IsLinux)
 if ($apply) {
+    $ranks = @{}
+    $multipleGroups = $false
     if ($IsLinux) {
         $line = Select-String -LiteralPath /proc/self/status -Pattern '^Cpus_allowed_list:\s*(.+)$'
         $allowed = @(foreach ($range in $line.Matches[0].Groups[1].Value.Split(',')) {
                 $bounds = $range.Split('-')
                 [int]$bounds[0]..[int]$bounds[-1]
             })
+        foreach ($id in $allowed) {
+            $path = "/sys/devices/system/cpu/cpu$id/cpu_capacity"
+            $capacity = Get-Content -LiteralPath $path -ErrorAction SilentlyContinue
+            if ($capacity -notmatch '^[0-9]+$') { break }
+            $ranks[$id] = [int]$capacity
+        }
         $priority = 'nice +5'
     }
     else {
         $process = Get-Process -Id $PID
-        $mask = $process.ProcessorAffinity.ToInt64()
-        $allowed = @(for ($i = 0; $i -lt 64; $i++) {
-                if ($mask -band (1L -shl $i)) { $i }
-            })
+        try {
+            Add-Type -LiteralPath "$PSScriptRoot/WindowsCpuSets.cs"
+            $multipleGroups = [WindowsCpuSets]::GetActiveProcessorGroupCount() -gt 1
+            if (!$multipleGroups) {
+                foreach ($cpu in [WindowsCpuSets]::Read()) { $ranks[[int]$cpu.Index] = $cpu.EfficiencyClass }
+            }
+        }
+        catch { Write-Verbose "CPU topology unavailable: $_" }
+        if (!$multipleGroups) {
+            $mask = $process.ProcessorAffinity.ToInt64()
+            $allowed = @(for ($i = 0; $i -lt [IntPtr]::Size * 8; $i++) {
+                    if ($mask -band (1L -shl $i)) { $i }
+                })
+        }
         $priority = 'BelowNormal'
     }
-    # Copies with the same inherited CPU set select the same CPUs.
-    $keep = [Math]::Max(1, [Math]::Floor($allowed.Count * 2 / 3))
-    $selected = @($allowed | Select-Object -First $keep)
+    if (!$multipleGroups) {
+        $selected = @(& "$PSScriptRoot/Select-BackgroundCpu.ps1" -Allowed $allowed -Ranks $ranks)
+    }
 }
 
 if (!$Run) {
-    if ($apply) { "Background: CPUs $($selected -join ','), $priority" }
+    if ($apply -and $multipleGroups) { "Background: inherited CPU groups, $priority" }
+    elseif ($apply) { "Background: CPUs $($selected -join ','), $priority" }
     else { 'Background: inherited CPU affinity and priority' }
     return
 }
@@ -46,9 +65,11 @@ if ($apply -and $IsLinux) {
     exit $LASTEXITCODE
 }
 if ($apply -and $IsWindows) {
-    $target = 0L
-    foreach ($id in $selected) { $target = $target -bor (1L -shl $id) }
-    $process.ProcessorAffinity = [IntPtr]::new($target)
+    if (!$multipleGroups) {
+        $target = 0L
+        foreach ($id in $selected) { $target = $target -bor (1L -shl $id) }
+        $process.ProcessorAffinity = [IntPtr]::new($target)
+    }
     if ($process.PriorityClass -notin 'Idle', 'BelowNormal') {
         $process.PriorityClass = 'BelowNormal'
     }
