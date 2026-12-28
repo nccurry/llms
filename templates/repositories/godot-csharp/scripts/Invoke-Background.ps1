@@ -8,7 +8,7 @@ $ErrorActionPreference = 'Stop'
 $apply = $env:CI -notin 'true', '1' -and ($IsWindows -or $IsLinux)
 if ($apply) {
     $ranks = @{}
-    $multipleGroups = $false
+    $useAffinity = $IsLinux
     if ($IsLinux) {
         $line = Select-String -LiteralPath /proc/self/status -Pattern '^Cpus_allowed_list:\s*(.+)$'
         $allowed = @(foreach ($range in $line.Matches[0].Groups[1].Value.Split(',')) {
@@ -27,13 +27,13 @@ if ($apply) {
         $process = Get-Process -Id $PID
         try {
             Add-Type -LiteralPath "$PSScriptRoot/WindowsCpuSets.cs"
-            $multipleGroups = [WindowsCpuSets]::GetActiveProcessorGroupCount() -gt 1
-            if (!$multipleGroups) {
+            $useAffinity = [WindowsCpuSets]::GetActiveProcessorGroupCount() -eq 1
+            if ($useAffinity) {
                 foreach ($cpu in [WindowsCpuSets]::Read()) { $ranks[[int]$cpu.Index] = $cpu.EfficiencyClass }
             }
         }
         catch { Write-Verbose "CPU topology unavailable: $_" }
-        if (!$multipleGroups) {
+        if ($useAffinity) {
             $mask = $process.ProcessorAffinity.ToInt64()
             $allowed = @(for ($i = 0; $i -lt [IntPtr]::Size * 8; $i++) {
                     if ($mask -band (1L -shl $i)) { $i }
@@ -41,13 +41,13 @@ if ($apply) {
         }
         $priority = 'BelowNormal'
     }
-    if (!$multipleGroups) {
+    if ($useAffinity) {
         $selected = @(& "$PSScriptRoot/Select-BackgroundCpu.ps1" -Allowed $allowed -Ranks $ranks)
     }
 }
 
 if (!$Run) {
-    if ($apply -and $multipleGroups) { "Background: inherited CPU groups, $priority" }
+    if ($apply -and !$useAffinity) { "Background: inherited CPU affinity (single group unconfirmed), $priority" }
     elseif ($apply) { "Background: CPUs $($selected -join ','), $priority" }
     else { 'Background: inherited CPU affinity and priority' }
     return
@@ -65,7 +65,7 @@ if ($apply -and $IsLinux) {
     exit $LASTEXITCODE
 }
 if ($apply -and $IsWindows) {
-    if (!$multipleGroups) {
+    if ($useAffinity) {
         $target = 0L
         foreach ($id in $selected) { $target = $target -bor (1L -shl $id) }
         $process.ProcessorAffinity = [IntPtr]::new($target)

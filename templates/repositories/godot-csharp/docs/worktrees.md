@@ -69,8 +69,9 @@ of one. Task prefers lower Windows efficiency classes or lower Linux
 `cpu_capacity` values. It uses ascending CPU IDs for ties or incomplete
 data. Copies with the same CPU set and topology share those CPUs.
 
-On Windows systems with multiple processor groups, Task lowers priority
-and leaves affinity unchanged because one mask cannot represent all groups.
+Windows affinity masks cover one processor group. If Windows reports
+multiple groups or Task cannot confirm the group count, Task lowers
+priority and leaves affinity unchanged.
 Tool worker limits still apply.
 
 Run `task doctor` to see the policy. For a one-off automated check, use
