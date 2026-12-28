@@ -15,6 +15,9 @@ in `plc-planning`'s word list. Leave future work out.
   Report missing, partial, or conflicting work with evidence from both.
 - Check the reverse too. Flag significant changes in behavior or complexity
   that the approved work does not justify. Allow routine implementation choices.
+- For shared behavior, compare affected active plans with the owning decision.
+  Flag conflicting requirements or checks and any claim that treats approval
+  as evidence of implementation.
 - Across MRs, check that the parts work together and preserve earlier
   guarantees. Check whether scripts, generated files, or compatibility
   layers added along the way now duplicate work or have outlived their purpose.
