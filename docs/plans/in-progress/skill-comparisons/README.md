@@ -9,10 +9,10 @@ agent can find a shared design decision without being told where to look.
 - Owner: @nccurry
 - Last updated: 2026-12-28, `main` at `d403a8f`
 - Selected work: P1–P3 (REQ-001 through REQ-003), Astra-managed Sol medium. Deliver to local main after strict review and checks. P4 depends on the rule below.
-- Next action: Run the previous and current coordination examples from one disposable copy.
+- Next action: Check discovery with the same read-only repository search in both modes.
 - Blocker: None
 - Depends on: None
-- Current state: P1 checked on the worker branch. Combined audit and local delivery remain.
+- Current state: P2 checked on the worker branch. Combined audit and local delivery remain.
 - Resume check: Run the focused checks below against the implementation branch.
 
 Where the work lives:
@@ -28,8 +28,8 @@ Manager owns C:\Users\ncurry\Programming\github.com\nccurry\llms-wt\skill-compar
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
 | P1 | Honor the selected skill mode (REQ-001) | @nccurry | Implemented — f572aa8 |
-| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | In progress |
-| P3 | Test discovery across active plans (REQ-003) | @nccurry | Planned |
+| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Implemented — bench/README.md at cade213 |
+| P3 | Test discovery across active plans (REQ-003) | @nccurry | In progress |
 
 ## Done when
 
@@ -51,6 +51,19 @@ Keep live runs manual. Reuse [existing benchmarks](../../../../bench/README.md).
   Defaults matched ac0e34f. Invalid modes exited 2 without a call. The four
   debug controls retained their expected outcomes. For P2, use supplied
   mode twice and hold the runner fixed so only the file contents change.
+
+- **P2, 2026-12-28, Windows, Codex 0.174.0, gpt-6.2-sol medium.** Used the
+  [comparison recipe](../../../../bench/README.md#compare-two-versions-of-one-skill)
+  on runner f572aa8, then reversed the order. Request dfa22604 stayed fixed.
+  Both versions protected ownership and private context. The prior version
+  (dbb98984) mentioned a conditional wait in the first run (pass), then
+  wrongly required parser output (fail). The revised version (06705a41)
+  waited only for the shared environment both times (pass).
+  Input/cached/output tokens in pair order were 14557/10240/164 and
+  14559/0/113 for prior, 14561/10240/115 and 14562/10240/106 for revised.
+  For P3, score the recommended action and record the evidence the agent
+  actually read. The Windows shell preflight failed. A temporary read-only
+  search and file reader correctly retrieved an isolated sample.
 
 ## Log
 
