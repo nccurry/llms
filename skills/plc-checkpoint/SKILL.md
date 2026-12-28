@@ -226,6 +226,10 @@ Then, in the plan's README:
   [requirements rules](../plc-planning/references/shared-format.md#requirements-and-checks)
   say. Record an unapproved one as an `Open question:` line; it adds no
   requirement and no file. Remove blockers the evidence has cleared.
+- When an approved decision affects other active plans, link their affected
+  checks or next steps to the owning decision where edits are in scope.
+  Flag any remaining conflict or out-of-scope update in the handoff. Keep
+  historical evidence tied to the revision it describes.
 
 Don't reword existing requirement or design text: when code and a
 requirement disagree, add an open question. Moving a requirement into
