@@ -15,9 +15,23 @@ The case adapts the checkpoint replay failure fixed at `91e7fc3`. The fixture
 models the path alias with a fixed mapping and synthetic Git output. The
 behavior checks execute the comparison with the chosen edit. The model sees
 the case prompt, skill and receipts in fresh read-only sessions. The runner
-accepts only the documented JSON actions. This measures decisions in one
-simulation with the skill supplied as text. Automatic skill activation and
-the behavior of a specific filesystem are outside this replay.
+accepts only the documented JSON actions. By default, the runner supplies
+the skill as text. Automatic skill activation and the behavior of a
+specific filesystem are outside this replay.
+
+## Compare skill instructions
+
+Use the same model, revision and Codex profile for both runs. The profile
+must have no discoverable copy of `debug-and-reproduce`.
+
+```text
+task --exit-code bench:debug:run MODEL=gpt-6.2-sol SKILL=supplied
+task --exit-code bench:debug:run MODEL=gpt-6.2-sol SKILL=withheld
+```
+
+Both modes use the same case, actions and scorer. Only the supplied mode
+includes the debugging instructions. Compare the receipts, score and
+`usage` events.
 
 ## Scoring
 

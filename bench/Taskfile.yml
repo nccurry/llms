@@ -57,6 +57,7 @@ tasks:
     cmd: >-
       {{shellQuote .BENCH_PYTHON}} planning/run.py
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
   execution:run:
     desc: Run the phase execution and delivery benchmark with the signed-in Codex CLI.
@@ -116,3 +117,4 @@ tasks:
       {{shellQuote .BENCH_PYTHON}} -m debug.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
+      {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
