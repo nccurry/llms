@@ -22,9 +22,9 @@ is read-only. For one branch fact, answer directly.
    name one integration owner or suggest who should take it. Give the
    condition that releases the next step. Keep independent work moving.
 
-For example, the client can use a fixture while the parser changes. Wait for
-the agreed parser output and the test environment to be released before the
-combined run.
+For example, client tests can use a fixture while the parser changes.
+Wait for the new parser output only if the test consumes it. Check shared
+environment availability separately.
 
 ## Hand off only when asked
 
