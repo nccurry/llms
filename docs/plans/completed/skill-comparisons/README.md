@@ -5,31 +5,31 @@ agent can find a shared design decision without being told where to look.
 
 ## Current Work
 
-- Status: In progress
+Historical record as of 1c1ad01; the code is the current truth.
+
+- Status: Complete
 - Owner: @nccurry
-- Last updated: 2026-12-28, `main` at `d403a8f`
-- Selected work: P1–P3 (REQ-001 through REQ-003), Astra-managed Sol medium. Deliver to local main after strict review and checks. P4 depends on the rule below.
-- Next action: Review P1–P3 and verify local delivery.
+- Last updated: 2026-12-28, local main at 1c1ad01
+- Selected work: P1–P3 (REQ-001 through REQ-003)
+- Next action: None
 - Blocker: None
 - Depends on: None
-- Current state: P3 passed with and without the skill. No P4 triggered. Combined audit and local delivery remain.
-- Resume check: Run the focused checks below against the implementation branch.
+- Current state: Verified on local main. No discovery defect reproduced, so P4 was unnecessary.
+- Resume check: From `bench`, run `python -m unittest checkpoint.test_run test_report_replay test_skill_comparisons`.
 
 Where the work lives:
 
 | Checkout | Branch | Owner | State |
 | --- | --- | --- | --- |
-| C:\Users\ncurry\Programming\github.com\nccurry\llms-wt\skill-comparisons/replays | ncurry/skill-comparisons | Sol | In progress — P1 and P2 through review |
-
-Manager owns C:\Users\ncurry\Programming\github.com\nccurry\llms-wt\skill-comparisons/_output for private trial copies and results until verification.
+| None | | | |
 
 ## Phases
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Honor the selected skill mode (REQ-001) | @nccurry | Implemented — f572aa8 |
-| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Implemented — 251d740 |
-| P3 | Test discovery across active plans (REQ-003) | @nccurry | Implemented — discovery trials at 22c9fbd |
+| P1 | Honor the selected skill mode (REQ-001) | @nccurry | Verified — Task controls and prompt captures (f572aa8) @ 1c1ad01 |
+| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Verified — two matched pairs (251d740) @ 1c1ad01 |
+| P3 | Test discovery across active plans (REQ-003) | @nccurry | Verified — four discovery trials at 22c9fbd, reviewed @ 1c1ad01 |
 
 ## Done when
 
@@ -78,6 +78,15 @@ Keep live runs manual. Reuse [existing benchmarks](../../../../bench/README.md).
   - No defect reproduced, so no P4. This small read-only trial tests search
     and judgment. It cannot establish a skill advantage or native activation.
 
+## Final checks
+
+All 14 specialist reviews passed in one strict audit. The merged benchmark
+files matched the reviewed files. On local main, seven offline tests, four
+debug controls and Ruff lint and format checks passed. Eight blank or
+malformed inputs through Task exited 2 before model use.
+
 ## Log
 
 - 2026-12-28 Created the three-phase plan.
+- 2026-12-28 Verified P1 and fixed the runner version for P2. After P2, focused P3 on the files read and the recommended repair.
+- 2026-12-28 Reviewed P3, merged at 1c1ad01 and verified the combined changes. Removed the temporary checkout, local branch and trial tools.
