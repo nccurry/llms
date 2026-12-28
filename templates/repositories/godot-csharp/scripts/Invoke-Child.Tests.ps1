@@ -51,13 +51,39 @@ Describe 'Background work' {
         $LASTEXITCODE | Should -Be 0
         if ($env:CI -notin 'true', '1') {
             $keep = [Math]::Max(1, [Math]::Floor([double][bigint]::PopCount($mask) * 2 / 3))
-            while ([bigint]::PopCount($mask) -gt $keep) {
-                $mask = [bigint]$mask -bxor ([bigint]1 -shl [int][bigint]::Log2($mask))
+            $policy = & "$PSScriptRoot/Invoke-Background.ps1"
+            if ($policy -match '^Background: CPUs ([0-9,]+), ') {
+                $ids = $Matches[1].Split(',')
+                $ids.Count | Should -Be $keep
+                $expected = [bigint]0
+                foreach ($id in $ids) { $expected = $expected -bor ([bigint]1 -shl [int]$id) }
+                ($expected -band $mask) | Should -Be $expected
+                $mask = $expected
+            }
+            else {
+                $policy | Should -Match 'inherited CPU groups'
             }
             if ($IsLinux) { $priority = [Math]::Min(19, [int]$priority + 5) }
             elseif ($priority -ne 'Idle') { $priority = 'BelowNormal' }
         }
         $childMask | Should -BeExactly "$mask"
         $childPriority | Should -BeExactly "$priority"
+    }
+}
+
+Describe 'Background CPU selection' {
+    It 'prefers lower ranks within the inherited set and breaks ties by ID' {
+        $ranks = @{ 0 = 0; 2 = 3; 5 = 2; 8 = 1; 10 = 2 }
+        $ids = & "$PSScriptRoot/Select-BackgroundCpu.ps1" -Allowed 2, 5, 8, 10 -Ranks $ranks
+        ($ids -join ',') | Should -Be '8,5'
+    }
+
+    It 'uses ascending IDs for uniform, partial or missing data and keeps a single CPU' {
+        $selectCpu = Join-Path $PSScriptRoot 'Select-BackgroundCpu.ps1'
+        foreach ($ranks in @(@{ 1 = 0; 4 = 0; 9 = 0 }, @{ 1 = 2; 9 = 1 }, @{})) {
+            $ids = & $selectCpu -Allowed 1, 4, 9 -Ranks $ranks
+            ($ids -join ',') | Should -Be '1,4'
+        }
+        & $selectCpu -Allowed 7 -Ranks @{} | Should -Be 7
     }
 }
