@@ -31,6 +31,21 @@ ownership, consumers, and failure paths. Give the worker room to choose the
 implementation within the agreed constraints. Review changes to contracts and
 assumptions against connected code and verify the affected integration paths.
 
+## Astra workers
+
+Give one Astra worker ownership of a behavior from investigation through
+verification when the cause or best implementation is unclear. Specify the
+observable failure or goal, contracts to preserve, and boundaries of the
+worker's checkout. Let the worker trace producers and consumers and choose
+among local fixes. If a fix needs a new shared contract, bring the evidence,
+options, and recommendation to the manager before changing it.
+
+Ask for the observation that distinguishes the chosen explanation from a
+plausible alternative. For example, if a retry duplicates a write, test what
+happens when the write succeeds but the acknowledgment is lost. The manager
+should independently trace the critical assumption in the code and check a
+case that could disprove it, especially when both agents share a model.
+
 ## Astra and Fable managers
 
 Spend manager effort on architecture decisions, cross-repository contracts,

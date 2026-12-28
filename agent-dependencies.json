@@ -220,6 +220,13 @@
       "verify-before-claiming",
       "audit-codebase"
     ],
+    "astra-managed-astra-plc-execution": [
+      "plc-execution",
+      "plain-english",
+      "design-for-change",
+      "verify-before-claiming",
+      "audit-codebase"
+    ],
     "astra-managed-sol-plc-execution": [
       "plc-execution",
       "plain-english",
@@ -314,6 +321,9 @@
   },
   "skill_targets": {
     "astra-managed-luna-plc-execution": [
+      "codex"
+    ],
+    "astra-managed-astra-plc-execution": [
       "codex"
     ],
     "astra-managed-sol-plc-execution": [
