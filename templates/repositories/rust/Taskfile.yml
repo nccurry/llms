@@ -4,6 +4,8 @@ vars:
   PRODUCT: sample
   MISE: './.tools/bin/mise{{exeExt}}'
   PWSH: '{{.MISE}} exec -- pwsh -NoProfile -NonInteractive -File'
+  WORK: '{{if or (eq (lower (env "CI")) "true") (eq (env "CI") "1")}}{{.MISE}} exec --{{else}}{{.PWSH}} scripts/Invoke-Background.ps1 --{{end}}'
+  WORK_PS: '{{.WORK}} pwsh -NoProfile -NonInteractive -File'
   BINARY: './artifacts/bin/{{.PRODUCT}}{{exeExt}}'
 
 env:
@@ -39,7 +41,7 @@ tasks:
     desc: Restore the recorded Cargo dependencies
     cmds:
       - task: deps:check
-      - '{{.MISE}} exec -- cargo fetch --locked'
+      - '{{.WORK}} cargo fetch --locked'
 
   deps:check:
     desc: Check tool and Cargo dependency locks without writing
@@ -52,34 +54,34 @@ tasks:
     desc: Format Rust, Bash and PowerShell source
     cmds:
       - task: sdk
-      - '{{.MISE}} exec -- cargo fmt --all'
+      - '{{.WORK}} cargo fmt --all'
       - '{{.MISE}} exec -- shfmt -i 2 -w bootstrap.sh scripts/*.sh'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format'
 
   format:check:
     desc: Check formatting without writing
     cmds:
       - task: sdk
-      - '{{.MISE}} exec -- cargo fmt --all --check'
+      - '{{.WORK}} cargo fmt --all --check'
       - '{{.MISE}} exec -- shfmt -i 2 -d bootstrap.sh scripts/*.sh'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format-check'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format-check'
 
   lint:
     desc: Check Rust, shell scripts and the GitHub workflow
     cmds:
       - task: sdk
       - task: workers
-      - '{{.MISE}} exec -- cargo clippy --locked --jobs "$STARTER_BUILD_JOBS" --all-targets --all-features -- -D warnings'
+      - '{{.WORK}} cargo clippy --locked --jobs "$STARTER_BUILD_JOBS" --all-targets --all-features -- -D warnings'
       - '{{.MISE}} exec -- shellcheck bootstrap.sh scripts/*.sh'
       - '{{.MISE}} exec -- actionlint .github/workflows/check.yml'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode lint'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode lint'
 
   build:
     desc: Build the sample executable
     cmds:
       - task: sdk
       - task: workers
-      - '{{.PWSH}} scripts/Build-Rust.ps1 -Product "{{.PRODUCT}}" -Binary "{{.BINARY}}"'
+      - '{{.WORK_PS}} scripts/Build-Rust.ps1 -Product "{{.PRODUCT}}" -Binary "{{.BINARY}}"'
 
   run:
     desc: Build and run the sample with arguments after --
@@ -92,7 +94,7 @@ tasks:
     cmds:
       - task: sdk
       - task: workers
-      - '{{.PWSH}} scripts/Test-Rust.ps1 -Suite unit'
+      - '{{.WORK_PS}} scripts/Test-Rust.ps1 -Suite unit'
 
   docs:check:
     desc: Check local docs links and Task command references
@@ -109,6 +111,14 @@ tasks:
       - task: build
       - task: test
       - task: docs:check
+
+  test:adhoc:
+    desc: Run a background check (pass the executable and arguments after --)
+    preconditions:
+      - sh: 'test {{len .CLI_ARGS_LIST}} -gt 0'
+        msg: Pass an executable after --.
+    cmds:
+      - '{{.WORK}}{{range .CLI_ARGS_LIST}} {{shellQuote .}}{{end}}'
 
   test:e2e:
     desc: Build and exercise the sample in an isolated process
@@ -133,7 +143,7 @@ tasks:
     desc: Scan Cargo dependencies with the live advisory database
     cmds:
       - task: sdk
-      - '{{.PWSH}} scripts/Invoke-RustAudit.ps1'
+      - '{{.WORK_PS}} scripts/Invoke-RustAudit.ps1'
 
   sdk:
     internal: true
@@ -153,4 +163,4 @@ tasks:
   test:product:
     internal: true
     cmds:
-      - '{{.PWSH}} scripts/Test-Rust.ps1 -Suite e2e -Binary "{{.BINARY}}"'
+      - '{{.WORK_PS}} scripts/Test-Rust.ps1 -Suite e2e -Binary "{{.BINARY}}"'
