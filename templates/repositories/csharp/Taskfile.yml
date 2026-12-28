@@ -4,7 +4,10 @@ vars:
   PRODUCT: Sample
   MISE: './.tools/bin/mise{{exeExt}}'
   PWSH: '{{.MISE}} exec -- pwsh -NoProfile -NonInteractive -File'
-  WORK: '{{if or (eq (lower (env "CI")) "true") (eq (env "CI") "1")}}{{.MISE}} exec --{{else}}{{.PWSH}} scripts/Invoke-Background.ps1 --{{end}}'
+  WORK: >-
+    {{.MISE}} exec --{{if not (or (eq (lower (env "CI")) "true") (eq (env "CI") "1"))}}
+    pwsh -NoProfile -NonInteractive -CommandWithArgs
+    './scripts/Invoke-Background.ps1 -Run; exit $LASTEXITCODE' --{{end}}
   WORK_PS: '{{.WORK}} pwsh -NoProfile -NonInteractive -File'
   DOTNET: '{{.MISE}} exec -- dotnet'
   SOLUTION: '{{.PRODUCT}}.slnx'

@@ -72,6 +72,6 @@ Run `task doctor` to see the policy. For a one-off automated check, use
 `task test:adhoc -- git status --short`. Pass the executable and arguments
 after `--`. Run other tasks directly to avoid applying limits twice.
 
-`task run` prepares the build in the background and launches the application
-normally. Benchmarks and CI (`CI=true` or `CI=1`) keep their existing CPU
+`task run` builds with the local CPU limits, then launches the application
+without those limits. Benchmarks and CI (`CI=true` or `CI=1`) keep their existing
 settings. Running `task ci` locally still applies the local policy.

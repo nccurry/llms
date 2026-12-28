@@ -2,11 +2,13 @@
 .SYNOPSIS
 Run a tool with local background limits, or report the policy with no arguments.
 #>
+param([switch] $Run)
+
 $ErrorActionPreference = 'Stop'
 $apply = $env:CI -notin 'true', '1' -and ($IsWindows -or $IsLinux)
 if ($apply) {
     if ($IsLinux) {
-        $line = Select-String -Path /proc/self/status -Pattern '^Cpus_allowed_list:\s*(.+)$'
+        $line = Select-String -LiteralPath /proc/self/status -Pattern '^Cpus_allowed_list:\s*(.+)$'
         $allowed = @(foreach ($range in $line.Matches[0].Groups[1].Value.Split(',')) {
                 $first, $last = $range.Split('-')
                 [int]$first..[int]($last ?? $first)
@@ -26,13 +28,13 @@ if ($apply) {
     $selected = @($allowed | Select-Object -First $keep)
 }
 
-if (!$args.Count) {
+if (!$Run) {
     if ($apply) { "Background: CPUs $($selected -join ','), $priority" }
     else { 'Background: inherited CPU affinity and priority' }
     return
 }
 
-# pwsh -File splits arguments such as -maxcpucount:2. Read the original tokens.
+# -CommandWithArgs keeps -? away from script help. Read raw tokens to preserve -maxcpucount:2.
 $tokens = [Environment]::GetCommandLineArgs()
 $separator = [Array]::IndexOf($tokens, '--')
 if ($separator -lt 0 -or $separator + 1 -ge $tokens.Length) { throw 'Pass -- followed by an executable.' }
