@@ -9,11 +9,11 @@ agent can find a shared design decision without being told where to look.
 - Owner: @nccurry
 - Last updated: 2026-12-28, `main` at `d403a8f`
 - Selected work: P1–P3 (REQ-001 through REQ-003), Astra-managed Sol medium. Deliver to local main after strict review and checks. P4 depends on the rule below.
-- Next action: Fix the ignored `SKILL=withheld` option in planning and debugging with `task --verbose --dry`.
+- Next action: Run the previous and current coordination examples from one disposable copy.
 - Blocker: None
 - Depends on: None
-- Current state: Planning and debugging currently run the same command for both modes. P1 is underway.
-- Resume check: `task --verbose --dry bench:planning:run SKILL=withheld` currently omits the mode.
+- Current state: P1 checked on the worker branch. Combined audit and local delivery remain.
+- Resume check: Run the focused checks below against the implementation branch.
 
 Where the work lives:
 
@@ -27,8 +27,8 @@ Manager owns C:\Users\ncurry\Programming\github.com\nccurry\llms-wt\skill-compar
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Honor the selected skill mode (REQ-001) | @nccurry | In progress |
-| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Planned |
+| P1 | Honor the selected skill mode (REQ-001) | @nccurry | Implemented — f572aa8 |
+| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | In progress |
 | P3 | Test discovery across active plans (REQ-003) | @nccurry | Planned |
 
 ## Done when
@@ -42,6 +42,15 @@ First rule out blocked reads, ambiguous evidence and setup errors. Keep
 only the smallest permanent case that catches the failure and accepts
 the correct behavior. Otherwise record the result and finish after P3.
 Keep live runs manual. Reuse [existing benchmarks](../../../../bench/README.md).
+
+## Evidence
+
+- **P1, 2026-12-28, Windows, Task 3.54.0.** At f572aa8 a temporary offline
+  Codex substitute captured both planning prompts and five debug decisions
+  per mode through Task. Removing the target block made the requests identical.
+  Defaults matched ac0e34f. Invalid modes exited 2 without a call. The four
+  debug controls retained their expected outcomes. For P2, use supplied
+  mode twice and hold the runner fixed so only the file contents change.
 
 ## Log
 
