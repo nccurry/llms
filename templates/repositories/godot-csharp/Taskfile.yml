@@ -4,7 +4,11 @@ vars:
   PRODUCT: Sample
   MISE: './.tools/bin/mise{{exeExt}}'
   PWSH: '{{.MISE}} exec -- pwsh -NoProfile -NonInteractive -File'
-  DOTNET: '{{.MISE}} exec -- dotnet'
+  WORK: >-
+    {{.MISE}} exec --{{if not (or (eq (lower (env "CI")) "true") (eq (env "CI") "1"))}}
+    pwsh -NoProfile -NonInteractive -CommandWithArgs
+    './scripts/Invoke-Background.ps1 -Run; exit $LASTEXITCODE' --{{end}}
+  WORK_PS: '{{.WORK}} pwsh -NoProfile -NonInteractive -File'
   SOLUTION: '{{.PRODUCT}}.slnx'
 
 
@@ -58,43 +62,43 @@ tasks:
       - '{{.MISE}} lock --check'
       - '{{.PWSH}} scripts/Test-PackageLocks.ps1 -Solution {{.SOLUTION}}'
       - '{{.PWSH}} scripts/Test-PackageLocks.ps1 -Solution {{.SOLUTION}} -Export'
-      - '{{if eq OS "linux"}}{{.DOTNET}} restore game/{{.PRODUCT}}.csproj --configfile NuGet.Config --locked-mode --force -r linux-x64 -p:Configuration=ExportRelease "-maxcpucount:$STARTER_BUILD_JOBS"{{else}}true{{end}}'
-      - '{{.DOTNET}} restore {{.SOLUTION}} --configfile NuGet.Config --locked-mode --force "-maxcpucount:$STARTER_BUILD_JOBS"'
+      - '{{if eq OS "linux"}}{{.WORK}} dotnet restore game/{{.PRODUCT}}.csproj --configfile NuGet.Config --locked-mode --force -r linux-x64 -p:Configuration=ExportRelease "-maxcpucount:$STARTER_BUILD_JOBS"{{else}}true{{end}}'
+      - '{{.WORK}} dotnet restore {{.SOLUTION}} --configfile NuGet.Config --locked-mode --force "-maxcpucount:$STARTER_BUILD_JOBS"'
 
   format:
     desc: Format C#, Bash and PowerShell source
     cmds:
       - task: sdk
-      - '{{.DOTNET}} format whitespace {{.SOLUTION}} --no-restore'
+      - '{{.WORK}} dotnet format whitespace {{.SOLUTION}} --no-restore'
       - '{{.MISE}} exec -- shfmt -i 2 -w bootstrap.sh scripts/*.sh'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format'
 
   format:check:
     desc: Check formatting without writing
     cmds:
       - task: sdk
-      - '{{.DOTNET}} format whitespace {{.SOLUTION}} --no-restore --verify-no-changes'
+      - '{{.WORK}} dotnet format whitespace {{.SOLUTION}} --no-restore --verify-no-changes'
       - '{{.MISE}} exec -- shfmt -i 2 -d bootstrap.sh scripts/*.sh'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode format-check'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format-check'
 
   lint:
     desc: Check C#, shell scripts and the GitHub workflow
     cmds:
       - task: sdk
       - task: workers
-      - '{{.DOTNET}} format style {{.SOLUTION}} --no-restore --verify-no-changes --severity warn'
-      - '{{.DOTNET}} format analyzers {{.SOLUTION}} --no-restore --verify-no-changes --severity warn'
+      - '{{.WORK}} dotnet format style {{.SOLUTION}} --no-restore --verify-no-changes --severity warn'
+      - '{{.WORK}} dotnet format analyzers {{.SOLUTION}} --no-restore --verify-no-changes --severity warn'
       - '{{.MISE}} exec -- shellcheck bootstrap.sh scripts/*.sh'
       - '{{.MISE}} exec -- actionlint .github/workflows/check.yml'
-      - '{{.PWSH}} scripts/Test-Scripts.ps1 -Mode lint'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode lint'
 
   build:
     desc: Build the solution and import the Godot project
     cmds:
       - task: sdk
       - task: workers
-      - '{{.DOTNET}} build {{.SOLUTION}} --no-restore -c Debug "-maxcpucount:$STARTER_BUILD_JOBS"'
-      - '{{.PWSH}} scripts/Invoke-Godot.ps1 -Mode Import'
+      - '{{.WORK}} dotnet build {{.SOLUTION}} --no-restore -c Debug "-maxcpucount:$STARTER_BUILD_JOBS"'
+      - '{{.WORK_PS}} scripts/Invoke-Godot.ps1 -Mode Import'
 
   run:
     desc: Build and open the counter in Godot
@@ -107,7 +111,7 @@ tasks:
     cmds:
       - task: sdk
       - task: workers
-      - '{{.PWSH}} scripts/Test-Dotnet.ps1 -Suite unit -Solution {{.SOLUTION}}'
+      - '{{.WORK_PS}} scripts/Test-Dotnet.ps1 -Suite unit -Solution {{.SOLUTION}}'
 
   docs:check:
     desc: Check local docs links and Task command references
@@ -124,6 +128,14 @@ tasks:
       - task: build
       - task: test
       - task: docs:check
+
+  test:adhoc:
+    desc: Run a background check (pass the executable and arguments after --)
+    preconditions:
+      - sh: 'test {{len .CLI_ARGS_LIST}} -gt 0'
+        msg: Pass an executable after --.
+    cmds:
+      - '{{.WORK}}{{range .CLI_ARGS_LIST}} {{shellQuote .}}{{end}}'
 
   test:e2e:
     desc: Test the headless project and, on Linux, the exported game
@@ -150,7 +162,7 @@ tasks:
       - task: sdk
       - task: workers
       - '{{.PWSH}} scripts/Test-PackageLocks.ps1 -Solution {{.SOLUTION}}'
-      - '{{.PWSH}} scripts/Invoke-NuGetAudit.ps1 -Solution {{.SOLUTION}}'
+      - '{{.WORK_PS}} scripts/Invoke-NuGetAudit.ps1 -Solution {{.SOLUTION}}'
 
   sdk:
     internal: true
@@ -172,4 +184,4 @@ tasks:
   test:product:
     internal: true
     cmds:
-      - '{{.PWSH}} scripts/Test-Dotnet.ps1 -Suite e2e -Solution {{.SOLUTION}} -Product {{.PRODUCT}}'
+      - '{{.WORK_PS}} scripts/Test-Dotnet.ps1 -Suite e2e -Solution {{.SOLUTION}} -Product {{.PRODUCT}}'
