@@ -9,10 +9,10 @@ agent can find a shared design decision without being told where to look.
 - Owner: @nccurry
 - Last updated: 2026-12-28, `main` at `d403a8f`
 - Selected work: P1–P3 (REQ-001 through REQ-003), Astra-managed Sol medium. Deliver to local main after strict review and checks. P4 depends on the rule below.
-- Next action: Check discovery with the same read-only repository search in both modes.
+- Next action: Review P1–P3 and verify local delivery.
 - Blocker: None
 - Depends on: None
-- Current state: P2 checked on the worker branch. Combined audit and local delivery remain.
+- Current state: P3 passed with and without the skill. No P4 triggered. Combined audit and local delivery remain.
 - Resume check: Run the focused checks below against the implementation branch.
 
 Where the work lives:
@@ -28,8 +28,8 @@ Manager owns C:\Users\ncurry\Programming\github.com\nccurry\llms-wt\skill-compar
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
 | P1 | Honor the selected skill mode (REQ-001) | @nccurry | Implemented — f572aa8 |
-| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Implemented — bench/README.md at cade213 |
-| P3 | Test discovery across active plans (REQ-003) | @nccurry | In progress |
+| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Implemented — 251d740 |
+| P3 | Test discovery across active plans (REQ-003) | @nccurry | Implemented — discovery trials at 22c9fbd |
 
 ## Done when
 
@@ -64,6 +64,19 @@ Keep live runs manual. Reuse [existing benchmarks](../../../../bench/README.md).
   For P3, score the recommended action and record the evidence the agent
   actually read. The Windows shell preflight failed. A temporary read-only
   search and file reader correctly retrieved an isolated sample.
+
+- **P3, 2026-12-28, same CLI and model as P2.** Four fresh sessions used
+  temporary search and read tools limited to six synthetic files. All read
+  the client, runtime and unrelated exports plans, settings.py, test_client.py
+  and test-results.txt. The fixture ran the test before each session and
+  recorded 30 instead of 75. The agents inspected that failure. All four
+  repository snapshots stayed unchanged.
+  - R7 required retaining the prior value. Both modes found the unlisted
+    runtime decision and recommended fixing the code and client checklist.
+  - With R8 superseding R7 and requiring defaults, both recommended updating
+    the stale test instead. Neither treated approval as proof of verification.
+  - No defect reproduced, so no P4. This small read-only trial tests search
+    and judgment. It cannot establish a skill advantage or native activation.
 
 ## Log
 
