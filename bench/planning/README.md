@@ -5,9 +5,9 @@ signed-in Codex CLI on PATH. Redirect stdout to a private JSONL file outside
 the checkout. Set `BENCH_PYTHON` to the Python executable if needed. Pass
 `MODEL=<model>` to Task to set the model explicitly.
 The runner starts two separate read-only Codex sessions in a temporary
-directory, first the reviewer and then the planner. Both get the discussion,
-draft and local skill texts through stdin. Only the planner gets the
-review findings. Both event streams go to stdout in order.
+directory, first the reviewer and then the planner. Both get the discussion
+and draft through stdin, along with the local skill texts by default. Only
+the planner gets the review findings. Both event streams go to stdout in order.
 
 Record the model, repository revision and any edits to the skill sources.
 Read the event sequence and the final plan. Copy the returned Markdown to a
@@ -16,6 +16,22 @@ private temporary file and run
 on that file after both sessions finish.
 Record CLI, sign-in or runtime provisioning errors as setup failures.
 A completed run that misses a check below is an agent failure.
+
+## Compare skill instructions
+
+Use the same model, revision and Codex profile for both runs. The profile
+must have no discoverable copy of `plc-planning`. Save each JSONL stream
+privately.
+
+```text
+task --exit-code bench:planning:run MODEL=gpt-6.2-sol SKILL=supplied
+task --exit-code bench:planning:run MODEL=gpt-6.2-sol SKILL=withheld
+```
+
+Both modes use the same requests and give `review-and-fix-plc` to the
+reviewer and planner. Only the supplied mode includes the text of
+`plc-planning`. Each planner receives its own reviewer's findings. Apply
+the same checks to both runs.
 
 ## Human checks
 

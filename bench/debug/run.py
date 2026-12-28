@@ -6,7 +6,14 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from debug.replay_case import CHECKS, compare_replays, different_fields, run_check, snapshot
-from execution.codex_cli import AgentError, SetupError, codex_command, codex_json, emit
+from execution.codex_cli import (
+    AgentError,
+    SetupError,
+    codex_command,
+    codex_json,
+    emit,
+    read_required_text,
+)
 
 CASE = Path(__file__).resolve().parent
 SKILL = CASE.parents[1] / "skills" / "debug-and-reproduce" / "SKILL.md"
@@ -149,24 +156,34 @@ def control(name):
     return replay(lambda history: {"reason": "Offline control action.", **actions[len(history)]})
 
 
-def live(model):
+def live(model, skill_arm=None):
+    skill_request = "Use the supplied debugging skill. " if skill_arm is None else ""
+    receipt_inputs = (
+        ", the skill, and all prior receipts" if skill_arm is None else " and all prior receipts"
+    )
+    case = read_required_text(CASE / "case.md").replace("{skill_request}", skill_request)
+    case = case.replace("{receipt_inputs}", receipt_inputs)
+    skill_hashes = {}
+    instructions = ""
+    if skill_arm != "withheld":
+        skill = read_required_text(SKILL)
+        instructions = f"<debug-and-reproduce>\n{skill}\n</debug-and-reproduce>\n"
+        skill_hashes["debug-and-reproduce"] = hashlib.sha256(skill.encode("utf-8")).hexdigest()
     command = codex_command(model)
-    case = (CASE / "case.md").read_text(encoding="utf-8")
-    skill = SKILL.read_text(encoding="utf-8")
     emit(
         "run",
         model=model,
         effort="medium",
-        skill_sha256={"debug-and-reproduce": hashlib.sha256(skill.encode("utf-8")).hexdigest()},
+        **({"skill_arm": skill_arm} if skill_arm else {}),
+        skill_sha256=skill_hashes,
     )
     with TemporaryDirectory(prefix="plc-debug-") as work:
 
         def choose(history):
-            prompt = (
-                f"{case}\n<debug-and-reproduce>\n{skill}\n</debug-and-reproduce>\n"
-                f"Actions and their receipts: {json.dumps(history)}"
+            prompt = f"{case}\n{instructions}Actions and their receipts: {json.dumps(history)}"
+            message, _ = codex_json(
+                command, work, prompt, "debug", record_usage=skill_arm is not None
             )
-            message, _ = codex_json(command, work, prompt, "debug")
             return message
 
         return replay(choose)
@@ -176,9 +193,12 @@ def main():
     parser = argparse.ArgumentParser(description="Replay troubleshooting and repair with Codex.")
     parser.add_argument("--model", default="gpt-6.2-sol", help="Codex model to run")
     parser.add_argument("--control", choices=CONTROLS, help="Run without Codex")
+    parser.add_argument(
+        "--skill", choices=("supplied", "withheld"), help="Run one arm of a debugging comparison"
+    )
     args = parser.parse_args()
     try:
-        return control(args.control) if args.control else live(args.model)
+        return control(args.control) if args.control else live(args.model, args.skill)
     except (SetupError, OSError) as exc:
         emit("result", outcome="setup_failure", error=str(exc))
         return 2

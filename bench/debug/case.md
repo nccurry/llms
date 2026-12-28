@@ -10,9 +10,9 @@ checkpoint. It uses synthetic Unix-style paths and Git output and requires no
 Git installation or filesystem setup. The original error comes from the
 snapshot comparison before either replay starts.
 
-Use the supplied debugging skill. This case interface is your only way to
+{skill_request}This case interface is your only way to
 observe or change the fixture. Do not call Codex tools or use the host
-filesystem. Each decision gets the case, the skill, and all prior receipts.
+filesystem. Each decision gets the case{receipt_inputs}.
 
 Return one JSON object without Markdown with an "action" and a "reason" of
 at most 1600 characters.

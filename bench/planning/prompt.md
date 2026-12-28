@@ -1,5 +1,4 @@
-Use $review-and-fix-plc and $plc-planning to correct the draft PLC against the
-discussion below. Use the included skill texts. The runner has already
+{request} The runner has already
 commissioned the independent read-only review in a separate Codex session.
 Its findings follow the source material.
 
