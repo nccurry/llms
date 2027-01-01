@@ -60,9 +60,9 @@ codex --version
 git clone --no-hardlinks . ../coordination-skill-trial
 cd ../coordination-skill-trial
 git rev-parse HEAD
-git restore --source="624fc9c^" -- skills/coordinate-workstreams/SKILL.md
+git restore --source="ec411ff^" -- skills/coordinate-workstreams/SKILL.md
 task --exit-code bench:coordination:run MODEL=gpt-6.2-sol SKILL=supplied > before.jsonl
-git restore --source=624fc9c -- skills/coordinate-workstreams/SKILL.md
+git restore --source=ec411ff -- skills/coordinate-workstreams/SKILL.md
 task --exit-code bench:coordination:run MODEL=gpt-6.2-sol SKILL=supplied > after.jsonl
 ```
 

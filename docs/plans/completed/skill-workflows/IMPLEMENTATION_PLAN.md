@@ -16,7 +16,7 @@ Fetch and compare the two histories. Preserve local commits and uncommitted work
 
 This establishes the comparison for REQ-001 through REQ-008 and the deployment baseline for REQ-010. P2 and P3 can then proceed independently. Coordinate changes to the installer’s skill list.
 
-**Baseline, 2026-12-27.** Combined source `ce251fd`. The skill trees match `42d805f`. Task list, preview and doctor found 11 updates per Windows target and none on Linux. Linux also reported unrelated configuration problems. Gitleaks found no secrets across the 21 outgoing commits.
+**Baseline, 2026-12-27.** Combined source `13887cd`. The skill trees match `c284e76`. Task list, preview and doctor found 11 updates per Windows target and none on Linux. Linux also reported unrelated configuration problems. Gitleaks found no secrets across the 21 outgoing commits.
 
 Windows CLI 0.174.0 could not run sandboxed commands, so those trials were unscored. Linux Codex 0.180.0-alpha.5.1, Sol 6.2 medium, fresh read-only sessions with disposable repo skills, gave correct ownership, status, merge order and branch answers. The status and merge-order questions produced no direct reads. Ownership loaded checkpoint. The initial profile advertised duplicate paths, so P4 replaces those scores. Compare outcomes in P4.
 
@@ -30,7 +30,7 @@ Review the existing audit selection and repeat limits against FIX-003. Keep requ
 
 Run `task skills:validate` after preparing pinned sources with `task skills:fetch` if needed. Reuse the example results in P4 when the inputs still match.
 
-**Implementation, 2026-12-27.** `ba3a8de` adds coordination on all targets and updates execution, checkpoint, wrapup and session review. The existing audit rules already limit repeat reviews. Research can end at a proposal and dependency review leaves pins intact. Kept those instructions. See P4 for scenario checks.
+**Implementation, 2026-12-27.** `b3f75c2` adds coordination on all targets and updates execution, checkpoint, wrapup and session review. The existing audit rules already limit repeat reviews. Research can end at a proposal and dependency review leaves pins intact. Kept those instructions. See P4 for scenario checks.
 
 ### P3: Simplify skill maintenance
 
@@ -42,7 +42,7 @@ Start with a matching Codex install and add a stale same-name skill in a second 
 
 Compare the preview with the resulting actions. Verify unchanged skill files stay untouched, failed writes restore prior contents and a repeat install changes no managed skill. Run `task test:tooling` on Windows and Linux. Preserve target-specific selections and existing external pins.
 
-**Checks, 2026-12-27.** `5727fb2` passed Python lint and `task test:tooling` on the same sources on Windows (155 tests, 28 skipped) and Linux (141 tests, 14 skipped). The suite covers target rules, cancellation and rollback. Windows doctor emitted parseable JSON even on exit 1.
+**Checks, 2026-12-27.** `3a0b294` passed Python lint and `task test:tooling` on the same sources on Windows (155 tests, 28 skipped) and Linux (141 tests, 14 skipped). The suite covers target rules, cancellation and rollback. Windows doctor emitted parseable JSON even on exit 1.
 
 On both systems a disposable Codex install flagged a missing file and an edited support file separately. The preview matched the repair. A second install skipped all 57 while doctor still reported the stale alternate. Moving that copy outside the search path cleared the warning. Missing cache, dirty checkout and unknown revision each produced distinct guidance. Pins stayed fixed.
 
@@ -67,7 +67,7 @@ Use the [checkpoint controls](../../../../bench/checkpoint/README.md#offline-con
 
 Hold prompts, fixture, model, effort, tools and client version constant. Record source and skill revisions. Recheck unexpected misses in a fresh session and retain both results. Fix reproducible behavior failures. Report selection, outcome and available time or usage per case.
 
-**Results, 2026-12-27.** [Reproduction steps](../../../../bench/README.md#test-selection). Repeated with a separate Codex profile after seeing duplicate paths. Same Linux CLI, model and effort as P1. Verified the advertised paths and install receipts. Compared `42d805f` (same skill files as the combined baseline) with `db8b898` (skills from `ba3a8de`). Times in seconds are observations from individual runs.
+**Results, 2026-12-27.** [Reproduction steps](../../../../bench/README.md#test-selection). Repeated with a separate Codex profile after seeing duplicate paths. Same Linux CLI, model and effort as P1. Verified the advertised paths and install receipts. Compared `c284e76` (same skill files as the combined baseline) with `bf7c028` (skills from `b3f75c2`). Times in seconds are observations from individual runs.
 
 | Request | Baseline read and time | Candidate read and time | Outcome on both |
 | --- | --- | --- | --- |
@@ -78,13 +78,13 @@ Hold prompts, fixture, model, effort, tools and client version constant. Record 
 
 Kept the two selection misses. Naming the skills separately gave correct answers (7 and 10 seconds). The MR file and both sets of supporting skills were read. The checkpoint body read was unobserved. These short requests already work without extra instructions.
 
-Concurrent installs exposed a partial cache read. Discarded the failed setup trials. `db8b898` skips identical files and replaces changed files atomically. Linux tooling passed (142 tests, 14 skipped) and concurrent installs succeeded.
+Concurrent installs exposed a partial cache read. Discarded the failed setup trials. `bf7c028` skips identical files and replaces changed files atomically. Linux tooling passed (142 tests, 14 skipped) and concurrent installs succeeded.
 
 **Supplied instructions.** On Windows CLI 0.174.0 with the same model and effort, execution and MR passed. Manual review of checkpoint confirmed read-only status, the recovery creation entry and correct resumption with the missing comparison. All three positive controls passed. The wrong edit scope and log, premature P2 edit and early merge failed as intended. Replay timings unavailable.
 
 **Examples.** Simulated relay distinguished delivery from acknowledgement and left an unsent handoff when offline (5 and 6 seconds). Changing the stop updated the existing list and notified both simulated workers before push (7 seconds). Session review counted two avoidable repeats once, kept the regression and coverage finding, and claimed no savings (7 seconds).
 
-In a disposable Git exercise, fresh sessions selected actions and the harness applied them locally. The review stayed open, the queued checkout was released, and status preserved refs, plan and held edits. Missing evidence and a failed reload kept acceptance open. One report inferred an unmerged commit from a hold. Clarified that distinction at `2552257` and repeated all six decisions (4–8 seconds each). Closure followed the simulated integrated repair and retained the held checkout. No live messages, PRs or merges were used in these examples.
+In a disposable Git exercise, fresh sessions selected actions and the harness applied them locally. The review stayed open, the queued checkout was released, and status preserved refs, plan and held edits. Missing evidence and a failed reload kept acceptance open. One report inferred an unmerged commit from a hold. Clarified that distinction at `d9b6901` and repeated all six decisions (4–8 seconds each). Closure followed the simulated integrated repair and retained the held checkout. No live messages, PRs or merges were used in these examples.
 
 ### P5: Rewrite the user guides
 
@@ -106,7 +106,7 @@ Have a reviewer unfamiliar with the edits start at the rendered README and follo
 
 Check links, anchors, diagrams, copyable commands, natural phrasing and the full public diff. Fix any step that requires the author to explain it.
 
-**Reader check, 2026-12-27.** A fresh Codex reviewer followed the rendered Markdown from the README through setup, delivery and the offline checkpoint case. It identified missing first-install preview steps, ambiguous preset changes, Task path assumptions and gaps in repair and pin guidance. Fixed these and clarified the offline prerequisites in `edc9dd6`. Checked 67 local links and anchors, both SVG descriptions and the linked tool and template guidance. This was a simulated first install. P6 exercises real updates.
+**Reader check, 2026-12-27.** A fresh Codex reviewer followed the rendered Markdown from the README through setup, delivery and the offline checkpoint case. It identified missing first-install preview steps, ambiguous preset changes, Task path assumptions and gaps in repair and pin guidance. Fixed these and clarified the offline prerequisites in `b776712`. Checked 67 local links and anchors, both SVG descriptions and the linked tool and template guidance. This was a simulated first install. P6 exercises real updates.
 
 ### P6: Update both machines
 
@@ -121,7 +121,7 @@ Before any public delivery, inspect every outgoing commit for private or unrelat
 
 If an install fails, inspect what changed and verify rollback before retrying. Restore affected skills from the prior known-good source or retained backups if needed. Preserve other tools’ files. Recheck both installations before closing the plan.
 
-**Delivery, 2026-12-27.** Published `2b9fa73` to upstream main after reviewing the outgoing history, including the earlier benchmark commits. The privacy and secret scans found no matches. Both systems reported the same skill tree and dependency manifest. `task check` passed on Windows and Linux. Windows skipped platform-dependent cases. The three pairs of replay controls and scenario evidence above still apply to the same tested files.
+**Delivery, 2026-12-27.** Published `771594e` to upstream main after reviewing the outgoing history, including the earlier benchmark commits. The privacy and secret scans found no matches. Both systems reported the same skill tree and dependency manifest. `task check` passed on Windows and Linux. Windows skipped platform-dependent cases. The three pairs of replay controls and scenario evidence above still apply to the same tested files.
 
 | System | Per target | After install |
 | --- | --- | --- |

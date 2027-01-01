@@ -5,7 +5,7 @@
 | ID | Priority | Requirement | Check |
 | --- | --- | --- | --- |
 | REQ-001 | Must | Honor the existing Task comparison modes in planning and debugging. | Capture both modes offline through Task. Verify that only the target instructions differ on identical inputs, including the planning reviewer. Check an invalid mode fails before model use and existing default runs and controls still work. |
-| REQ-002 | Must | Document a short Git and Task recipe for comparing two versions of one skill. | Replay coordination with the example before and after `624fc9c`. Verify identical request hashes, different skill hashes and the same runner, model, effort and rubric. Record both decisions and usage, including ties. |
+| REQ-002 | Must | Document a short Git and Task recipe for comparing two versions of one skill. | Replay coordination with the example before and after `ec411ff`. Verify identical request hashes, different skill hashes and the same runner, model, effort and rubric. Record both decisions and usage, including ties. |
 | REQ-003 | Must | Check whether the agent finds an unlisted decision and verifies it against implementation evidence. | Run both discovery cases below. Record the files read, test evidence, proposed action and any unexpected edits. Repeat a miss in a fresh session. |
 
 ## User Experience And Public Surface

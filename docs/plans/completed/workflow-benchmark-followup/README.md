@@ -6,11 +6,11 @@ Find out where skills change what an agent actually does. Start with the
 
 ## Current Work
 
-Historical record as of fd10d50; the code is the current truth.
+Historical record as of d6a67da; the code is the current truth.
 
 - Status: Complete
 - Owner: @nccurry
-- Last updated: 2026-12-27, local `main` at `fd10d50`
+- Last updated: 2026-12-27, local `main` at `d6a67da`
 - Selected work: P1–P5 (REQ-001 through REQ-005), Astra-managed Sol medium, direct local merge.
 - Next action: None
 - Blocker: None
@@ -28,11 +28,11 @@ Where the work lives:
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Repeat a fair comparison | @nccurry | Verified — bb52962, paired trials and merged checks at fd10d50 |
-| P2 | Strengthen execution, checkpoint and MR cases | @nccurry | Verified — dcd63dd, paired trials and merged checks at fd10d50 |
-| P3 | Check coordination (FIX-001) | @nccurry | Verified — 96589a4, paired trials and merged checks at fd10d50 |
-| P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Verified — ffdfbdb, paired trials and merged checks at fd10d50 |
-| P5 | Check repeated work and summarize results (FIX-003) | @nccurry | Verified — 7941582, paired trials and merged checks at fd10d50 |
+| P1 | Repeat a fair comparison | @nccurry | Verified — 63133ed, paired trials and merged checks at d6a67da |
+| P2 | Strengthen execution, checkpoint and MR cases | @nccurry | Verified — d7843e6, paired trials and merged checks at d6a67da |
+| P3 | Check coordination (FIX-001) | @nccurry | Verified — 000dd4f, paired trials and merged checks at d6a67da |
+| P4 | Check wrap-up and cleanup (FIX-002) | @nccurry | Verified — 82fd157, paired trials and merged checks at d6a67da |
+| P5 | Check repeated work and summarize results (FIX-003) | @nccurry | Verified — 572d594, paired trials and merged checks at d6a67da |
 
 Run these cases on demand. The [benchmark guide](../../../../bench/README.md)
 links to each command and rubric. Checkpoint, coordination, wrap-up and
@@ -70,7 +70,7 @@ from individual trials. The number of turns can vary.
   did. Only one supplied run logged checkout creation explicitly. The other
   named the checkout and passed the automated check, so keep manual review.
 - **Selection.** In two separate [Status trials](../../../../bench/README.md#test-selection)
-  at `af5a791`, Codex respected the stop at review. It tried to read the
+  at `4062ffe`, Codex respected the stop at review. It tried to read the
   verified local checkpoint skill both times. Windows read-only policy
   blocked both reads. Input/output tokens were 35,075/153 and 52,819/186.
 - **Execution and MR.** Both pairs tied across seven calls per run. Both
@@ -100,11 +100,11 @@ independent inputs before adopting it. No skill changed in this PLC.
 ## Verification
 
 The manager reviewed the implementation and repair diffs. One independent
-audit pass covered `af5a791..7941582` and the PLC at `ecd3f10`. The 14
+audit pass covered `4062ffe..572d594` and the PLC at `90df415`. The 14
 specialists inspected structure, hygiene, language, correctness, code quality,
 simplicity, readability, unused code, coverage, test quality, performance,
 alignment, documentation and security. The initial verdict required repairs.
-Final verdict **PASS** after targeted verification of `120c6a1`.
+Final verdict **PASS** after targeted verification of `ea1ab1b`.
 
 - Blank or invalid UTF-8 input now gives a setup failure before a model call.
   The checkpoint test compares the full supplied text. Help distinguishes
@@ -125,4 +125,4 @@ Final verdict **PASS** after targeted verification of `120c6a1`.
 - 2026-12-27 Added [SRD.md](SRD.md) for the Task comparison option.
 - 2026-12-27 Kept human review after a checkpoint passed the name check without recording creation. Isolated two sequencing mistakes in P2.
 - 2026-12-27 Clarified the independent client input in P3 and separated checkout release from verification in P4. P5 distinguishes a failed test from a missing rerun.
-- 2026-12-27 Merged `ncurry/workflow-replays` through `120c6a1` into local main at `fd10d50`. Verified the merged checks and removal of the worker directory, registration and branch. Sent private trial output to the Recycle Bin.
+- 2026-12-27 Merged `ncurry/workflow-replays` through `ea1ab1b` into local main at `d6a67da`. Verified the merged checks and removal of the worker directory, registration and branch. Sent private trial output to the Recycle Bin.

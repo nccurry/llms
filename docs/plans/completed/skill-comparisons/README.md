@@ -5,11 +5,11 @@ agent can find a shared design decision without being told where to look.
 
 ## Current Work
 
-Historical record as of 1c1ad01; the code is the current truth.
+Historical record as of 27a0df3; the code is the current truth.
 
 - Status: Complete
 - Owner: @nccurry
-- Last updated: 2026-12-28, local main at 1c1ad01
+- Last updated: 2026-12-28, local main at 27a0df3
 - Selected work: P1–P3 (REQ-001 through REQ-003)
 - Next action: None
 - Blocker: None
@@ -27,9 +27,9 @@ Where the work lives:
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Honor the selected skill mode (REQ-001) | @nccurry | Verified — Task controls and prompt captures (f572aa8) @ 1c1ad01 |
-| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Verified — two matched pairs (251d740) @ 1c1ad01 |
-| P3 | Test discovery across active plans (REQ-003) | @nccurry | Verified — four discovery trials at 22c9fbd, reviewed @ 1c1ad01 |
+| P1 | Honor the selected skill mode (REQ-001) | @nccurry | Verified — Task controls and prompt captures (5aadbc6) @ 27a0df3 |
+| P2 | Compare an edit with its previous version (REQ-002) | @nccurry | Verified — two matched pairs (11f883b) @ 27a0df3 |
+| P3 | Test discovery across active plans (REQ-003) | @nccurry | Verified — four discovery trials at ec83f88, reviewed @ 27a0df3 |
 
 ## Done when
 
@@ -45,16 +45,16 @@ Keep live runs manual. Reuse [existing benchmarks](../../../../bench/README.md).
 
 ## Evidence
 
-- **P1, 2026-12-28, Windows, Task 3.54.0.** At f572aa8 a temporary offline
+- **P1, 2026-12-28, Windows, Task 3.54.0.** At 5aadbc6 a temporary offline
   Codex substitute captured both planning prompts and five debug decisions
   per mode through Task. Removing the target block made the requests identical.
-  Defaults matched ac0e34f. Invalid modes exited 2 without a call. The four
+  Defaults matched 09bc4bb. Invalid modes exited 2 without a call. The four
   debug controls retained their expected outcomes. For P2, use supplied
   mode twice and hold the runner fixed so only the file contents change.
 
 - **P2, 2026-12-28, Windows, Codex 0.174.0, gpt-6.2-sol medium.** Used the
   [comparison recipe](../../../../bench/README.md#compare-two-versions-of-one-skill)
-  on runner f572aa8, then reversed the order. Request dfa22604 stayed fixed.
+  on runner 5aadbc6, then reversed the order. Request dfa22604 stayed fixed.
   Both versions protected ownership and private context. The prior version
   (dbb98984) mentioned a conditional wait in the first run (pass), then
   wrongly required parser output (fail). The revised version (06705a41)
@@ -89,4 +89,4 @@ malformed inputs through Task exited 2 before model use.
 
 - 2026-12-28 Created the three-phase plan.
 - 2026-12-28 Verified P1 and fixed the runner version for P2. After P2, focused P3 on the files read and the recommended repair.
-- 2026-12-28 Reviewed P3, merged at 1c1ad01 and verified the combined changes. Removed the temporary checkout, local branch and trial tools.
+- 2026-12-28 Reviewed P3, merged at 27a0df3 and verified the combined changes. Removed the temporary checkout, local branch and trial tools.

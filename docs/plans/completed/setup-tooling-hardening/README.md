@@ -7,11 +7,11 @@ in one place.
 
 ## Current Work
 
-Historical record as of `7ea887b`; the code is the current truth.
+Historical record as of `800442a`; the code is the current truth.
 
 - Status: Complete
 - Owner: @nccurry
-- Last updated: 2026-11-06, `main` at `7ea887b`
+- Last updated: 2026-11-06, `main` at `800442a`
 - Selected work: P1 to P5 — REQ-001 to REQ-020 and REQ-022; delivered by direct merges into `main`.
 - Next action: None
 - Blocker: None
@@ -29,11 +29,11 @@ Where the work lives:
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| [P1](IMPLEMENTATION_PLAN.md#p1-separate-lint-and-type-checks-for-python-outside-piw) | Separate lint and type checks for Python outside piw | | Verified — lint:python 0 findings, test and check pass @ 1ea0b4b; merged by fast-forward |
-| [P2](IMPLEMENTATION_PLAN.md#p2-windows-checks-from-linux) | Windows checks from Linux | | Verified — check (lint:shell, lint:powershell, 23 Pester tests, repo tests) and test:tooling 70 OK on the merged source @ fecb474 |
-| [P3](IMPLEMENTATION_PLAN.md#p3-end-to-end-configure-test) | End-to-end configure test | | Verified — test:tooling 48 OK with pinned tools required, fresh-clone run OK @ d0c60a9; merged by fast-forward |
-| [P4](IMPLEMENTATION_PLAN.md#p4-host-adapters-and-a-split-configure) | Host adapters and a split configure | | Verified — check and test:tooling 83 OK, old-vs-new harness 15/15 same; REQ-020 preview from `main` identical to the pre-P4 baseline @ beb4a06 |
-| [P5](IMPLEMENTATION_PLAN.md#p5-tools-described-by-the-manifest) | Tools described by the manifest | | Verified — check and test:tooling 143 OK on the merged source; REQ-020 preview from `main` identical to the pre-P4 baseline; `doctor` healthy after the final install @ 7ea887b |
+| [P1](IMPLEMENTATION_PLAN.md#p1-separate-lint-and-type-checks-for-python-outside-piw) | Separate lint and type checks for Python outside piw | | Verified — lint:python 0 findings, test and check pass @ 056ff76; merged by fast-forward |
+| [P2](IMPLEMENTATION_PLAN.md#p2-windows-checks-from-linux) | Windows checks from Linux | | Verified — check (lint:shell, lint:powershell, 23 Pester tests, repo tests) and test:tooling 70 OK on the merged source @ d1e631c |
+| [P3](IMPLEMENTATION_PLAN.md#p3-end-to-end-configure-test) | End-to-end configure test | | Verified — test:tooling 48 OK with pinned tools required, fresh-clone run OK @ 4858140; merged by fast-forward |
+| [P4](IMPLEMENTATION_PLAN.md#p4-host-adapters-and-a-split-configure) | Host adapters and a split configure | | Verified — check and test:tooling 83 OK, old-vs-new harness 15/15 same; REQ-020 preview from `main` identical to the pre-P4 baseline @ 48ed17a |
+| [P5](IMPLEMENTATION_PLAN.md#p5-tools-described-by-the-manifest) | Tools described by the manifest | | Verified — check and test:tooling 143 OK on the merged source; REQ-020 preview from `main` identical to the pre-P4 baseline; `doctor` healthy after the final install @ 800442a |
 
 ## Done when
 
@@ -41,7 +41,7 @@ The requirements and their checks are in [SRD.md](SRD.md).
 
 ## Log
 
-- 2026-11-06 Created from the setup-tooling audit follow-ups; baseline measured at `284290e`.
+- 2026-11-06 Created from the setup-tooling audit follow-ups; baseline measured at `a779f71`.
 - 2026-11-06 Independent review: moved pyright's config into `lint/` (a root file overrode piw's), enforced hashes through `uv pip install --require-hashes`, kept development-only tools out of `mise.toml`, limited C901 to `manage_agent_tools.py`, and made the golden test and grep checks reliable.
 - 2026-11-06 Decision: P2 fixes the two Windows defects (REQ-009 CRLF part, REQ-012); shellcheck stays (REQ-007); hosted Windows CI not now; pyright strict for the setup script added as REQ-022 in P5 ([SADD](SADD.md#decisions-and-alternatives)).
 - 2026-11-06 Decision: removed the commit-scan requirement (formerly REQ-021) at the owner's request.

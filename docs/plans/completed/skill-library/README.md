@@ -8,7 +8,7 @@ learn from earlier work without adding steps to routine changes.
 
 - Status: Complete
 - Owner: @nccurry
-- Last updated: 2027-01-01, main at 735ce12
+- Last updated: 2027-01-01, main at 8601d8c
 - Selected work: P1–P5 (REQ-001 through REQ-009)
 - Next action: None
 - Blocker: None
@@ -26,11 +26,11 @@ Where the work lives:
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Check model guidance and retire obsolete entries (REQ-001–002) | @nccurry | Verified — installed presets and retirement checks @ 735ce12 |
-| P2 | Make tuning and session reviews easier to find (REQ-003–004) | @nccurry | Verified — paired selection trials @ 735ce12 |
-| P3 | Add independent feature assessment and test strategy (REQ-005–006) | @nccurry | Verified — workflow and coverage trials @ 735ce12 |
-| P4 | Refine existing workflows and test a shorter checkpoint (REQ-007–008) | @nccurry | Verified — checkpoint and decision replays @ 735ce12 |
-| P5 | Check selection, behavior and installation together (REQ-009) | @nccurry | Verified — combined checks and upgrade tests @ 735ce12 |
+| P1 | Check model guidance and retire obsolete entries (REQ-001–002) | @nccurry | Verified — installed presets and retirement checks @ 8601d8c |
+| P2 | Make tuning and session reviews easier to find (REQ-003–004) | @nccurry | Verified — paired selection trials @ 8601d8c |
+| P3 | Add independent feature assessment and test strategy (REQ-005–006) | @nccurry | Verified — workflow and coverage trials @ 8601d8c |
+| P4 | Refine existing workflows and test a shorter checkpoint (REQ-007–008) | @nccurry | Verified — checkpoint and decision replays @ 8601d8c |
+| P5 | Check selection, behavior and installation together (REQ-009) | @nccurry | Verified — combined checks and upgrade tests @ 8601d8c |
 
 ## Done when
 
@@ -94,7 +94,7 @@ catalog cannot verify which worker a particular installation ran.
 
 ## Evidence
 
-Compared b236e3d with the revised skills in 735ce12. Used Codex CLI
+Compared c65227d with the revised skills in 8601d8c. Used Codex CLI
 0.172.0 with Sol and Claude Code 2.1.348 with Opus 5.5, both at medium
 effort. These were small paired trials on synthetic requests. They show
 how each client answered those questions, not a general success rate.
@@ -153,4 +153,4 @@ unavailable, so the controls used the installed Python 3 interpreter.
 
 - 2027-01-01 Created the plan after reviewing usage, client settings and model guidance.
 - 2027-01-01 Local review clarified retirement, discovery and validation scope.
-- 2027-01-01 Verified P1–P5 on main at 735ce12 against baseline b236e3d.
+- 2027-01-01 Verified P1–P5 on main at 8601d8c against baseline c65227d.

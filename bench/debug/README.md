@@ -11,7 +11,7 @@ Save stdout to a private JSONL file outside the checkout. Record the repository
 revision and the Codex CLI version. The run records the model, skill hash,
 session IDs, numbered action receipts, check results and final fixture revision.
 
-The case adapts the checkpoint replay failure fixed at `91e7fc3`. The fixture
+The case adapts the checkpoint replay failure fixed at `07f932d`. The fixture
 models the path alias with a fixed mapping and synthetic Git output. The
 behavior checks execute the comparison with the chosen edit. The model sees
 the case prompt, skill and receipts in fresh read-only sessions. The runner

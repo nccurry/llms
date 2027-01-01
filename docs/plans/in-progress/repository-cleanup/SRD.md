@@ -16,7 +16,7 @@
 ## Installation comparison
 
 Use the last unchanged revision as the baseline. Record its SHA and any
-differences from e3f35a0. Reuse the [configuration fixtures](../../../../tests/fixtures/configure/)
+differences from c91002c. Reuse the [configuration fixtures](../../../../tests/fixtures/configure/)
 and [host adapter tests](../../../../tests/test_host_adapters.py). Use
 disposable homes and fake external services. Never use a contributor's
 live settings, credentials or session history as fixtures.

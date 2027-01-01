@@ -36,7 +36,7 @@ script without changing what it writes.
 
 ## Current System And Prerequisites
 
-Inspected at `284290e` on 2026-11-06.
+Inspected at `a779f71` on 2026-11-06.
 
 - `piw/pyproject.toml` scopes ruff (rules B, D, E, F, I, PERF, PL, RUF, S,
   SIM, TRY, UP; line length 100; Python 3.14) and pyright strict to piw's own
@@ -109,7 +109,7 @@ Inspected at `284290e` on 2026-11-06.
 | ID | Priority | Requirement | Check |
 | --- | --- | --- | --- |
 | REQ-001 | Must | A root ruff configuration governs every tracked Python file outside `piw/` and outside eval fixture projects; files under `piw/` keep using `piw/pyproject.toml`. | `ruff check --show-settings scripts/manage_agent_tools.py` names the root `ruff.toml`; the same for `piw/src/piw/cli.py` names `piw/pyproject.toml`; the Python files in `ruff check --show-files` equal `git ls-files '*.py' ':!piw' ':!tests/skill-evals/**/fixture/**'`. |
-| REQ-002 | Must | piw's configuration and checks are unchanged, and piw's type check still reads piw's own configuration. | `git diff 284290e -- piw/` → empty; `./bootstrap.sh piw:check` → passes; `cd piw && uv run --locked pyright --verbose` names `piw/pyproject.toml` as its configuration. |
+| REQ-002 | Must | piw's configuration and checks are unchanged, and piw's type check still reads piw's own configuration. | `git diff a779f71 -- piw/` → empty; `./bootstrap.sh piw:check` → passes; `cd piw && uv run --locked pyright --verbose` names `piw/pyproject.toml` as its configuration. |
 | REQ-003 | Must | `task lint:python` runs `ruff check`, `ruff format --check` and pyright (basic mode, and strict for the REQ-022 files from P5) on the in-scope files, from an environment installed with `--require-hashes` from a hash-pinned requirements file, and exits 0 on the delivered branch. | `./bootstrap.sh lint:python` → exit 0 and prints the pinned versions; with every hash of one package changed in the requirements file (uv accepts a package when any listed hash matches), `deps:dev-tools` fails with a hash-mismatch error, and `lint:python` then refuses to run until `deps:dev-tools` succeeds. |
 | REQ-004 | Must | `task check` and `task ci` run `lint:python`, and fail when an in-scope file has a finding. | With FIX-009 applied in a scratch worktree, `./bootstrap.sh check` and `./bootstrap.sh ci` each exit non-zero naming that file and F401. |
 | REQ-005 | Must | The lint configuration lands first; then one commit only reformats, and it is listed in `.git-blame-ignore-revs`. | Running the pinned `ruff format` on that commit's parent (which already holds `ruff.toml`) reproduces its tree exactly; `.git-blame-ignore-revs` lists it. |

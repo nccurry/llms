@@ -52,7 +52,7 @@ Hosted Windows CI is not selected (the owner chose not now).
      or a suppression in the REQ-006 form only where the code is right as is.
 - Validation: `./bootstrap.sh lint:python` → exit 0, and fails with one
   hash changed; `ruff check --show-settings` and `--show-files` as in
-  REQ-001; `git diff 284290e -- piw/` → empty; `./bootstrap.sh piw:check` →
+  REQ-001; `git diff a779f71 -- piw/` → empty; `./bootstrap.sh piw:check` →
   pass; `cd piw && uv run --locked pyright --verbose` names
   `piw/pyproject.toml`; FIX-009 known failure through `check` and `ci`;
   REQ-005 reformat reproduction; `./bootstrap.sh test` → unchanged pass
@@ -60,18 +60,18 @@ Hosted Windows CI is not selected (the owner chose not now).
 - Exit criterion: every P1 requirement's check passes on `main`.
 - Rollback or fallback: revert the phase's commits; the formatting commit
   reverts cleanly on its own.
-- Evidence (code commit 1ea0b4bb947d86489cd3a14f610e61592a6c0df9 unless another commit is named):
+- Evidence (code commit 056ff764108cd7b72af0c9d63e7f8c056619d477 unless another commit is named):
   - Targets: ruff `target-version = "py311"` and pyright `pythonVersion = "3.11"`, with
     py310 overrides in both tools for the two skill scripts that declare it. `git grep -n -E
     '^\s*except [A-Za-z_.]+, ' -- '*.py' ':!piw'` finds nothing.
-  - Baseline on the configuration commit 373f17a: ruff check 200 findings (a first draft of the
+  - Baseline on the configuration commit 71abf25: ruff check 200 findings (a first draft of the
     config gave 528), `ruff format --check` says 25 of 27 files would change, pyright basic 67
     errors (78 with a draft config that could not see tomlkit). Final: ruff check,
     ruff format --check and pyright (`--warnings`) all report 0.
   - REQ-001: `ruff check --show-settings` names `ruff.toml` for `scripts/manage_agent_tools.py`
     and `piw/pyproject.toml` for `piw/src/piw/cli.py`; `ruff check --show-files` equals
     `git ls-files '*.py' ':!piw' ':!tests/skill-evals/**/fixture/**'` (27 files).
-  - REQ-002: `git diff 6968fd2 -- piw/` is empty; `./bootstrap.sh piw:check` exits 0 (185 passed);
+  - REQ-002: `git diff 82d74f1 -- piw/` is empty; `./bootstrap.sh piw:check` exits 0 (185 passed);
     `cd piw && uv run --locked pyright --verbose` prints "Loading pyproject.toml file at
     …/piw/pyproject.toml".
   - REQ-003: `./bootstrap.sh deps:dev-tools` then `./bootstrap.sh lint:python` exit 0 and print
@@ -82,17 +82,17 @@ Hosted Windows CI is not selected (the owner chose not now).
     and `lint:python` clears the wrapper variables that would download another pyright or Node.
     With `PATH=/usr/bin:/bin`, a temporary `HOME`, `PYRIGHT_PYTHON_FORCE_VERSION=latest` and
     `PYRIGHT_PYTHON_USE_BUNDLED_PYRIGHT=0`, `./bootstrap.sh lint:python` exits 0 and the temporary
-    HOME stays empty (checked at 1ea0b4b; debug output showed "Using nodejs_wheel package").
-  - REQ-004: in a detached scratch worktree at 1ea0b4b with `import colorsys` added to
+    HOME stays empty (checked at 056ff76; debug output showed "Using nodejs_wheel package").
+  - REQ-004: in a detached scratch worktree at 056ff76 with `import colorsys` added to
     `scripts/install_skills.py`, after its own `deps:dev-tools`, `./bootstrap.sh check` and
     `./bootstrap.sh ci` each exit 201 and print "F401 [*] `colorsys` imported but unused" at
     `scripts/install_skills.py:13:8`. The worktree was removed afterwards.
-  - REQ-005: formatting commit 090d7e29ca40591faf55f171a8d71790ecbb83c8, listed in
-    `.git-blame-ignore-revs`. The pinned ruff 0.16.2 `format` run on its parent 373f17a gives
+  - REQ-005: formatting commit 6f6537e5c3e6084410c74ad62924328f4244c982, listed in
+    `.git-blame-ignore-revs`. The pinned ruff 0.16.2 `format` run on its parent 71abf25 gives
     tree 05b70841291f132044521c670306101e4f14dd83, equal to the commit's tree.
   - REQ-006: every `noqa` in scope matches `# noqa: <CODE> - <reason>`; there is no
-    `pyright: ignore`, `type: ignore` or `ruff: noqa` (checked at 1ea0b4b).
-  - At 1ea0b4b: `./bootstrap.sh test` exits 0 (piw 185 passed, setup-script tests 26 OK, launcher
+    `pyright: ignore`, `type: ignore` or `ruff: noqa` (checked at 056ff76).
+  - At 056ff76: `./bootstrap.sh test` exits 0 (piw 185 passed, setup-script tests 26 OK, launcher
     tests 3 pass); `./bootstrap.sh check` exits 0.
 
 ### P2: Windows checks from Linux
@@ -135,17 +135,17 @@ Hosted Windows CI is not selected (the owner chose not now).
 - Exit criterion: every P2 requirement's check passes on `main`.
 - Rollback or fallback: revert; generated `task.cmd` files are rewritten on
   the next bootstrap.
-- Evidence (first pass: 8de5d17, 9dcb7d9, fac3ed2; repairs after the strict audit: 1f845f7, 97afede,
-  5aab033, 5cf427a, 7bb3e24; second audit: 11b85ab, 5bcd48a, 6cb44f8, f253379; the final checks below
-  ran on f253379):
+- Evidence (first pass: 49e7282, 30b0a26, 0b87726; repairs after the strict audit: feb43aa, 6344f66,
+  c4f71e7, a9295b6, 34de826; second audit: 087f5bc, af54da1, d1892ef, 413c435; the final checks below
+  ran on 413c435):
   - Separate mise configuration: `lint/mise.toml` pins shellcheck 0.11.0 and PowerShell 7.6.7;
     `lint/mise.lock` has all six `mise.lock` platforms (windows-arm64 shellcheck uses the x64 zip).
     Task runs mise with `lint/` as the working directory (`mise -C lint ...`); mise then reads
     `lint/mise.toml` and, above it, the root `mise.toml`, and `mise lock` there wrote only
-    `lint/mise.lock`. `git diff 1164802 -- mise.toml mise.lock piw/` is empty.
+    `lint/mise.lock`. `git diff 043cd1e -- mise.toml mise.lock piw/` is empty.
   - Known failures, run in a scratch worktree of the commit. `lint:powershell` lints tracked files
     only, so a sample must be `git add`-ed first (an untracked sample gave "No findings."; run on
-    7bb3e24): a `.ps1` using `??` → `lint:powershell`
+    34de826): a `.ps1` using `??` → `lint:powershell`
     exit 201, "Error PSUseCompatibleSyntax: The null-coalescing operator syntax '$x ?? $y' is not
     available by default in PowerShell versions 3,4,5,6"; a `.ps1` with `Get-Content -AsByteStream`
     → "Warning PSUseCompatibleCommands: The parameter 'AsByteStream' is not available for command
@@ -174,12 +174,12 @@ Hosted Windows CI is not selected (the owner chose not now).
   - Also exit 0: `lint:python`, `./bootstrap.sh test`, `./bootstrap.sh check`, `./bootstrap.sh ci`.
   - REQ-013: `docs/setup.md` "Windows setup: what Linux checks cannot prove".
   - Repairs (strict audit), each with the check that covers it:
-    - Pinned modules by exact path (97afede): `lint/import_pinned_module.ps1`; the runners assert
+    - Pinned modules by exact path (6344f66): `lint/import_pinned_module.ps1`; the runners assert
       the loaded `ModuleBase`; the task preconditions test `<modules>/<name>/<version>`.
       `tests/test_powershell_runners.py` puts a decoy `99.0.0` of each module in
       `~/.local/share/powershell/Modules` of a scratch HOME (first checking that the decoy
       shadows a plain import), and both runners still load the pinned copy.
-    - Shared shims (1f845f7, replaced by 11b85ab after the second audit): shellcheck and
+    - Shared shims (feb43aa, replaced by 087f5bc after the second audit): shellcheck and
       PowerShell use `.tools/lint-mise/data` and read only `lint/mise.toml`. A checkout whose mise
       data directory resolves physically outside the checkout (a link at `.tools`, `.tools/mise`
       or `.tools/mise/data`, relative links, chains) never runs `mise install`:
@@ -194,21 +194,21 @@ Hosted Windows CI is not selected (the owner chose not now).
       A's shims were unchanged; a copy owning a hard-linked data directory kept shims pointing
       at itself. `tests/test_ensure_mise_tools.py` covers the same cases with stand-in mise
       programs (no install or reshim call when shared).
-    - `task.cmd` (5aab033, then 5bcd48a): a new file is CRLF; an existing file that differs only
+    - `task.cmd` (c4f71e7, then af54da1): a new file is CRLF; an existing file that differs only
       in line endings is not rewritten (rewriting a running batch file breaks `cmd`); a UTF-8 BOM
       or other text difference is rewritten (bytes compared, not `ReadAllText`). Pester: 23 pass.
-    - Module re-check (6cb44f8): after `Invoke-Pester` and `Invoke-ScriptAnalyzer` the runners
+    - Module re-check (d1892ef): after `Invoke-Pester` and `Invoke-ScriptAnalyzer` the runners
       check every loaded copy again. Checked by hand: a test that imports a decoy Pester 5.0.0
       from a scratch HOME fails the run ("Loaded Pester from .../5.0.0 instead of ..."), and a
       failing assertion still gives a non-zero exit.
-    - `lint/install_powershell_modules.py` tests (97afede, `tests/test_install_powershell_modules.py`):
+    - `lint/install_powershell_modules.py` tests (6344f66, `tests/test_install_powershell_modules.py`):
       an in-memory package, no network; a mismatch raises and leaves nothing unpacked.
-    - Windows quoting tests (5cf427a): all five quote characters round-trip through PowerShell's
+    - Windows quoting tests (a9295b6): all five quote characters round-trip through PowerShell's
       parser in the Python and Node tests; the Node expectation is written by hand.
-    - Windows procedure in `docs/setup.md` (7bb3e24): ACL check on the config backups, a junction
+    - Windows procedure in `docs/setup.md` (34de826): ACL check on the config backups, a junction
       sub-step, `-ExecutionPolicy Bypass` or `task` throughout, hook values read with
       `ConvertFrom-Json`, and `task deps:dev-tools:lock` for the lint pins.
-  - Final checks on f253379, all exit 0: `deps:dev-tools`, `lint:shell`, `lint:powershell`,
+  - Final checks on 413c435, all exit 0: `deps:dev-tools`, `lint:shell`, `lint:powershell`,
     `test:powershell` (23 passed), `lint:python`, `test:tooling` (48 OK), `test:agent-launchers`
     (6 pass, 0 skipped), `./bootstrap.sh test`, `./bootstrap.sh check` (309 skills-and-tests OK).
 
@@ -238,7 +238,7 @@ Hosted Windows CI is not selected (the owner chose not now).
 - Exit criterion: REQ-014 and REQ-015 pass on `main` with no change to
   setup behavior.
 - Rollback or fallback: revert; tests only.
-- Evidence (code commits 9ceb757 and d0c60a9, base 1164802):
+- Evidence (code commits 5422456 and 4858140, base 043cd1e):
   - Test: `tests/test_configure_end_to_end.py`; fixtures in `tests/fixtures/configure/`: `seed/`
     (FIX-001 to FIX-004), `golden/` (FIX-006, ten files), `scenarios/<name>/{seed,golden}`,
     `fake_upstream_tools.py` and `fake_gitnexus_cli.js` (FIX-005). It copies `scripts/` and
@@ -276,7 +276,7 @@ Hosted Windows CI is not selected (the owner chose not now).
     `.jsonc`, comment-keeping and OpenCode 2 tests fail; `private_permissions` makes files 0644 →
     `.serena/serena_config.yml` mode test fails; `configure_pi` always appends the prefix →
     `test_second_run_keeps_every_file_unchanged` fails on `.pi/agent/settings.json`.
-  - `./bootstrap.sh test`, `./bootstrap.sh lint:python` exit 0; `git diff 1164802 -- scripts/ piw/`
+  - `./bootstrap.sh test`, `./bootstrap.sh lint:python` exit 0; `git diff 043cd1e -- scripts/ piw/`
     is empty; the owner's real `~/.claude.json`, `~/.claude/settings.json`, `~/.codex/config.toml`
     and `~/.codex/hooks.json` kept their mtimes.
   - Seen, not changed: an OpenCode 2 migration drops comments inside the legacy `mcp` block, so
@@ -307,7 +307,7 @@ Hosted Windows CI is not selected (the owner chose not now).
 - Exit criterion: P4's requirements pass on `main`.
 - Rollback or fallback: revert the phase; the golden test proves the old code
   is still correct.
-- Evidence (code commits 12421df and the repair commit after it, base ae975e8):
+- Evidence (code commits 8176d12 and the repair commit after it, base b5ae725):
   - Design: `HostAdapter` and `StandardProfile` (typed named tuples; frozen dataclasses fail when a
     test loads the script without registering it in `sys.modules`) in
     `scripts/manage_agent_tools.py`. One adapter each for codex, claude, pi and opencode, listed in
@@ -322,7 +322,7 @@ Hosted Windows CI is not selected (the owner chose not now).
     the adapter's environment step, `register_serena`, `back_up_server_files`, `set_up_gitnexus`,
     `run_cq_install` (both through `run_with_server_restore`), `configure_serena_hooks` and
     `write_managed_config`. Order of writes and upstream calls is unchanged. File length 1619 → 1908.
-  - REQ-016: `git diff ae975e8 -- tests/test_configure_end_to_end.py tests/fixtures/configure/` →
+  - REQ-016: `git diff b5ae725 -- tests/test_configure_end_to_end.py tests/fixtures/configure/` →
     empty; `./bootstrap.sh test:tooling REQUIRE_PINNED_TOOLS=1` → 61 tests OK (48 + 13 new).
   - REQ-017: `tests/test_host_adapters.py` registers two fake adapters in `ADAPTERS`: a bare one
     and one that sets every optional field (hooks file in a folder its name does not give, exec-form
@@ -338,7 +338,7 @@ Hosted Windows CI is not selected (the owner chose not now).
     skills check for a host it does not know and reports that in `skills.skipped`.
   - REQ-020: an old-versus-new harness (the end-to-end sandbox, 15 cases: configure, doctor and
     preview for every target, with the files, modes and backups compared) is identical between
-    `ae975e8` and the new script. Run from the p4-hosts checkout, `preview` differs from the saved
+    `b5ae725` and the new script. Run from the p4-hosts checkout, `preview` differs from the saved
     baseline only in `serena_hooks` for codex and claude ("would update" for "unchanged"), because
     the hook command holds the checkout's own `.tools` path while the user's hook files name the
     main checkout's; the old script run from the same checkout gives the same two differences.
@@ -372,17 +372,17 @@ Hosted Windows CI is not selected (the owner chose not now).
 - Rollback or fallback: revert the phase; the manifest fields are ignored by
   the P4 code.
 - Evidence:
-  - Audit repair, code at the commit `fix(setup): tie the release URL to the source and tighten manifest checks` after `7edb164` (first delivery `bde06f1`); it ties `release` to `source`, uses `fullmatch` so a trailing newline fails every check, and rejects `entry` parts of only dots or spaces:
+  - Audit repair, code at the commit `fix(setup): tie the release URL to the source and tighten manifest checks` after `1fccf04` (first delivery `94765bf`); it ties `release` to `source`, uses `fullmatch` so a trailing newline fails every check, and rejects `entry` parts of only dots or spaces:
     `./bootstrap.sh test:tooling REQUIRE_PINNED_TOOLS=1` → 143 OK (83 before P5,
     plus 60 in `tests/test_tool_installers.py`); `./bootstrap.sh test` → piw 185
     passed, setup-script tests 143 OK, launcher tests 6 pass;
     `./bootstrap.sh lint:python` → ruff and format clean, pyright 0 errors with
     C901 at 10 and strict on `scripts/manage_agent_tools.py`;
     `./bootstrap.sh check` → exit 0.
-  - REQ-016: `git diff bbdbdf3 -- tests/test_configure_end_to_end.py
+  - REQ-016: `git diff 03029ec -- tests/test_configure_end_to_end.py
     tests/fixtures/configure/` → empty; `_output/diff_harness.py` → 15 cases SAME.
     The reviewer's install/lock/check/run harness (35 + 7 cases, copied to
-    `_output/p5-harness`, old = `bbdbdf3`) → 34 + 7 SAME and the 32 bad-manifest
+    `_output/p5-harness`, old = `03029ec`) → 34 + 7 SAME and the 32 bad-manifest
     cases stop before any call, download or write. The one difference is the
     requested single overrides message: the install error after an override
     mismatch now reads `serena's pinned security patches (dependency_overrides in
@@ -409,7 +409,7 @@ Hosted Windows CI is not selected (the owner chose not now).
     arrive as one argument each; it fails with the unquoted form).
     `TOOL=nope` → the unknown-tool message; `TOOL=ast-grep -- --version` →
     `ast-grep 0.50.0`.
-  - REQ-020: from this worktree, the `bbdbdf3` script and the new script give
+  - REQ-020: from this worktree, the `03029ec` script and the new script give
     byte-identical `--command versions --output json`, `preview --target all
     --output json` and `doctor --target all --output json`; `check --output json`
     was identical on the first delivery.

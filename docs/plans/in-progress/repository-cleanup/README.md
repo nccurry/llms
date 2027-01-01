@@ -8,13 +8,13 @@ as a supported client alongside Codex, Claude Code and OpenCode.
 
 - Status: In progress
 - Owner: @nccurry
-- Last updated: 2027-01-01, main at 8a393b5
+- Last updated: 2027-01-01, main at f1a3123
 - Selected work: P1–P5 (REQ-001 through REQ-008)
 - Next action: Check the hosted Linux run and repeat the platform-specific setup checks on Windows and macOS.
 - Blocker: Native Windows and macOS runners are unavailable in the Linux checkout.
 - Depends on: None
 - Current state: All five phases landed. Linux checks passed for four clients. Native platform checks remain open.
-- Resume check: Compare `git diff 8a393b5 HEAD -- Taskfile.yml scripts mise.toml` before reusing the Linux results.
+- Resume check: Compare `git diff f1a3123 HEAD -- Taskfile.yml scripts mise.toml` before reusing the Linux results.
 
 Where the work lives:
 
@@ -26,11 +26,11 @@ Where the work lives:
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Retire piw and remove unused code (REQ-001–002) | @nccurry | Merged — Linux upgrade comparison @ 8a393b5 |
-| P2 | Simplify Task, bootstrap and tool pins (REQ-001, REQ-003) | @nccurry | Merged — both setup commands and locks @ 8a393b5 |
-| P3 | Simplify installer scripts and helpers (REQ-001, REQ-004) | @nccurry | Merged — client diagnostics and timeout regression @ 8a393b5 |
-| P4 | Run checks in CI and fix benchmark discovery (REQ-005–006) | @nccurry | Merged — local CI and both checkpoint controls @ 8a393b5 |
-| P5 | Refresh the README, repository layout and contributor guidance (REQ-001, REQ-007–008) | @nccurry | Merged — README previews and local links @ 8a393b5 |
+| P1 | Retire piw and remove unused code (REQ-001–002) | @nccurry | Merged — Linux upgrade comparison @ f1a3123 |
+| P2 | Simplify Task, bootstrap and tool pins (REQ-001, REQ-003) | @nccurry | Merged — both setup commands and locks @ f1a3123 |
+| P3 | Simplify installer scripts and helpers (REQ-001, REQ-004) | @nccurry | Merged — client diagnostics and timeout regression @ f1a3123 |
+| P4 | Run checks in CI and fix benchmark discovery (REQ-005–006) | @nccurry | Merged — local CI and both checkpoint controls @ f1a3123 |
+| P5 | Refresh the README, repository layout and contributor guidance (REQ-001, REQ-007–008) | @nccurry | Merged — README previews and local links @ f1a3123 |
 
 ## Done when
 
@@ -73,7 +73,7 @@ solves a demonstrated problem. Preserve the safeguards documented in
 
 ## Evidence
 
-On 2027-01-01, compared the implementation in 8a393b5 with e3f35a0 on Linux.
+On 2027-01-01, compared the implementation in f1a3123 with c91002c on Linux.
 
 - P1 and P3. Compared fresh installs and upgrades in disposable homes for
   each target and all together. The managed files matched for Codex (56),
@@ -102,4 +102,4 @@ On 2027-01-01, compared the implementation in 8a393b5 with e3f35a0 on Linux.
 ## Log
 
 - 2027-01-01 Created the plan after reviewing the repository, its starters and the current setup and benchmark commands.
-- 2027-01-01 Recorded the implementation and local checks at 8a393b5.
+- 2027-01-01 Recorded the implementation and local checks at f1a3123.

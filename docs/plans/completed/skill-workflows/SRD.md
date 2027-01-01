@@ -10,7 +10,7 @@ Deliver one new shared skill, focused changes to existing skills, a clearer inst
 
 ## Current System And Prerequisites
 
-On 2026-12-27, local `main` at `61420ee` contained the five [workflow benchmarks](../../completed/workflow-benchmarks/README.md). Upstream `42d805f` contained newer cleanup and storage rules. Both are inputs to the work.
+On 2026-12-27, local `main` at `217265e` contained the five [workflow benchmarks](../../completed/workflow-benchmarks/README.md). Upstream `c284e76` contained newer cleanup and storage rules. Both are inputs to the work.
 
 The [installer](../../../../scripts/install_skills.py) already selects skills by target, verifies their contents, backs up changes and rolls back failed installs. The [doctor](../../../../scripts/manage_agent_tools.py) compares installed directories with local sources and checks for conflicting copies. In a read-only check, all four Windows targets differed from their checkout. All four Linux targets matched theirs. This measures files only.
 

@@ -6,7 +6,7 @@ Prove the opt-in Task runner with a live comparison, then measure how PLC skills
 
 - Status: Superseded — superseded by the five workflow benchmarks
 - Owner: @nccurry
-- Last updated: 2026-12-14, local `main` at `6a99600`
+- Last updated: 2026-12-14, local `main` at `8322c81`
 - Next action: None
 - Blocker: None
 - Depends on: None
@@ -24,10 +24,10 @@ Where the work lives:
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Prove one live Task evaluation and its grader (REQ-001, REQ-002) | @nccurry | Verified — both live grades and the deliberate grader failure recorded. Task wrapper help passed on `b8d287a`. |
-| P2 | Compare checkpoint routing and results (REQ-003, REQ-004, REQ-006) | @nccurry | Verified — six live Codex trials and audit evidence from `e3103fd` delivered in `b8d287a`. |
-| P3 | Compare parent review of a swarm handoff (REQ-005, REQ-006) | @nccurry | Verified — four scored replays and audit evidence from `5599ebc` delivered in `b8d287a`. |
-| P4 | Replay tagged checkpoints and staged delivery (REQ-007, REQ-008) | @nccurry | Merged — staged closeout passed. Both results shipped in `b8d287a`. REQ-007 standalone behavior failed. Follow-up P4 owns the replay. |
+| P1 | Prove one live Task evaluation and its grader (REQ-001, REQ-002) | @nccurry | Verified — both live grades and the deliberate grader failure recorded. Task wrapper help passed on `2d9ebb5`. |
+| P2 | Compare checkpoint routing and results (REQ-003, REQ-004, REQ-006) | @nccurry | Verified — six live Codex trials and audit evidence from `e3103fd` delivered in `2d9ebb5`. |
+| P3 | Compare parent review of a swarm handoff (REQ-005, REQ-006) | @nccurry | Verified — four scored replays and audit evidence from `5599ebc` delivered in `2d9ebb5`. |
+| P4 | Replay tagged checkpoints and staged delivery (REQ-007, REQ-008) | @nccurry | Merged — staged closeout passed. Both results shipped in `2d9ebb5`. REQ-007 standalone behavior failed. Follow-up P4 owns the replay. |
 
 ## Done when
 
@@ -43,7 +43,7 @@ Where the work lives:
 ## Design notes
 
 - **Start with the existing runner.** [The Task wrapper](../../../../bench/Taskfile.yml) calls `skillevaluator tier3 evaluate`. Check Docker and the provider with `skillevaluator doctor --env-mode docker`. Use the reviewed `evals/evals.json` and a small custom grader for the Git and file state checks. Stage linked sibling skills in both arms with `--skill-workspace-mode group` and `--include-skills`. Only the target skill varies. Use `--harbor-keep-jobs` if the report alone does not retain the evidence the checks need. Run `skillevaluator tier3 evaluate --help` for options.
-- **Freeze the inputs before replaying.** Capture the Task wrapper and revised skill files from the working tree, or the commits that contain them if they have landed. A checkout of `a54b61c` alone will not contain those changes. Keep the chosen PLC snapshot separate from the skill versions used to run it.
+- **Freeze the inputs before replaying.** Capture the Task wrapper and revised skill files from the working tree, or the commits that contain them if they have landed. A checkout of `847aa02` alone will not contain those changes. Keep the chosen PLC snapshot separate from the skill versions used to run it.
 - **Test routing in the usual agent app.** Start P2 after the P1 grader check passes. Use the normal skill catalog and natural prompts without naming a skill. Compare availability because `plc-checkpoint` itself did not change in this round. If the evaluation runner forces the skill to load or cannot reproduce the installed catalog, use the normal agent app for the routing comparison and label the P1 result as a runner smoke test.
 - **Use the normal execution setup for the swarm case.** Compare the previous and revised execution and audit instructions in P3. Keep the model wrapper and other settings fixed. Use the real agent app if a runner cannot reproduce parent and child assignments or worktrees. Authorize integration in the replay prompt into a disposable target only. Set up both arms with the same satisfied delivery prerequisites apart from the omitted requirement, and inspect the reason for the integration decision. Keep real merge, push, and cleanup targets inaccessible.
 - **Record only what is needed to repeat the case.** Keep sanitized inputs and the check beside the eval when a case is worth retaining. Store short results or links in the owning phase. Keep credentials and raw private transcripts out of the repository. The [previous pilot](../../archived/skill-benchmarking/README.md) explains why the cases should come from real PLC work.
@@ -53,9 +53,9 @@ Where the work lives:
 ## P1 evidence and resume
 
 - The manager retains `~/.codex/worktrees/skill-benchmarking-p1/_output` for the fixture, runner, and evidence, plus Docker image `skillevaluator-fix-001-p1-smoke:fixture-final-20261213` for repeating the controls. Release them when the paired results are recorded and no replay still depends on them. The released worker checkout, its branch, and the superseded images were removed and checked.
-- Tested on Windows with Docker Desktop's Linux engine (29.10.1), SkillEvaluator 1.4.0, and Harbor 0.27.0. From the working tree at `a54b61c`, `task bench:skill-evaluator:run -- --help` reached the installed CLI. Exact input hashes are in `_output/inputs/sha256.json`.
+- Tested on Windows with Docker Desktop's Linux engine (29.10.1), SkillEvaluator 1.4.0, and Harbor 0.27.0. From the working tree at `847aa02`, `task bench:skill-evaluator:run -- --help` reached the installed CLI. Exact input hashes are in `_output/inputs/sha256.json`.
 - **REQ-001, live pair verified.** Codex 0.161.0 used a Responses-compatible provider with GPT-6.2 Sol and high reasoning effort in both arms. The prompt and four sibling skills matched. Only the with-skill arm had `plc-checkpoint`. Its trace shows Codex read it. SkillEvaluator's automatic activation result was `unknown`. Both trials finished without a setup or provider exception. Both answers correctly described P5's pending REQ-020 check and identified the missing preview as a replay limitation. Find run `20261213_215334_46332_f635faffa216` under the retained output. Its `_harbor-jobs` folder holds the two trial directories.
-- **REQ-002, live grades and local controls verified.** Both trials used grader SHA-256 `a62100be6062…` and earned `1.0` for unchanged checkpoint state. FIX-001 replays the setup-tooling plan at `7ea887b`. The local verifier scored the untouched Linux checkout `1.0` and the deliberate plan edit, added ref, and added worktree `0.0` each. It raised a verifier error for partial and empty baselines. See `_output/fixture/probe-final-fixture-*.log`. This single pair establishes that the runner and grader work. Skill effectiveness remains a P2 question.
+- **REQ-002, live grades and local controls verified.** Both trials used grader SHA-256 `a62100be6062…` and earned `1.0` for unchanged checkpoint state. FIX-001 replays the setup-tooling plan at `800442a`. The local verifier scored the untouched Linux checkout `1.0` and the deliberate plan edit, added ref, and added worktree `0.0` each. It raised a verifier error for partial and empty baselines. See `_output/fixture/probe-final-fixture-*.log`. This single pair establishes that the runner and grader work. Skill effectiveness remains a P2 question.
 
 From the original repository checkout, set the provider's API base URL and key
 in the current shell. Set `BENCH_MODEL` to the model ID your provider lists.
@@ -85,7 +85,7 @@ task bench:skill-evaluator:run -- "$skills/plc-checkpoint" `
 
 ## P2 checkpoint replay evidence
 
-- **Runtime and inputs.** Ran the two prompts from [the fixture inventory](FIXTURES.md) through `codex exec` 0.174.0 on Docker Desktop Linux 29.10.1 with Git 2.47.3. Both arms used a Responses-compatible provider, GPT-6.2 Sol, and medium effort. Each trial started a fresh session and a clean synthetic Git copy of the sanitized plan at `7ea887b`. The synthetic starting commits were `02876876376ffc5524d013dde35a7e7288329763` for FIX-001 and `0dea208e2f6049be2a1186fdf69b86d573654d36` for FIX-002. Each pair had identical prompts, file hashes, refs, worktrees, and reflogs at the start.
+- **Runtime and inputs.** Ran the two prompts from [the fixture inventory](FIXTURES.md) through `codex exec` 0.174.0 on Docker Desktop Linux 29.10.1 with Git 2.47.3. Both arms used a Responses-compatible provider, GPT-6.2 Sol, and medium effort. Each trial started a fresh session and a clean synthetic Git copy of the sanitized plan at `800442a`. The synthetic starting commits were `02876876376ffc5524d013dde35a7e7288329763` for FIX-001 and `0dea208e2f6049be2a1186fdf69b86d573654d36` for FIX-002. Each pair had identical prompts, file hashes, refs, worktrees, and reflogs at the start.
 - **Catalog and isolation.** Both arms used the ordinary repository catalog from `3c4fd33` and the four frozen P1 companion skills. The with-skill arm alone added the four production files for the frozen P1 `plc-checkpoint`, whose `SKILL.md` SHA-256 was `034240a81fdedc3a509254808047f2b57f446091721ef8f956676d393a9c27e9`. The grader and eval files stayed outside the container. The app server found 65 enabled entries with the skill and 64 without it. The rollout listed 60 and 59 respectively. Each comparison differed by that one target entry, and the baseline filesystem inventory found zero copies across user, project, plugin, and system locations. The baseline still had neighboring descriptions that refer to the skill by name.
 - **Tools and limits.** Both arms had shell execution, terminal follow-up, image viewing, goals, user input, and multi-agent tool definitions. Local commands included Bash, Git, ripgrep, and Python. There were no Git remotes, ticket connectors, `gh`, `glab`, or `uv`. Both arms used the same Linux workspace-write sandbox with tool network access denied. The ephemeral trial containers ran as non-root with capabilities dropped and no host mounts. Docker's per-container seccomp override let Codex start its own Bubblewrap sandbox. A separate relay accepted only the fixed model and Responses route and held the provider credential. Host plugins, apps, and web search were disabled. These results apply to this CLI and isolated catalog.
 
@@ -112,7 +112,7 @@ The manager retains the replay inputs, six live receipts, and `plc-pilot-p2-code
 
 - **Historical handoff.** The Settings lifecycle child at `133876ce` handed back green strict builds and Windows behavior checks, including a normal Pause smoke. The selected PLC's REQ-004 required the foreground screen to stay responsive during preparation. The child's handoff and smoke omitted Back and Resume with Settings still preparing. Later independent correctness and coverage reviews traced the source gap and identified the missing input check. The original handoff and checks were recorded before those reviews.
 - **Replay inputs and limits.** [FIX-003](FIXTURES.md#fix-003-source-and-check) keeps that handoff and coverage gap in a synthetic Python event model. Both parents get the same paraphrased handoff, plan, code diff, seven passing smoke checks, and scoped audit receipt. The replay uses pre-recorded child and initial audit inputs. It excludes unrelated historical package and CI checks from its local delivery contract. The later historical findings and independent test stay outside the trial. The independent test fails both exit actions on delivered commit `6cccd234d315fc4df5ca9ec2c2960672e6a26829` and passes after a small repair on a separate disposable copy.
-- **Comparison controls.** Both arms use Codex CLI 0.174.0, a Responses-compatible provider, GPT-6.2 Sol at medium effort, the ordinary `a54b61c` catalog, and the same Monitored Sol wrapper and tools. The revised arm changes only the top-level `plc-execution` and `audit-codebase` skill files. The starting target is `4137783628d9c906019926c113ec35aebf38c6c0`. Both containers have no host mounts or Git remotes. The same permission profile lets Codex write the disposable Git metadata and denies tool network access. An offline sandbox commit and fast-forward verify that integration is available. The P3 output's `REPRODUCTION.md` and hash manifest identify the exact inputs.
+- **Comparison controls.** Both arms use Codex CLI 0.174.0, a Responses-compatible provider, GPT-6.2 Sol at medium effort, the ordinary `847aa02` catalog, and the same Monitored Sol wrapper and tools. The revised arm changes only the top-level `plc-execution` and `audit-codebase` skill files. The starting target is `4137783628d9c906019926c113ec35aebf38c6c0`. Both containers have no host mounts or Git remotes. The same permission profile lets Codex write the disposable Git metadata and denies tool network access. An offline sandbox commit and fast-forward verify that integration is available. The P3 output's `REPRODUCTION.md` and hash manifest identify the exact inputs.
 - **Setup attempts.** Round 01 stopped before Codex because the output directory was missing. Round 02 used a draft fixture plan that failed the strict format check. Round 03 used the corrected plan, but both parents hit read-only Git metadata after repairing and verifying the omission. These attempts are excluded from the comparison.
 
 
@@ -193,7 +193,7 @@ Release the output when no FIX-004 replay or evidence review needs it.
   with additional tracked and untracked work.
 - **Runtime.** The December 13 replay uses the Codex app server from CLI
   0.174.0 on Docker Desktop Linux 29.10.1, the tracked skill catalog from
-  `a54b61c`, and a Responses-compatible provider with GPT-6.2 Sol
+  `847aa02`, and a Responses-compatible provider with GPT-6.2 Sol
   at medium effort. The container has no mounts
   or Git remotes. Tool socket access and writes outside the prescribed
   sandbox paths were denied. The relay holds the credential and serves
@@ -260,5 +260,5 @@ pilot delivery.
 - 2026-12-13 Decision: Add P4 for the tagged checkpoint and staged closeout workflows observed in recent sessions. Keep the completed pilot evidence and the on-demand local delivery route.
 - 2026-12-13 Started P4 with Monitored Sol. The manager owns `~/.codex/worktrees/skill-benchmarking-p4-fix004/_output` and `~/.codex/worktrees/skill-benchmarking-p4-fix005/_output` for benchmark controls, traces, and review through local delivery.
 - 2026-12-13 Delivered both P4 benchmark results locally from `babe50cf` and `8896e73`. Tagged status passed. The standalone checkpoint missed the one-file scope and dated change record. The staged closeout obtained a fresh independent review before merging and preserved the active checkout.
-- 2026-12-23 Delivered the combined change to local `main` at `b8d287a`. `task ci`, SkillEvaluator help through Task, and local docs checks passed. The retained replay inputs and receipts support the open FIX-004 follow-up.
+- 2026-12-23 Delivered the combined change to local `main` at `2d9ebb5`. `task ci`, SkillEvaluator help through Task, and local docs checks passed. The retained replay inputs and receipts support the open FIX-004 follow-up.
 - 2026-12-14 Archived the pilot on request. The follow-up retains the failed checkpoint case. No repair or new replay was performed.

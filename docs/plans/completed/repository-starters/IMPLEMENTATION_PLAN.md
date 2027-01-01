@@ -112,7 +112,7 @@ The review at `2b629e2` retained one Taskfile and independent copies. Keep the c
 
 ## Rust and C# qualification
 
-The starters pin Rust 1.101.0 and .NET SDK 10.0.405. P3 started from `870de95` on 2026-12-24. Rust `1185d81` and C# `cc269a3` were integrated in `7dc1330`. The templates subtree `815e464` matches the combined review. The Go starter is unchanged. Each copy owns its Taskfile and scripts and needs no catalog checkout after copying.
+The starters pin Rust 1.101.0 and .NET SDK 10.0.405. P3 started from `af7696a` on 2026-12-24. Rust `02880c3` and C# `bcb7228` were integrated in `dd8a627`. The templates subtree `815e464` matches the combined review. The Go starter is unchanged. Each copy owns its Taskfile and scripts and needs no catalog checkout after copying.
 
 ### Native and worktree checks
 
@@ -148,7 +148,7 @@ The combined audit passed after one specialist review of staged tree `84283b3` a
 
 ### P3 final review
 
-The final changes in `23b0395` reached main in `0423fad`. The merged templates match the tested subtree `85fb23f`. Go stayed unchanged. All three copies expose the same 17 public tasks and run the same sequence for `check`, `ci` and `test:e2e`. The provider commands differ only in the C# test host limit.
+The final changes in `4ae4ddf` reached main in `df040ea`. The merged templates match the tested subtree `85fb23f`. Go stayed unchanged. All three copies expose the same 17 public tasks and run the same sequence for `check`, `ci` and `test:e2e`. The provider commands differ only in the C# test host limit.
 
 - Rust and C# now check the SDK once during `task ci`. Instrumented Windows runs recorded one check per starter. An invalid .NET pin still stopped a standalone build. A missing Rust toolchain exposed a working rustup launcher with no usable Cargo. Checking Cargo's version now stops the build with the setup command.
 - The C# harness closes standard input like the other starters. A Linux fixture required redirected input and immediate EOF. It passed, and the timeout, interrupted process and inherited pipe checks still stopped the child trees.
@@ -157,7 +157,7 @@ The final changes in `23b0395` reached main in `0423fad`. The merged templates m
 
 ## Godot C# qualification
 
-P4 started from `84db0a3`. The starter in `cf835ac` and repairs in `ba38734` were integrated locally in `7e56f3a`. The combined review tree was `0df931a`. Its templates subtree is `4c48967`. The other three starters stayed unchanged.
+P4 started from `20f11eb`. The starter in `1dc1d55` and repairs in `eec1a56` were integrated locally in `d252198`. The combined review tree was `0df931a`. Its templates subtree is `4c48967`. The other three starters stayed unchanged.
 
 A minimal scene proved import, managed compilation and Linux export with Godot .NET 4.8-stable, matching templates, Godot.NET.Sdk 4.8.0 and .NET SDK 10.0.405. The editor could exit successfully after a failed publish with a missing solution. The project points at the root solution, declares its target framework to prevent import edits and locks the Linux release graph separately. The check inspects the export log and runs the new executable.
 
@@ -182,7 +182,7 @@ The host passed `task check` with the main checkout's installed npm tools tempor
 
 ## Stable dependency refresh
 
-On 2026-12-24, `1f83c37` updated all four starters. The templates subtree is `92aecc1`. Earlier hosted and container results apply to the previous pins.
+On 2026-12-24, `e77d984` updated all four starters. The templates subtree is `92aecc1`. Earlier hosted and container results apply to the previous pins.
 
 - The shared pins moved to mise 2026.12.16, Task 3.55.0, PowerShell 7.7.1, Pester 6.3.0 and ShellCheck 0.12.0. The existing devcontainer base digest, CLI, workflow actions, shfmt, actionlint, Lychee and PSScriptAnalyzer matched the stable releases checked.
 - Go 1.27.5 uses golangci-lint 2.16.0 and updated moremath and telemetry modules. The process test uses `errors.AsType`. Rust 1.101.0 and its Cargo dependencies were already current. Each CLI now checks whitespace-only input in a separate process.
@@ -194,7 +194,7 @@ On 2026-12-24, `1f83c37` updated all four starters. The templates subtree is `92
 
 ### P4 and dependency refresh final review
 
-The reviewed candidate `9d5d954` contains templates tree `e44d8da`. Each pilot used the committed files and modes with the four agent guidance files activated. Each failure branch changed one product expectation. Run IDs refer to the private GitHub pilot.
+The reviewed candidate `d24e115` contains templates tree `e44d8da`. Each pilot used the committed files and modes with the four agent guidance files activated. Each failure branch changed one product expectation. Run IDs refer to the private GitHub pilot.
 
 | Starter | Passing commit | GitHub run | Deliberate failure | GitHub run |
 | --- | --- | --- | --- | --- |
@@ -209,7 +209,7 @@ The reviewed candidate `9d5d954` contains templates tree `e44d8da`. Each pilot u
 - Godot setup retries the editor move up to three times on Windows if a newly extracted file is busy. A cold Windows bootstrap and all three headless cases passed. Only the editor receives `DOTNET_ROOT` in the Linux process tests. The exported game runs without it.
 - The review kept one scene, one simulation and the existing Task surface. No additional framework, package or setup command was needed. The host passed `task check` and the strict packet check.
 
-The merge in `f892395` preserved the tested templates subtree `e44d8da`. P5 began from that baseline.
+The merge in `6c6becf` preserved the tested templates subtree `e44d8da`. P5 began from that baseline.
 
 ## P5 qualification and adoption
 
@@ -227,14 +227,14 @@ The build always printed `built out/release.txt` with CRLF, left stderr empty an
 
 ### Copy and worktree checks
 
-P5 started from `87b6889`. The guide is in `c3591a2`. The only starter changes are the Git root checks in doctor and the benchmark scripts. Check the reviewed templates tree `ac38be2` before reusing these results. The qualification used disposable copies and logs outside the repository.
+P5 started from `d93cd47`. The guide is in `24ef6b7`. The only starter changes are the Git root checks in doctor and the benchmark scripts. Check the reviewed templates tree `ac38be2` before reusing these results. The qualification used disposable copies and logs outside the repository.
 
 - **FIX-001 to FIX-004 and FIX-010.** On Ubuntu x64 under WSL, each stack had its own home. The original `A sample Ω` and renamed `Orchard` copies kept hidden files, both executable shell scripts and matching tool locks. Bootstrap ran twice from outside the checkout. Corrupt and interrupted setup, missing SDKs, stale locks, unavailable audit data, bad formatting, lint, links, command typos, failing assertions and empty suites all failed their checks. Repairs passed. The helper tests covered spaces, stderr, exit 7 and a missing command. The first typo probe looked in the wrong file in the console copies. Rerunning against `docs/testing.md` proved the intended failure.
 - **FIX-005 to FIX-007.** With a fresh profile and no external network, both sets of binaries produced the expected greetings, Unicode and usage streams and exit codes. The headless game and Linux export advanced once and rejected invalid actions and missing resources. Each README edit changed the product, passed `task check` with matching unit tests, failed `task ci` on the stale E2E expectation and passed after correcting it. The harness rejected wrong output with exit 0. Timeout and interrupt probes left no live child or grandchild. The Godot process monitor retried after a child exited during its status read.
 - **FIX-008.** The final renamed copies passed `task ci` and `task bench`. The Go, Rust, C# and Godot reports contained 10, 10, 100 and 80 samples respectively. Each matched the checkout revision and recorded mode, invocation, input, units, platform, CPU and tools. Missing results failed. These runs check the measurement path only.
 - **FIX-012 to FIX-014.** Each linked pair built and ran different behavior concurrently. One stale expectation failed in its own checkout. Both passed after restoration with separate outputs. Doctor showed environment and command-line precedence. Zero, negative and nonnumeric values stopped before the build sentinel. A valid limit reached it and reported exit 7. The sibling completed during cancellation. No background scheduling policy was needed.
 
-On Windows with code page 437, the original scripts decoded Git's UTF-8 checkout path incorrectly. All four failed on `Ω` and passed the doctor check under UTF-8. `6922284` checked the Git prefix instead. A Linux directory beginning with a newline showed why the worktree flag must come first. `354dda3` reads that flag before the prefix. The final predicate accepted roots and rejected ordinary and multiline nested paths. No new dependency or public task was needed.
+On Windows with code page 437, the original scripts decoded Git's UTF-8 checkout path incorrectly. All four failed on `Ω` and passed the doctor check under UTF-8. `af06314` checked the Git prefix instead. A Linux directory beginning with a newline showed why the worktree flag must come first. `d254dc2` reads that flag before the prefix. The final predicate accepted roots and rejected ordinary and multiline nested paths. No new dependency or public task was needed.
 
 On Windows x64, all four native CI runs passed. Each first edit reproduced the expected failure and recovery. Final linked copies on Windows and Linux passed bootstrap, doctor and `task check` without changing tracked inputs. Warm setup used copied caches. Windows cancellation and corrupt-download controls reuse earlier evidence for unchanged scripts. Linux repeated those controls. Rust used GNU with LLVM-MinGW and the selected toolchain's own linker after a mismatched linker failed. Restoring the fresh .NET worktrees resolved missing assets before the benchmark and source-only checks. The final code page 437 reports matched HEAD and recorded 10, 10, 65 and 15 samples in the same stack order. On a saturated host both Go worktrees exceeded the five-second product deadline. Both passed on recovery and in a paired replay after other qualification jobs stopped without extending the deadline. These results do not establish the cause of the timeout.
 
@@ -242,7 +242,7 @@ A separate Windows offline run used a fresh AppContainer with no network capabil
 
 ### CI and container checks
 
-FIX-009 used standalone commits from `6922284` with the four agent files activated. The negative commits changed only the expected greeting or count. Each pair ran locally, in a Linux devcontainer and in the private GitHub pilot.
+FIX-009 used standalone commits from `af06314` with the four agent files activated. The negative commits changed only the expected greeting or count. Each pair ran locally, in a Linux devcontainer and in the private GitHub pilot.
 
 | Starter | Passing commit | GitHub run | Deliberate failure | GitHub run |
 | --- | --- | --- | --- | --- |
@@ -257,13 +257,13 @@ The final argument reorder affects only doctor and measurement. The hosted workf
 
 ### Integrated review
 
-Against `3f61c59`, the guide and Git checks passed source review and focused regression checks. The adoption replay now refuses optimized Python so assertions cannot silently disappear. The design records the new Git query. The catalog still exposes 66 host tasks. Each activated copy exposes the default and 16 named commands. The README and agent files agree with those commands. No active nested agent files, private identifiers, links to shared tooling or extra host workflows were added.
+Against `42fcd63`, the guide and Git checks passed source review and focused regression checks. The adoption replay now refuses optimized Python so assertions cannot silently disappear. The design records the new Git query. The catalog still exposes 66 host tasks. Each activated copy exposes the default and 16 named commands. The README and agent files agree with those commands. No active nested agent files, private identifiers, links to shared tooling or extra host workflows were added.
 
 Host `task check` passed with the existing matching npm installation temporarily linked for the host only. After integration, PowerShell analysis reported no findings on 60 files. The link was removed. The strict packet check passed.
 
 ### Final review and delivery
 
-The independent review of `c4abaee` covered all four starters and the adoption guide. No repair was needed. The small Git check stays in each starter so copying a directory requires no external helper. The combined tree with `877b25b` passed the host's `task check`. The merge preserved templates tree `ac38be259e25b52ec953dcda1eec854d91996053`.
+The independent review of `f4fe7dd` covered all four starters and the adoption guide. No repair was needed. The small Git check stays in each starter so copying a directory requires no external helper. The combined tree with `9bd4994` passed the host's `task check`. The merge preserved templates tree `ac38be259e25b52ec953dcda1eec854d91996053`.
 
 Each private pilot commit used the exact Git tree of one starter, including file modes and inactive agent templates. The Linux devcontainer and native Windows jobs ran `task ci` and reported passing product tests in each run.
 

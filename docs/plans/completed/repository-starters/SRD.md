@@ -12,7 +12,7 @@ Exclude changes to other repositories, hosted services, publication, deployment,
 
 ## Current System And Prerequisites
 
-At `origin/main` revision `8877c88` on 2026-12-24, the [template catalog](../../../../templates/README.md) describes inert instruction files. The [host Taskfile](../../../../Taskfile.yml) and [bootstrap](../../../../bootstrap.sh) serve this repository. Copies must work without them. Recheck those boundaries against the integration revision before delivery.
+At `origin/main` revision `f2aed3f` on 2026-12-24, the [template catalog](../../../../templates/README.md) describes inert instruction files. The [host Taskfile](../../../../Taskfile.yml) and [bootstrap](../../../../bootstrap.sh) serve this repository. Copies must work without them. Recheck those boundaries against the integration revision before delivery.
 
 @nccurry owns acceptance for each platform. Before P1, verify a clean Linux host and Windows host can run the documented starting shell, Git and download client. Before P2, verify Docker and the Dev Container CLI work on an isolated Linux runner. Check availability of a disposable GitHub project and GitLab CI Lint access before provider checks. Missing access blocks only the corresponding proof. Local validation can proceed.
 
