@@ -31,6 +31,12 @@ each fix lands before the MRs that build on it. An MR whose description says
 `Stacked on !N` or `Based on !N` is also part of a stack, even when every MR
 targets the default branch; keep that line true when you retarget or rebase.
 
+For a fork going upstream, compare the remaining patch with the current
+upstream target. Check for squash merges before relying on ancestry. Link
+the corresponding reviews, check submission conventions and keep private
+details out of public text. Advice alone never authorizes a push, submission
+or closure.
+
 For each MR, identify whether the user wants advice, review readiness, or
 a merge. Verify its head, target, own diff, and prerequisites. Check
 that it delivers its stated purpose and that validation covers the current
@@ -93,7 +99,7 @@ When this work has a ticket or the project uses tickets, run
 
 When a merged MR belongs to a plan, update the plan's Current Work and
 `## Phases` table with the rewrite rules in `plc-checkpoint`'s
-[Rewrite Current Work](../plc-checkpoint/SKILL.md#5-rewrite-current-work)
+[Rewrite Current Work](../plc-checkpoint/references/save.md)
 step. The phase's note names the MR and the merge commit, and the phase
 gets its word from `plc-planning`'s [Words](../plc-planning/references/shared-format.md#words)
 rules: it is Merged only when all its parts are on the branch the work is

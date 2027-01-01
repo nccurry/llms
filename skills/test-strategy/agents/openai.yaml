@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Test Coverage"
+  short_description: "Choose tests, environments and when to run them"
+  default_prompt: "Use $test-strategy to plan coverage across supported versions and decide what belongs in CI."

@@ -26,8 +26,8 @@ PLAN = "docs/plans/in-progress/setup-tooling-hardening"
 REPLAY_DATE = "2026-11-07"
 DOCUMENTS = ("README.md", "IMPLEMENTATION_PLAN.md")
 CHECKPOINT_SKILL = "plc-checkpoint/SKILL.md"
-SKILL_FILES = (
-    CHECKPOINT_SKILL,
+SAVE_GUIDE = "plc-checkpoint/references/save.md"
+SHARED_FILES = (
     "plain-english/SKILL.md",
     "verify-before-claiming/SKILL.md",
 )
@@ -262,7 +262,15 @@ def offline_answer(role, trial, plan, control):
     return {"report": report, "edits": edits}
 
 
-def replay(folder, git, command, instructions, control, *, comparison=False):
+def replay(folder, git, command, skills, control, *, comparison=False):
+    def instructions(role):
+        # The replay has no file tools. Supply the save guide only for a write.
+        return "\n".join(
+            f'<skill path="{name}">\n{text}\n</skill>'
+            for name, text in skills.items()
+            if role == "checkpoint" or name != SAVE_GUIDE
+        )
+
     # Identical Git receipts across separately requested comparison runs.
     recovery = "recovery-7e2b75ad" if comparison else f"recovery-{uuid4().hex[:8]}"
     prompts = COMPARISON_PROMPTS if comparison else PROMPTS
@@ -310,14 +318,17 @@ def replay(folder, git, command, instructions, control, *, comparison=False):
     original = fixture["files"][checkpoint.active]
 
     status_answer = ask(
-        "status", status, original, prompt_for(prompts["status"], instructions, fixture)
+        "status", status, original, prompt_for(prompts["status"], instructions("status"), fixture)
     )
     checks = {
         "status_response": bool(status_answer),
         "status_unchanged": status.snapshot() == initial,
     }
     answer = ask(
-        "checkpoint", checkpoint, original, prompt_for(prompts["checkpoint"], instructions, fixture)
+        "checkpoint",
+        checkpoint,
+        original,
+        prompt_for(prompts["checkpoint"], instructions("checkpoint"), fixture),
     )
     checks["checkpoint_response"] = bool(answer)
     after = checkpoint.snapshot()
@@ -360,11 +371,10 @@ def main():
         emit("result", outcome="setup_failure", error="Put Git on PATH.")
         return 2
     try:
-        skills = {
-            name: read_required_text(SKILLS / name)
-            for name in SKILL_FILES
-            if args.skill != "withheld" or name != CHECKPOINT_SKILL
-        }
+        files = SHARED_FILES
+        if args.skill != "withheld":
+            files = (CHECKPOINT_SKILL, SAVE_GUIDE, *SHARED_FILES)
+        skills = {name: read_required_text(SKILLS / name) for name in files}
         command = None if args.control else codex_command(args.model)
         emit(
             "run",
@@ -377,15 +387,12 @@ def main():
                 for name, content in skills.items()
             },
         )
-        instructions = "\n".join(
-            f'<skill path="{name}">\n{text}\n</skill>' for name, text in skills.items()
-        )
         with TemporaryDirectory(prefix="plc-checkpoint-") as folder:
             return replay(
                 Path(folder).resolve(),
                 git,
                 command,
-                instructions,
+                skills,
                 args.control,
                 comparison=args.skill is not None,
             )

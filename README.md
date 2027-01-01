@@ -22,7 +22,7 @@ $plc-planning Plan config reload. Keep the old config if validation fails.
 Review the plan, then name the phases and the stopping point.
 
 ```text
-$monitored-sol-plc-execution Finish P1 on local main, then open a draft PR
+$astra-managed-sol-plc-execution Finish P1 on local main, then open a draft PR
 for P2 and stop. Verify each change and fix review findings as you go.
 ```
 

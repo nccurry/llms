@@ -19,6 +19,9 @@ design and explain the tradeoff that matters.
 - Group related rules under one owner. Keep effects at the edges where that
   makes behavior easier to test. Add a boundary when code needs to vary
   independently or isolate a dependency.
+- Before adding a setting, check how existing inputs interact. Where
+  precedence matters, show one example of the effective value after
+  defaults and overrides. Reuse an existing option if it meets the need.
 - Before keeping a discovery or migration tool, identify who will use and
   maintain it after the work ends. If the need is temporary, say when the
   tool can be retired.

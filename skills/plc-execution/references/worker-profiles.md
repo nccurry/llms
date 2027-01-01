@@ -15,7 +15,7 @@ implementation decision before dispatch and keep the block with one owner.
 For review, compare the handoff with every assigned acceptance check, including
 behavior the diff may have omitted. For a repair, identify the concrete
 finding and the check or observation that will verify the fix. Follow the
-wrapper's model and escalation rules.
+preset's model settings during repairs.
 
 ## Terra
 
@@ -23,6 +23,7 @@ Give Terra a focused change and the relevant behavior checks. When output is
 visual, include the design or current rendering, the target surfaces, and any
 relevant viewports or states. Ask for representative before-and-after rendered
 evidence where useful. Review the rendered result and its underlying behavior.
+For example, check that a button both fits and performs the intended action.
 
 ## Coherent phases
 
@@ -43,8 +44,17 @@ options, and recommendation to the manager before changing it.
 Ask for the observation that distinguishes the chosen explanation from a
 plausible alternative. For example, if a retry duplicates a write, test what
 happens when the write succeeds but the acknowledgment is lost. The manager
-should independently trace the critical assumption in the code and check a
-case that could disprove it, especially when both agents share a model.
+should independently trace the critical assumption in the code.
+
+## Manager review
+
+With a Sol or Opus manager, agree on interfaces before splitting a feature.
+Check the combined behavior at the consumer. When the manager and worker
+use the same model, try a counterexample the worker did not use.
+
+For a long Opus assignment, check that later edits still respect earlier
+decisions.
+Keep open design questions with the manager for bounded Luna or Haiku work.
 
 ## Astra and Fable managers
 

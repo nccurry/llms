@@ -1,7 +1,4 @@
 interface:
-  display_name: "Review Agent Session"
+  display_name: "Review Agent Sessions"
   short_description: "Find and prevent repeated agent workflow failures"
   default_prompt: "Use $review-agent-session to review the selected sessions for missed checks, repeated work or scope drift."
-
-policy:
-  allow_implicit_invocation: false

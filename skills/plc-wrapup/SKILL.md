@@ -31,9 +31,8 @@ For authorized MR writes, follow [MR label reuse](../plc-planning/references/sha
 
 For PLC execution work, read `plc-execution`'s procedures for integration
 safety, parent review, PR/MR delivery, and cleanup, and resume their recorded
-gates instead of repeating finished work. Keep an active monitored
-Luna/Sol/Opus/Sonnet workflow's model choices, escalation state, strict
-acceptance, and parent ownership when repairs need children. Use `docs-sync`
+gates instead of repeating finished work. Keep the selected manager and worker,
+strict acceptance and parent ownership when repairs need children. Use `docs-sync`
 for maintained documentation that the delivered behavior changes. Without a
 PLC, use the repo's own checks and conventions; don't create a packet just to
 close out, and skip the plan steps below.
@@ -154,7 +153,7 @@ from checks run in this session, including in Current Work summaries.
 
 Rewrite Current Work and the README's `## Phases` table to the real end
 state, using the rewrite rules in `plc-checkpoint`'s
-[Rewrite Current Work](../plc-checkpoint/SKILL.md#5-rewrite-current-work)
+[Rewrite Current Work](../plc-checkpoint/references/save.md)
 step. Its commit rules don't apply; this step's delivery rules below do.
 Update the `## Merge requests` table, if the plan has one, and add rows
 for the MRs this wrap-up opened, as `plc-planning`'s
@@ -242,7 +241,7 @@ With no plan, use the handoff and report.
 
 - **Merged into `main`:** remove each worktree, including the `_merge`
   checkout (run from outside it, no `--force`, after checking ignored files
-  as `plc-checkpoint`'s "Tidy what is finished" step describes), confirm the
+  as [checkpoint cleanup](../plc-checkpoint/references/cleanup.md) describes), confirm the
   folder and registration are gone, delete the local branch, and delete the
   remote branch with
   `git push --force-with-lease=<branch>:<merged-sha> <remote> --delete

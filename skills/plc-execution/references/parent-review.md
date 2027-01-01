@@ -34,8 +34,7 @@ differences, or existing failures affect that evidence.
 
 Keep rejected work out of the target until repaired, strictly audited, and
 reviewed. Give concrete feedback with source, behavior, missing acceptance, or
-failing check evidence. Retain prescribed model settings; apply any escalation
-rule in the explicitly invoked monitored skill.
+failing check evidence. Keep the selected manager and worker settings during repairs.
 
 Follow `audit-codebase` for specialist selection, reviewer dispatch, and repeat
 limits. Implementation children request review and make repairs; they do not

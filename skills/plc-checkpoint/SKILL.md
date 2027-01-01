@@ -113,160 +113,23 @@ so under blind spots. Don't guess its state.
 
 ## 4. Tidy what is finished
 
-Use this step only for authorized cleanup. A checkpoint by itself updates
-the plan. Delete remote branches only when the user or delivery route
-authorizes it.
-
-Before rewriting the checkout table, reconcile its prior rows with actual
-campaign Git registrations and disk folders, including detached and predecessor
-copies. A row leaves the table only after verified removal or an explicit
-transfer to another tracked owner. Assess retained build output separately.
-
-Start with cleanup left pending in Current Work or the prior handoff. Refresh
-the status of each named MR and recheck each hold. Run the
-[cleanup check](../clean-stale-worktrees/references/cleanup-check.md) within
-this task's scope, including branch-only entries. Decide checkout, local
-branch, and remote branch removal separately. Correct stale rows in step 5
-and carry forward anything still pending.
-
-An accepted child contribution can close its checkout before the campaign
-reaches main. Confirm the child has released it, retain needed source and
-notes, and check which tests or processes still need it. Keep the branch when
-needed to preserve committed work. Preserve active assignments, including a new checkout
-that has no commits yet; do not infer closure from ancestry alone.
-
-For this task's branches proven merged into fetched remote main, remove the
-remote branch only if it still points at the checked commit:
-`git push --force-with-lease=<branch>:<checked-sha> <remote> --delete <branch>`.
-If the lease fails, keep it and report the new work. A branch merged only
-into integration keeps its remote copy until wrap-up. Local branches without
-checkouts follow the same source and deletion checks.
-
-Also remove review and verification copies no longer in use, and output
-folders (`<campaign>/_output/`, build folders) that no running check needs,
-following `clean-stale-worktrees`' artifact rules. Keep the integration
-worktree while the campaign is open.
+Only for authorized cleanup, follow [the cleanup checks](references/cleanup.md).
+Saving progress alone does not authorize removing worktrees or branches.
 
 ## 5. Rewrite Current Work
 
-Preserve the document's readable structure when updating it. Put new results
-in their owning evidence section, retain prior facts and limits, and split
-growing explanations into descriptive subsections. Follow the shared
-[writing guidance](../plc-planning/references/writing.md); keep generic
-workflow instructions in skills rather than copying them into packets.
-
-
-If the plan is an active packet in an older shape, convert it first with
-`plc-planning`'s [old-packet conversion](../plc-planning/references/old-packet-migration.md),
-then update it. Don't add a second status block beside the old one.
-
-Rewrite the plan's Current Work block in place with the keys of `plc-planning`'s
-[shared template](../plc-planning/references/shared-format.md), in its order:
-Status, Owner, "Last updated" (today, the branch, and its commit), then the
-other keys and where the work lives (after tidying). Keep Owner, Depends on,
-Priority, and any `Replaces:` or `Superseded by:` line unless the evidence or
-the user changes them. Replace the old content; history goes to the Log. When
-Status changes between Planned and In progress, follow `plc-planning`'s
-[lifecycle folders](../plc-planning/references/shared-format.md#lifecycle-folders) rule. Never
-set Status to Complete or move the packet to `completed/`; finishing is
-`plc-wrapup`'s job. When the work looks finished, say so and offer it.
-
-Keep any `## Code repositories` section and its URL bullets unchanged when
-rewriting Current Work; it stays outside that block and before Log. When work
-spans repositories or the plan is stored separately, add known code repository
-URLs if the section is missing. Do not guess URLs or use board aliases.
-
-Preserve the selected scope and delivery goals in Current Work. Record the
-delivered revision and link to the checks and review evidence that apply to
-it. State what is waiting on CI, review, merge, or another named check, and the
-next action within the user's authorization. Carry forward the recorded model
-and effort when they matter for resuming a named preset.
-
-Grow the plan first, following `plc-planning`'s
-[Growing a packet](../plc-planning/references/packet-files.md#growing-a-packet) rule: when a
-trigger in its [Adding files](../plc-planning/references/packet-files.md#adding-files) rule
-holds for a file the plan lacks, including for what this update records as
-approved, such as a requirement for a new CLI flag, add that file now,
-turning a one-file plan into a folder. Don't leave that information in a
-Log line or a README section instead.
-
-Then, in the plan's README:
-
-- Update the affected rows of the `## Phases` table under `plc-planning`'s
-  [Phases rules](../plc-planning/references/shared-format.md#phases). Each changed note names the
-  merge request or commit. Mark a phase Verified or Live only with its
-  evidence in the note; otherwise give it the word `plc-planning`'s
-  [Words](../plc-planning/references/shared-format.md#words) rules give.
-- Update the `## Merge requests` table, if the plan has one, as
-  `plc-planning`'s [Merge requests](../plc-planning/references/shared-format.md#merge-requests)
-  rule says. Change only the plan, never the host.
-- Add one dated line to `## Log` for each state change, decision, or
-  surprise since the last update. A gap (see below) that nobody had named
-  before this update counts as a surprise. A line about a merge names its
-  merge request or commit. Don't change older Log lines.
-- Compare each requirement ID, in `## Done when` or SRD.md, and each planned
-  task with what shipped. A gap is a requirement or planned task that the
-  shipped code does not meet, although its phase's work has merged, or the
-  plan, a report or the user calls it done. Work that the plan, a commit
-  message or the user already said is still to be built is not a gap while
-  its phase stays In progress: the phase note names it. Record each gap in
-  one of two ways:
-  - as a new phase row, Planned, or Deferred only with the user's approval.
-    Write `moved to P<n>` in the old phase's note, and choose the old
-    phase's word from the parts it still holds;
-  - or as an `Open question:` line naming what it blocks and whom it waits
-    on. The gap then stays a part of its phase.
-
-  Never mark a requirement met without its evidence.
-- Record each decision the user approved in this conversation as a dated
-  `Decision:` Log line, following `plc-planning`'s
-  [open questions](../plc-planning/references/shared-format.md#open-questions) rule. When it
-  adds a requirement, add the requirement where the plan now keeps them,
-  with the next ID and a check, as the
-  [requirements rules](../plc-planning/references/shared-format.md#requirements-and-checks)
-  say. Record an unapproved one as an `Open question:` line; it adds no
-  requirement and no file. Remove blockers the evidence has cleared.
-- When an approved decision affects other active plans, link their affected
-  checks or next steps to the owning decision where edits are in scope.
-  Flag any remaining conflict or out-of-scope update in the handoff. Keep
-  historical evidence tied to the revision it describes.
-
-Don't reword existing requirement or design text: when code and a
-requirement disagree, add an open question. Moving a requirement into
-SRD.md with its ID, text and check unchanged is not a change. Don't mark
-the plan Complete while a requirement lacks its evidence.
-
-Then run `python3 <skills-dir>/plc-planning/scripts/format_check.py --packet <packet> --strict`
-and fix what it reports in the parts you changed. When a finding needs the
-user's decision, such as a status that disagrees with the evidence, ask
-instead of guessing. For a scope change, apply `plc-planning`'s
-[independent review rule](../plc-planning/SKILL.md#independent-review).
-
-**Which copy, and where to commit:**
-
-- Update the copy where the work continues: the integration or work branch
-  the plan travels with, or `main` when there is none. If the newest copy is
-  only on `origin`, don't edit an older local copy; say to pull.
-- Skip a copy that has uncommitted changes you didn't make, or where another
-  agent is working. Report what you would have changed. An uncommitted diff
-  that touches only the Current Work block is usually an earlier checkpoint's
-  edit waiting for delivery: rewrite it in place within existing authorization.
-- A checkpoint edits only plan files; it does not commit unrelated source.
-  Keep related records together for the next authorized delivery with the
-  work. If a standalone checkpoint commit is requested or required, batch
-  this checkpoint's plan files as `docs(plan): update <plan> status`, after
-  `git diff --check`. Do not create one commit per status or validation result.
-- On the default branch, commit only when the repo's `AGENTS.md` or the plan
-  says plan updates go straight there, or the user authorized it. Otherwise
-  leave the edit uncommitted and report where its next delivery belongs.
-- A plan in another repo is delivered there, following that repo's rules;
-  combine related records for the checkpoint rather than each product MR.
-  Push it only when that repo's instructions or the user authorize it.
-- Ad-hoc work with no plan: update the session's task list instead.
+For an explicit checkpoint or plan update, follow [the save instructions](references/save.md)
+to reconcile the active copy, record evidence and validate the plan.
+For scope changes, apply the [independent review rule](../plc-planning/SKILL.md#independent-review).
 
 ## 6. Report
 
-Answer the question first. Distinguish reaching the requested stop from
+For “Anything waiting on me?”, separate user decisions from reviewer or CI
+waits. If a choice is needed, give the recommendation, consequence and
+blocked work. Use `explain-technical-choices` for a deeper comparison.
+Otherwise answer briefly.
+
+Distinguish reaching the requested stop from
 finishing the plan. Name what remains, who can act and any decision needed.
 At a milestone, explain what users can now do, what demonstrates it and
 whether the next step still serves the goal. A missing check calls for

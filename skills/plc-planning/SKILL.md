@@ -154,6 +154,8 @@ Record the check's actual result only after running it.
      requirement or phase entry. Cover existing behavior the change could
      break. If an unresolved fact could change the plan, name the smallest
      check that would settle it.
+   - If choosing test environments or version coverage affects scope, use
+     `test-strategy` to decide which checks belong in each phase.
    - When work adds or deliberately changes a public contract, describe the
      action, expected result, and compatibility in the SRD. Use short
      examples and include error, empty, or permission behavior when it

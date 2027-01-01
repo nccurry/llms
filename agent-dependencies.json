@@ -138,34 +138,6 @@
       "ponytail-audit",
       "application-security-review"
     ],
-    "monitored-opus-plc-execution": [
-      "plc-execution",
-      "plain-english",
-      "design-for-change",
-      "verify-before-claiming",
-      "audit-codebase"
-    ],
-    "monitored-sonnet-plc-execution": [
-      "plc-execution",
-      "plain-english",
-      "design-for-change",
-      "verify-before-claiming",
-      "audit-codebase"
-    ],
-    "monitored-sol-plc-execution": [
-      "plc-execution",
-      "plain-english",
-      "design-for-change",
-      "verify-before-claiming",
-      "audit-codebase"
-    ],
-    "monitored-luna-plc-execution": [
-      "plc-execution",
-      "plain-english",
-      "design-for-change",
-      "verify-before-claiming",
-      "audit-codebase"
-    ],
     "plc-wrapup": [
       "create-mr-description",
       "plain-english",
@@ -212,13 +184,6 @@
     ],
     "create-mr-description": [
       "manage-tickets"
-    ],
-    "monitored-haiku-plc-execution": [
-      "plc-execution",
-      "plain-english",
-      "design-for-change",
-      "verify-before-claiming",
-      "audit-codebase"
     ],
     "astra-managed-astra-plc-execution": [
       "plc-execution",
@@ -310,13 +275,6 @@
       "design-for-change",
       "verify-before-claiming",
       "audit-codebase"
-    ],
-    "monitored-terra-plc-execution": [
-      "plc-execution",
-      "plain-english",
-      "design-for-change",
-      "verify-before-claiming",
-      "audit-codebase"
     ]
   },
   "skill_targets": {
@@ -340,24 +298,6 @@
     ],
     "fable-managed-sonnet-plc-execution": [
       "claude"
-    ],
-    "monitored-haiku-plc-execution": [
-      "claude"
-    ],
-    "monitored-luna-plc-execution": [
-      "codex"
-    ],
-    "monitored-opus-plc-execution": [
-      "claude"
-    ],
-    "monitored-sol-plc-execution": [
-      "codex"
-    ],
-    "monitored-sonnet-plc-execution": [
-      "claude"
-    ],
-    "monitored-terra-plc-execution": [
-      "codex"
     ],
     "opus-managed-haiku-plc-execution": [
       "claude"

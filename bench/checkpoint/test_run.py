@@ -43,18 +43,21 @@ class CheckpointComparisonTest(unittest.TestCase):
         self.assertEqual(supplied["result"], withheld["result"])
         hashes = supplied["run"]["skill_sha256"]
         self.assertIn(run.CHECKPOINT_SKILL, hashes)
+        self.assertIn(run.SAVE_GUIDE, hashes)
         self.assertEqual(
-            {name: digest for name, digest in hashes.items() if name != run.CHECKPOINT_SKILL},
+            {name: digest for name, digest in hashes.items() if name in run.SHARED_FILES},
             withheld["run"]["skill_sha256"],
         )
         self.assertEqual(supplied_prompts["resume"], withheld_prompts["resume"])
-        text = (run.SKILLS / run.CHECKPOINT_SKILL).read_text(encoding="utf-8")
         for role in ("status", "checkpoint"):
-            self.assertEqual(
-                supplied_prompts[role],
-                f'<skill path="{run.CHECKPOINT_SKILL}">\n{text}\n</skill>\n'
-                f"{withheld_prompts[role]}",
-            )
+            paths = [run.CHECKPOINT_SKILL]
+            if role == "checkpoint":
+                paths.append(run.SAVE_GUIDE)
+            prefix = ""
+            for name in paths:
+                text = (run.SKILLS / name).read_text(encoding="utf-8")
+                prefix += f'<skill path="{name}">\n{text}\n</skill>\n'
+            self.assertEqual(supplied_prompts[role], prefix + withheld_prompts[role])
 
 
 class CodexUsageTest(unittest.TestCase):

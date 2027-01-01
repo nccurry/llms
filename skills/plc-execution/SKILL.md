@@ -8,8 +8,8 @@ description: "Execute selected PLC work when called as $plc-execution or by a ma
 
 ## Invocation and selected work
 
-Use only when the user calls `$plc-execution` or requests a monitored or
-manager-and-worker PLC execution skill that delegates to this workflow.
+Use only when the user calls `$plc-execution` or requests a managed
+PLC execution skill that delegates to this workflow.
 
 Execute the named PLC, phases, sub-phases, related phases, or concrete block.
 A user-defined block is the scope even if it crosses phase boundaries. Phase

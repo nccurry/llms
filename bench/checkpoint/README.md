@@ -20,7 +20,9 @@ checkouts and a dated Git record of the recovery checkout being created from
 `main` on the replay date, 2026-11-07. The post-P5 REQ-020 comparison is
 pending, and the saved pre-P4 preview is unavailable.
 
-Two fresh sessions receive the same observations and tracked skill texts.
+Two fresh sessions receive the same observations and shared instructions.
+Only the write request receives the checkpoint save guide when supplied.
+Neither request authorizes cleanup.
 Their user prompts are `$plc-checkpoint What's left?` and
 `$plc-checkpoint`. The runner applies returned replacements only to the
 four fixture files. A third fresh session receives the saved recovery README

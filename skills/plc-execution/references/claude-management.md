@@ -1,8 +1,7 @@
 # Claude management rules
 
-Read this with the selected Claude managed or monitored skill and
-`plc-execution`. These rules add Claude model selection and the existing
-monitored skills' strict acceptance standard. Keep the base workflow's
+Read this with the selected Claude preset and `plc-execution`.
+The preset selects models for the shared workflow. Keep the base workflow's
 completion map, prerequisites, assignments, isolation, integration checks,
 decision handling, and cleanup rules.
 

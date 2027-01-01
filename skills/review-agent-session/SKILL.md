@@ -1,10 +1,17 @@
 ---
 name: review-agent-session
-disable-model-invocation: true
-description: "Review one coding-agent session or compare selected sessions for missed checks, unnecessary work and delays. Invoke explicitly for a retrospective."
+description: "Investigate repeated work, missed checks or reversed fixes across selected agent sessions. Use resolve-review-comments for current PR feedback."
 ---
 
-# Review Agent Session
+# Review Agent Sessions
+
+Use the supplied records or the sessions the user identifies. If the
+scope is unclear, ask which sessions to include before opening other logs.
+
+For recurring review feedback, trace the original change, the suggestion,
+the decision and the accepted result. Separate automated findings from
+human decisions. Check whether other examples support a general lesson
+before recommending a new rule.
 
 1. Start with the user's original request, the selected sessions, and the
    revision or artifacts it worked on. Inspect the relevant transcript, tool

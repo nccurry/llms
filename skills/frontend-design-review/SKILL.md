@@ -51,8 +51,8 @@ variants explicit rather than treating a reference refresh on one as universal.
 
 ## Routing and report
 
-Use `frontend-design` for new/redesigned UI, `figma-implement-design` for
-implementation from Figma, and `visual-code-audit` for source presentation.
+Use `frontend-design` to implement a supplied design or redesign an interface.
+Use `visual-code-audit` for source presentation.
 
 Report each finding with screen/component, inspected evidence, user impact, and
 concrete correction. Use P1 for blocked tasks or critical accessibility/design

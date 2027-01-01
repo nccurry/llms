@@ -1,10 +1,13 @@
 ---
 name: performance-experiments
-disable-model-invocation: true
-description: "Run bounded experiments to improve performance on a named workload. Invoke explicitly for measured tuning."
+description: "Plan or run bounded experiments to improve a measured workload, such as reducing p95 latency. Use performance-audit for suspected bottlenecks."
 ---
 
-# Performance Experiments
+# Benchmark and Tune Performance
+
+For advice, describe the comparison and stop. Run experiments only when
+the user requests measured tuning. If the workload or permitted changes
+are unclear, settle those before running a benchmark.
 
 1. Set up the comparison before editing. Record the workload, benchmark command,
    metric and direction, editable files, independent correctness checks, and

@@ -52,9 +52,9 @@ main action clear and controls usable at realistic sizes. Use purposeful visual
 hierarchy instead of decorative cards, arbitrary gradients, or marketing filler
 inside an application.
 
-Use `figma-implement-design` when Figma is the source of truth,
-`frontend-design-review` for existing rendered UI, and `visual-code-audit` for
-source formatting.
+Use the supplied design as the reference when one is available.
+Use `frontend-design-review` for existing rendered UI and `visual-code-audit`
+for source formatting.
 
 For implementation, show representative component/layout examples, meaningful
 behavior, and the rendered states/sizes checked. Name validation gaps.

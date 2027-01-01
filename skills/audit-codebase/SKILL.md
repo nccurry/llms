@@ -60,8 +60,8 @@ user-selected work or an explicit user request to restart it.
 
 ## Specialist selection
 
-This skill owns specialist selection, including when invoked by PLC execution
-or a monitored wrapper. Assess every domain below against the scope, affected
+This skill owns specialist selection, including during PLC execution.
+Assess every domain below against the scope, affected
 behavior, repository instructions, and explicit user requests. Dispatch only
 required specialists. The parent may record `not applicable` with a concrete
 reason without dispatching a reviewer for that domain. If applicability is

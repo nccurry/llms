@@ -424,8 +424,8 @@ class SkillHealthTargetTests(unittest.TestCase):
                 initial = setup.skill_health("codex")
                 names = initial["hosts"][0]["missing_or_changed"]
                 self.assertIn("performance-experiments", names)
-                self.assertNotIn("monitored-opus-plc-execution", names)
-                alternate_skill = alternate / "monitored-opus-plc-execution"
+                self.assertNotIn("opus-managed-opus-plc-execution", names)
+                alternate_skill = alternate / "opus-managed-opus-plc-execution"
                 alternate_skill.mkdir(parents=True)
                 (alternate_skill / "SKILL.md").write_text("unmanaged Claude copy")
                 for name in names:

@@ -4,8 +4,7 @@
 
 Read and follow [plc-execution](../SKILL.md). Resolve it from the
 installed skills if the sibling path is absent; report a missing dependency
-before execution. This wrapper adds model choices and monitored acceptance,
-not a second execution workflow.
+before execution. The preset selects models for the shared workflow.
 
 Preserve the base's scope, prerequisites, completion map, worktrees, integration
 route, authorization, decisions, and phase-close checks. Resolve routine local

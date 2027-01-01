@@ -1,0 +1,4 @@
+interface:
+  display_name: "Assess a Feature"
+  short_description: "Check a user workflow across current and pending changes"
+  default_prompt: "Use $feature-assessment to check whether users can finish this workflow today and after the open changes land."
