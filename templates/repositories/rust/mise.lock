@@ -37,21 +37,21 @@ url = "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.3/carg
 url_api = "https://api.github.com/repos/EmbarkStudios/cargo-deny/releases/assets/826474249"
 
 [[tools.lychee]]
-version = "0.24.2"
+version = "0.25.0"
 backend = "aqua:lycheeverse/lychee"
-specifiers = ["0.24.2"]
+specifiers = ["0.25.0"]
 
 [tools.lychee."platforms.linux-x64"]
-checksum = "sha256:1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a"
+checksum = "sha256:740b9737c542a8fb3f78e1c56542b72963b510c7183c2af15730d6f050d6481f"
 checksum_source = "mise-versions"
-url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/409959156"
+url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.25.0/lychee-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/955240353"
 
 [tools.lychee."platforms.windows-x64"]
-checksum = "sha256:32975d1493ee1a975d6bb41e4fb56fe419cb442ded628bb772ba2e614acfacad"
+checksum = "sha256:2fb4987acfcd1c29a94bc094ef778614fc794707a839ceb519a842388e548b6e"
 checksum_source = "mise-versions"
-url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/409959491"
+url = "https://github.com/lycheeverse/lychee/releases/download/lychee-v0.25.0/lychee-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/lycheeverse/lychee/releases/assets/955233210"
 
 [[tools.powershell]]
 version = "7.7.1"

@@ -1,9 +1,9 @@
 [vars]
-mise_version = "2026.12.17"
-mise_sha256_linux_x64 = "ac8c8d3859655706a4c3961d36371f81f6fed945150c87162c17050894783db8"
-mise_sha256_windows_x64 = "9d2d613e68016cfb18301b162655628c05de604148d6f0079bbd5e854fc301c9"
-mise_sha256_windows_exe = "ed5b2b049e6a5d8e60f521ff6011fc8025b6b9f757c14a815164fa87eecc0fec"
-mise_sha256_windows_shim = "e9671c6d9d7324b4e7edfad311a43cdc1a3dfd3c076b046ebfeea7cf8d34b56b"
+mise_version = "2026.12.23"
+mise_sha256_linux_x64 = "de056bf64d652e1c35b1454f1ac17f4eea1ca03338aa05ec25aaba031509291b"
+mise_sha256_windows_x64 = "8b39a301da966a0b9f1055abceac9791ef99608f83fd547ca9304b2253c9d974"
+mise_sha256_windows_exe = "46a53aaf2e8d393604cf3b7e1b453215a1e271551c14124a8692730e46f22a26"
+mise_sha256_windows_shim = "87a53f5905971c3adf70c610433192632ebd0638639b14ebb545acdfd4323788"
 
 [settings]
 activate_aggressive = true
@@ -20,4 +20,4 @@ powershell = "7.7.1"
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 actionlint = "1.7.12"
-lychee = "0.24.2"
+lychee = "0.25.0"
