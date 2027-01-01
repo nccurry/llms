@@ -39,6 +39,8 @@ func TestGreeting(t *testing.T) {
 		{name: "unicode", args: []string{"greet", "Zoë Lee"}, stdout: "Hello, Zoë Lee!\n"},
 		{name: "blank", args: []string{"greet", "   "}, stderr: "Usage: " + name + " greet NAME\n", exit: 2},
 		{name: "missing", args: []string{"greet"}, stderr: "Usage: " + name + " greet NAME\n", exit: 2},
+		{name: "unknown", args: []string{"unknown", "Ada"}, stderr: "Usage: " + name + " greet NAME\n", exit: 2},
+		{name: "extra", args: []string{"greet", "Ada", "extra"}, stderr: "Usage: " + name + " greet NAME\n", exit: 2},
 	}
 	signalContext, stop := signal.NotifyContext(t.Context(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -71,7 +73,13 @@ func TestGreeting(t *testing.T) {
 			cmd.Stdout, cmd.Stderr = &stdout, &stderr
 			err = runProduct(cmd)
 
-			for filename, content := range map[string][]byte{"stdout": stdout.Bytes(), "stderr": stderr.Bytes()} {
+			status := "did not start\n"
+			if cmd.ProcessState != nil {
+				status = cmd.ProcessState.String() + "\n"
+			}
+			for filename, content := range map[string][]byte{
+				"stdout": stdout.Bytes(), "stderr": stderr.Bytes(), "status": []byte(status),
+			} {
 				if err := os.WriteFile(filepath.Join(reports, tc.name+"."+filename), content, 0o600); err != nil {
 					t.Fatal(err)
 				}

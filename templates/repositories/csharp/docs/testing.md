@@ -7,22 +7,22 @@
 | `task check` | Dependency, format, lint, build, unit and docs checks in order |
 | `task ci` | Routine checks followed by the end-to-end suite |
 
-The process tests check `greet Ada`, `greet "Zoë Lee"`, `greet "   "` and `greet`.
-Valid names print one greeting to stdout and exit zero with empty stderr.
-A missing or whitespace-only name
-prints usage to stderr, leaves stdout empty and exits 2. Each invocation runs
-the published DLL using the pinned .NET host, with a fresh profile and no
-inherited credentials. It can run without network access after setup and
-build. The test gives each invocation five seconds and stops the process
-tree on timeout or cancellation. It uses a process group on Linux and a Job
-Object on Windows. It allows up to one second to drain output.
+The end-to-end tests check `greet Ada`, `greet "Zoë Lee"`, `greet "   "`, `greet`,
+an unknown command and an extra argument. Valid names print one greeting to
+stdout and exit zero with empty stderr. The other cases print usage to stderr,
+leave stdout empty and exit 2. Each invocation runs the published DLL using the
+pinned .NET host, with a fresh profile and no inherited credentials. It can run
+without network access after setup and build. Each executable invocation has a
+five-second deadline and up to one additional second to capture remaining
+output. At the deadline, the test stops the program and its child processes
+using a process group on Linux and a Job Object on Windows.
 
 The required suites run through VSTest with the xUnit v3 adapter. Unit tests
 exclude the `Suite=E2E` trait and the end-to-end suite selects it. An empty test
 run or a report with skipped cases fails the Task. See `artifacts/test/` for
-unit reports and `artifacts/e2e/` for product reports, including each child's
-stdout, stderr and status. Rerun a product failure with `task test:e2e`.
+unit reports and `artifacts/e2e/` for end-to-end reports, including each child's
+stdout, stderr and status. Rerun a failure with `task test:e2e`.
 
 To prove the test detects a regression, change the greeting without changing
-the expected process output and run the same check before and after restoring
+the expected end-to-end output and run the same check before and after restoring
 it. See the [README](../README.md#make-your-first-edit) for the edit workflow.

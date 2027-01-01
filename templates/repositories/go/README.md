@@ -3,6 +3,11 @@
 Sample is a Go command-line program that prints a greeting. The starter supports
 Linux x64 and Windows x64 and includes a Linux devcontainer.
 
+The sample has one command and one internal package.
+[greeting.For](internal/greeting/greeting.go) builds the greeting, and other
+modules cannot import it. The [command](cmd/sample/main.go) takes its arguments
+and streams as parameters and owns the exit codes.
+
 ## Set up a copy
 
 Check the [platform prerequisites](docs/setup.md#native-setup). On Linux, use
@@ -15,8 +20,8 @@ example, use `Orchard` in headings and `orchard` for the command and folder:
 1. Change the module in `go.mod` from `example.com/sample` to your module path,
    such as `example.com/orchard`. Change imports of that module to match.
 2. Move `cmd/sample/` to `cmd/orchard/`, change `PRODUCT` in `Taskfile.yml`
-   to `orchard` and update the usage text in `cmd/orchard/main.go`. The process
-   test derives the expected command name from the executable.
+   to `orchard` and update the usage text in `cmd/orchard/main.go`. The
+   end-to-end test derives the expected command name from the executable.
 3. Update project names and command paths in the README, agent files and
    [architecture guide](docs/architecture/README.md). Search for `sample`
    case-insensitively to find any other product identifiers. Keep third-party

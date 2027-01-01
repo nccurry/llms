@@ -1,0 +1,9 @@
+namespace greeting
+
+pub fn bench_greet(mut b: std.perf.Bencher) -> u64 {
+    let total: u64 = 0
+    while b.step() {
+        total = total.wrapping_add(greet("Ada").len().black_box())
+    }
+    total
+}

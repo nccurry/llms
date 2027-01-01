@@ -1,0 +1,8 @@
+/// The command: its arguments, output streams and exit status.
+Package {
+    name: "sample"
+    version: "0.1.0"
+    entry: "sample.main"
+    caps: [.Env, .Stdio]
+    deps: [Dep { name: "greeting", caps: [] }]
+}

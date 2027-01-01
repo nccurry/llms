@@ -4,7 +4,7 @@
   routine validation and `task ci` for the full suite, including the
   end-to-end test. Use `task format` for intentional formatting changes.
 - Change unit and end-to-end expectations together when changing the command's
-  output. Keep stdout, stderr and exit status checks in the process tests.
+  output. Keep stdout, stderr and exit status checks in the end-to-end tests.
 - Follow the [setup guide](docs/setup.md) for the pinned tools. Keep dependency
   updates explicit and generated output under ignored directories.
 - Use named tasks for automation. For a one-off check, run
@@ -13,3 +13,12 @@
 - Confirm the active checkout before editing. See [worktrees](docs/worktrees.md)
   for output ownership, reports and worker settings.
 - See the [docs index](docs/README.md) for script conventions and test guidance.
+
+## C#
+
+- Return an expected failure as a case of a union, as `GreetingResult` does,
+  and match every case.
+- Keep nullable reference types on. Fix warnings instead of suppressing them.
+- Put package versions in `Directory.Packages.props` and shared settings in
+  `Directory.Build.props`.
+- Pass a `CancellationToken` through async calls.

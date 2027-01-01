@@ -1,9 +1,9 @@
 [vars]
-mise_version = "2026.12.16"
-mise_sha256_linux_x64 = "18b1203efc742337a38bac69d0ad0e083ac1209c1f0f5ba63d69cce79d5cc3c5"
-mise_sha256_windows_x64 = "ae81de5ebda7814c01562091dddf047068d65a78d4dc3517445b7ada71172619"
-mise_sha256_windows_exe = "9472c25ed643ddf66f0a87f00a5e662fcbfeff41aa3993c43991bdc22b05203e"
-mise_sha256_windows_shim = "efee36940add3fbf34f48869918ac3fb5097c0dd98d78382e85ff1227ad58348"
+mise_version = "2026.12.17"
+mise_sha256_linux_x64 = "ac8c8d3859655706a4c3961d36371f81f6fed945150c87162c17050894783db8"
+mise_sha256_windows_x64 = "9d2d613e68016cfb18301b162655628c05de604148d6f0079bbd5e854fc301c9"
+mise_sha256_windows_exe = "ed5b2b049e6a5d8e60f521ff6011fc8025b6b9f757c14a815164fa87eecc0fec"
+mise_sha256_windows_shim = "e9671c6d9d7324b4e7edfad311a43cdc1a3dfd3c076b046ebfeea7cf8d34b56b"
 
 [settings]
 activate_aggressive = true

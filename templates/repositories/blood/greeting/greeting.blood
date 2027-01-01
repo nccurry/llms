@@ -1,0 +1,6 @@
+namespace greeting
+
+/// Builds a greeting for a person's name.
+pub fn greet(name: str) -> str {
+    "Hello, $name!"
+}

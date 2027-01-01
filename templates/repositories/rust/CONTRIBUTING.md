@@ -7,5 +7,5 @@ before review. Keep generated files and local configuration out of commits.
 
 For intentional tool or dependency changes, follow the [setup guide](docs/setup.md).
 When changing the command's behavior, edit the source and update its unit and
-process tests. Run the focused check against the old behavior to confirm it
+end-to-end tests. Run the focused check against the old behavior to confirm it
 catches the change, then verify the intended behavior.

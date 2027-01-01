@@ -1,0 +1,13 @@
+{
+  "name": "Blood development",
+  "build": { "dockerfile": "Dockerfile", "context": "." },
+  "containerUser": "developer",
+  "remoteUser": "developer",
+  "updateRemoteUserUID": true,
+  "postCreateCommand": ["bash", "./bootstrap.sh"],
+  "waitFor": "postCreateCommand",
+  "containerEnv": { "CI": "${localEnv:CI}" },
+  "remoteEnv": {
+    "PATH": "${containerWorkspaceFolder}/.tools/bin:/home/developer/.local/share/mise/shims:${containerEnv:PATH}"
+  }
+}

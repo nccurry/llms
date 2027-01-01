@@ -3,6 +3,11 @@
 Sample is a Rust command-line program that prints a greeting. The starter supports
 Linux x64 and Windows x64 and includes a Linux devcontainer.
 
+The sample is one crate with a library and a program.
+[greeting](src/lib.rs) builds the greeting, and the example in its doc comment
+runs as a test. The [command](src/main.rs) matches the arguments and owns the
+exit codes.
+
 ## Set up a copy
 
 Check the [platform prerequisites](docs/setup.md#native-setup). On Linux, use
@@ -17,7 +22,7 @@ example, use `Orchard` in headings and `orchard` for the package and command:
    third-party versions and checksums as they are.
 2. Change `PRODUCT` in `Taskfile.yml` and the `sample::` crate paths in
    `src/lib.rs`, `src/main.rs` and `benches/greeting.rs` to match. The usage
-   text and process test use the executable's name.
+   text and end-to-end test use the executable's name.
 3. Update project names in the README and agent files. Search case-insensitively
    for other product names. Keep Criterion's `sample.json` report filename.
 

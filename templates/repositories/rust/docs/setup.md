@@ -32,6 +32,9 @@ directories can be reused across copies. Set `STARTER_RUSTUP_HOME` and
 `STARTER_CARGO_HOME` before bootstrap if you need to choose different locations.
 Use separate mise data directories too when testing different rustup homes.
 
+The tasks ignore your global mise configuration, because a tool listed there is
+missing from this project's lock and would stop setup.
+
 ## Updating tools and dependencies
 
 When changing a pin under `[tools]` in `mise.toml`, run `mise lock` using the
@@ -56,7 +59,7 @@ drift without rewriting the files.
 Run `task deps:audit` separately. Cargo-deny first refreshes the RustSec
 database, then checks the lock. An unavailable database fails the refresh.
 To test a mirror, set `db-urls` and an isolated `db-path` under
-`[advisories]` in `deny.toml`. Run the product tests
+`[advisories]` in `deny.toml`. Run the end-to-end tests
 offline after setup and build to verify the executable without downloads.
 
 ## Devcontainer and GitHub

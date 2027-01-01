@@ -4,7 +4,7 @@
 
 - On Linux x64, use glibc 2.39 or newer for the pinned Lychee binary. The
   devcontainer uses Debian trixie. Install Bash, Git, curl, GNU core utilities,
-  util-linux, ICU and OpenSSL.
+  util-linux, and PowerShell's runtime libraries, including ICU and OpenSSL.
 - On Windows x64, use Git, `curl.exe` and either Windows PowerShell 5.1 or
   PowerShell 7 to start bootstrap. The pins include a native Windows Lychee
   binary.
@@ -23,6 +23,9 @@ run any Task command. For example, pass `doctor` in place of
 installing anything. Follow the recovery command in its diagnostic if a tool
 is missing. If bootstrap was interrupted, resolve the reported error and
 rerun the same script.
+
+The tasks ignore your global mise configuration, because a tool listed there is
+missing from this project's lock and would stop setup.
 
 ## Updating tools and dependencies
 
@@ -53,7 +56,7 @@ locked mode and share the same checks.
 
 Run `task deps:audit` separately. It reads the audit sources in `NuGet.Config`.
 Unavailable advisory data and known vulnerabilities each fail the audit.
-Run the product tests
+Run the end-to-end tests
 offline after setup and build to verify the executable without downloads.
 
 ## Devcontainer and GitHub

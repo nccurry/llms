@@ -25,6 +25,9 @@ installing anything. Follow the recovery command in its diagnostic if a tool
 is missing. If bootstrap was interrupted, resolve the reported error and
 rerun the same script.
 
+The tasks ignore your global mise configuration, because a tool listed there is
+missing from this project's lock and would stop setup.
+
 ## Updating tools and dependencies
 
 When changing a pin under `[tools]` in `mise.toml`, run `mise lock` using the
@@ -46,7 +49,7 @@ recorded dependencies and `task deps:check` to verify them. Validation reports
 drift without rewriting the files.
 
 Run `task deps:audit` separately. The audit uses a live vulnerability
-database, so an unavailable database is a failed audit. Run the product tests
+database, so an unavailable database is a failed audit. Run the end-to-end tests
 offline after setup and build to verify the executable without downloads.
 
 ## Devcontainer and GitHub

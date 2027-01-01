@@ -1,0 +1,76 @@
+# Linked worktrees and worker limits
+
+Run `git rev-parse --show-toplevel` before editing to confirm your checkout.
+For example, from a committed copy:
+
+```sh
+git worktree add -b trial "../linked trial" HEAD
+cd "../linked trial"
+./bootstrap.sh
+./.tools/bin/mise exec -- task doctor
+```
+
+Doctor identifies the current root and Git revision when Git metadata is
+accessible. It also prints the checkout's `artifacts/` path and the worker
+limits.
+
+On a Linux Docker host, open a trusted local linked checkout in the
+devcontainer by mounting the common Git directory at the same absolute path.
+The Docker daemon must be able to access the worktree and common directory.
+
+```sh
+common_git_dir=$(git rev-parse --path-format=absolute --git-common-dir) &&
+    devcontainer up --workspace-folder . \
+        --mount "type=bind,source=$common_git_dir,target=$common_git_dir"
+devcontainer exec --workspace-folder . ./.tools/bin/mise exec -- task doctor
+```
+
+If the linked pointer refers to a path the container cannot resolve, use the
+owning Git environment or a compatible mount. Doctor warns when Git metadata
+is inaccessible. With a source-only mount, ordinary build and test commands
+still work. Commands that record the Git revision require accessible metadata.
+
+## Build output and reports
+
+Checkouts share the Blood release that mise installed and Blood's own cache of
+packages and compiled code. The cache is in `~/.cache/blood` on Linux and
+`%LOCALAPPDATA%\blood\cache` on Windows. Set `BLOOD_PKG_CACHE` to keep
+downloaded packages elsewhere. Leave the shared release and cache available
+when cleaning one checkout.
+
+The build writes the executable to `artifacts/bin/`. Save any reports you still
+need from `artifacts/test/`, `artifacts/e2e/` and `artifacts/bench/` before
+clearing generated output.
+
+## Worker settings
+
+Local defaults and CI use `BUILD_JOBS=2`. Blood has one limit, `BLOOD_JOBS`, for
+compiling and for running tests, and the tasks set it from `BUILD_JOBS`. For
+example, run `task build BUILD_JOBS=1` or `task test BUILD_JOBS=1` to reduce
+concurrent work.
+
+Set `BUILD_JOBS` in your environment to adjust the default for a shell. Task
+command-line values take precedence, then environment values, then repository
+defaults. Use a positive integer. Run `task doctor` with the same override to
+see the effective limit.
+
+## Local background work
+
+On Windows and Linux, Task lowers the priority of builds, tests and lint
+and uses two thirds of the inherited CPUs, rounded down with a minimum
+of one. Task prefers lower Windows efficiency classes or lower Linux
+`cpu_capacity` values. It uses ascending CPU IDs for ties or incomplete
+data. Copies with the same CPU set and topology share those CPUs.
+
+Windows affinity masks cover one processor group. If Windows reports
+multiple groups or Task cannot confirm the group count, Task lowers
+priority and leaves affinity unchanged.
+Tool worker limits still apply.
+
+Run `task doctor` to see the policy. For a one-off automated check, use
+`task test:adhoc -- git status --short`. Pass the executable and arguments
+after `--`. Run other tasks directly to avoid applying limits twice.
+
+`task run` builds with the local CPU limits, then launches the application
+without those limits. Benchmarks and CI (`CI=true` or `CI=1`) keep their existing
+settings. Running `task ci` locally still applies the local policy.

@@ -16,6 +16,8 @@ vars:
 
 env:
   MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
+  # A tool in someone's own mise configuration is not in this lock, and would stop setup.
+  MISE_GLOBAL_CONFIG_FILE: '{{.ROOT_DIR}}/.tools/no-global-mise.toml'
   MISE_AUTO_INSTALL: 'false'
   MISE_EXEC_AUTO_INSTALL: 'false'
   DOTNET_CLI_HOME: '{{.ROOT_DIR}}/.tools/dotnet-home'
@@ -55,7 +57,7 @@ tasks:
       - task: deps:check
 
   deps:check:
-    desc: Check tool and NuGet locks without updating them
+    desc: Check tool and NuGet dependency locks without writing
     cmds:
       - task: sdk
       - task: workers
@@ -142,7 +144,7 @@ tasks:
       - task: test:product
 
   ci:
-    desc: Run all required checks including the external process test
+    desc: Run all required checks, including the end-to-end tests
     cmds:
       - task: check
       - task: test:product

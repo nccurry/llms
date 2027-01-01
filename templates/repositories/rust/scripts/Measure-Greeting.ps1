@@ -47,9 +47,9 @@ if ($samples.times.Count -ne 10 -or $samples.iters.Count -ne 10 -or $invalidSamp
 }
 
 $cargoVersion = & cargo --version
-if ($LASTEXITCODE -ne 0 -or !$cargoVersion) { throw "Unable to record the Cargo version. Report: $log" }
+if ($LASTEXITCODE -ne 0 -or !$cargoVersion) { throw "Unable to record the Cargo version. Rerun task bench. Report: $log" }
 $rustVersion = & rustc --version
-if ($LASTEXITCODE -ne 0 -or !$rustVersion) { throw "Unable to record the Rust version. Report: $log" }
+if ($LASTEXITCODE -ne 0 -or !$rustVersion) { throw "Unable to record the Rust version. Rerun task bench. Report: $log" }
 $taskVersion = & task --version
 if ($LASTEXITCODE -ne 0 -or !$taskVersion) { throw "Unable to record the Task version. Rerun task bench. Report: $log" }
 $cpu = if ($IsWindows) {
