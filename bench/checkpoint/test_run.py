@@ -6,8 +6,9 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from checkpoint import run
 from execution import codex_cli
+
+from checkpoint import run
 
 
 class CheckpointComparisonTest(unittest.TestCase):

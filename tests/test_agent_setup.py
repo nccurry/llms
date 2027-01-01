@@ -53,6 +53,16 @@ class ClientRuntimeTests(unittest.TestCase):
         self.assertIn("signed out", warnings[0])
         self.assertIn("folder trust", warnings[1])
 
+    def test_claude_keeps_sign_in_warning_when_connection_check_times_out(self):
+        replies = [
+            subprocess.CompletedProcess([], 1, '{"loggedIn":false}', ""),
+            subprocess.TimeoutExpired("client", 20),
+        ]
+        with patch.object(subprocess, "run", side_effect=replies):
+            warnings = setup.client_warnings("claude", "client")
+        self.assertIn("signed out", warnings[0])
+        self.assertIn("runtime check failed", warnings[1])
+
     def test_pi_offline_model_discovery_and_timeout(self):
         reply = subprocess.CompletedProcess([], 0, '{"data":{"models":[]}}', "")
         with patch.object(subprocess, "run", return_value=reply) as run:

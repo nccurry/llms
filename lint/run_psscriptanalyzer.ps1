@@ -1,4 +1,4 @@
-# Runs PSScriptAnalyzer on every tracked .ps1 file and exits 1 on any finding.
+# Runs PSScriptAnalyzer on repository PowerShell scripts and exits 1 on any finding.
 # Usage: pwsh -NoProfile -File lint/run_psscriptanalyzer.ps1
 # The pinned PSScriptAnalyzer is imported by its exact path (see import_pinned_module.ps1).
 $ErrorActionPreference = 'Stop'
@@ -6,7 +6,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $settings = Join-Path $PSScriptRoot 'PSScriptAnalyzerSettings.psd1'
 . (Join-Path $PSScriptRoot 'import_pinned_module.ps1')
 Import-PinnedModule -Name 'PSScriptAnalyzer'
-$files = @(git -C $repoRoot ls-files '*.ps1')
+$files = @(git -C $repoRoot ls-files '*.ps1' ':!templates/*')
 if ($LASTEXITCODE -ne 0 -or $files.Count -eq 0) { throw 'git ls-files found no .ps1 files.' }
 Write-Output "PSScriptAnalyzer $((Get-Module PSScriptAnalyzer).Version) on $($files.Count) files"
 $findings = @()

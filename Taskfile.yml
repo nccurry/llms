@@ -6,7 +6,7 @@ vars:
   MISE: '"{{.ROOT_DIR}}/.tools/bin/mise{{if eq OS "windows"}}.exe{{end}}"'
   UV: '{{.MISE}} exec -- uv'
   PYTHON_VERSION:
-    sh: 'cat "{{.ROOT_DIR}}/piw/.python-version"'
+    sh: 'cat "{{.ROOT_DIR}}/.python-version"'
   LINT_BIN: '{{.ROOT_DIR}}/.tools/lint/{{if eq OS "windows"}}Scripts{{else}}bin{{end}}'
   LINT_PYTHON: '{{.LINT_BIN}}/python{{if eq OS "windows"}}.exe{{end}}'
   # lint/mise.toml pins shellcheck and PowerShell apart from mise.toml. MISE_LINT runs mise with
@@ -40,22 +40,18 @@ env:
 
 includes:
   bench: ./bench/Taskfile.yml
-  piw:
-    taskfile: ./piw/Taskfile.yml
-    dir: ./piw
 
 tasks:
   default:
     desc: List available repository tasks.
     cmd: '{{.MISE}} exec -- task --list'
 
-  deps:install:
-    aliases: [setup]
+  setup:
+    aliases: [deps:install]
     desc: Install pinned tools and synchronize project dependencies.
     cmds:
       - task: deps:tools
       - task: deps:runtime
-      - task: piw:sync
 
   deps:runtime:
     desc: Prepare the uv-managed Python libraries used by setup commands.
@@ -154,7 +150,7 @@ tasks:
   install:
     desc: Install the complete personal agent environment in order.
     cmds:
-      - task: deps:install
+      - task: setup
       - task: tools:install
       - task: skills:install
       - task: agents:configure
@@ -167,11 +163,14 @@ tasks:
       - '{{.PYTHON}} scripts/install_skills.py --target {{.TARGET}} --dry-run --locked --output {{.OUTPUT}}'
 
   test:
-    desc: Run piw, setup-script, and agent launcher tests without live Docker Sandboxes.
+    desc: Run setup, skill, launcher, PowerShell and benchmark tests.
     cmds:
-      - task: piw:test
-      - task: test:tooling
+      - task: skills:test
+        vars: {REQUIRE_PINNED_TOOLS: '{{.REQUIRE_PINNED_TOOLS | default ""}}'}
       - task: test:agent-launchers
+        vars: {REQUIRE_PINNED_TOOLS: '{{.REQUIRE_PINNED_TOOLS | default ""}}'}
+      - task: test:powershell
+      - task: bench:test
 
   test:tooling:
     desc: Run the setup-script tests for agent config, skill installation, and tooling without network access.
@@ -187,7 +186,7 @@ tasks:
     cmd: '{{.MISE}} exec -- node --test tests/gitnexus-launchers.test.mjs'
 
   lint:python:
-    desc: Run ruff and pyright on the Python outside piw; needs deps:dev-tools first.
+    desc: Check Python with Ruff and Pyright; needs deps:dev-tools first.
     preconditions:
       - sh: '[ "$(cat "{{.ROOT_DIR}}/.tools/lint/requirements.txt")" = "$(cat "{{.ROOT_DIR}}/lint/requirements.txt")" ]'
         msg: Run `task deps:dev-tools` to install the lint tools.
@@ -224,7 +223,7 @@ tasks:
       - '{{.MISE_LINT}} exec -- shellcheck ../bootstrap.sh ../scripts/ensure_mise_tools.sh'
 
   lint:powershell:
-    desc: Run PSScriptAnalyzer (with the Windows PowerShell 5.1 checks) on every tracked .ps1 file; needs deps:dev-tools first.
+    desc: Run PSScriptAnalyzer (with the Windows PowerShell 5.1 checks) on repository scripts; needs deps:dev-tools first.
     preconditions:
       - sh: '{{.MISE_LINT}} which pwsh && [ -d "{{.ANALYZER_DIR}}" ]'
         msg: Run `task deps:dev-tools` to install PowerShell and PSScriptAnalyzer.
@@ -245,37 +244,28 @@ tasks:
       PSModulePath: '{{.PSMODULES}}'
     cmd: '{{.MISE_LINT}} exec -- pwsh -NoProfile -File "{{.ROOT_DIR}}/lint/run_pester.ps1"'
 
-  check:
-    desc: Run every local check without installing anything; needs deps:dev-tools once first; fetches external skills.
+  lint:
+    desc: Check Python, shell and PowerShell source.
     cmds:
-      - task: piw:check
       - task: lint:python
       - task: lint:shell
       - task: lint:powershell
-      - task: test:powershell
-      # A task's env does not reach the tasks it calls, so the requirement travels as a variable.
-      - task: skills:check
-        vars: {REQUIRE_PINNED_TOOLS: '1'}
-      - task: test:agent-launchers
-        vars: {REQUIRE_PINNED_TOOLS: '1'}
 
-  build:
-    desc: Build all distributable repository artifacts.
+  check:
+    desc: Validate pinned skill payloads, lint and run the test suite.
     cmds:
-      - task: piw:build
+      - task: skills:fetch
+      - task: skills:validate
+      - task: lint
+      - task: test
+        vars: {REQUIRE_PINNED_TOOLS: '1'}
 
   ci:
-    desc: Run check plus the piw package build and smoke test.
+    desc: Run local checks and the offline checkpoint control.
     cmds:
-      - task: piw:ci
-      - task: lint:python
-      - task: lint:shell
-      - task: lint:powershell
-      - task: test:powershell
-      - task: skills:check
-        vars: {REQUIRE_PINNED_TOOLS: '1'}
-      - task: test:agent-launchers
-        vars: {REQUIRE_PINNED_TOOLS: '1'}
+      - task: check
+      - task: bench:checkpoint:run
+        vars: {CONTROL: good}
 
   skills:list:
     desc: List managed skills, dependencies, and resolved install targets.

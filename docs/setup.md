@@ -12,11 +12,12 @@
 | `scripts/` | Install skills and tools, and merge agent configuration |
 
 Downloaded tools and setup files stay in the ignored `.tools/` folder. Bootstrap
-leaves your shell profile, PATH, and global mise setup unchanged. uv manages Python; the version comes from
-[`piw/.python-version`](../piw/.python-version).
+leaves your shell profile, PATH, and global mise setup unchanged.
+uv manages Python and reads the version from
+[`.python-version`](../.python-version).
 
-With no arguments, bootstrap runs `deps:install`. That prepares the pinned tools and the piw
-development environment only. It does not install skills or configure agents.
+With no arguments, bootstrap runs `setup`. This prepares the pinned tools and Python
+runtime. It does not install skills or configure agents.
 
 Run tasks from this checkout. Where a guide says `task`, use `./bootstrap.sh`
 on Linux or macOS and `.\.tools\bin\task.cmd` on Windows after the first
@@ -48,14 +49,14 @@ Linux, or the prefix you chose when installing with npm.
 
 | Task | What it does |
 |---|---|
-| `install TARGET=...` | Runs `deps:install`, `tools:install`, `skills:install`, `agents:configure`, and `doctor` in order |
+| `install TARGET=...` | Runs `setup`, `tools:install`, `skills:install`, `agents:configure`, and `doctor` in order |
 | `install:dry-run TARGET=...` | Shows the tool, skill, and configuration changes without making them |
-| `deps:install`, alias `setup` | Installs pinned Task, uv, and Node, and prepares piw's development environment |
-| `deps:dev-tools` | Install the pinned lint tools, PowerShell, Pester and PSScriptAnalyzer for development. Run once before `task check`. |
+| `setup`, alias `deps:install` | Prepares pinned Task, uv, Node and the Python runtime |
+| `deps:dev-tools` | Install the pinned lint tools, PowerShell, Pester and PSScriptAnalyzer for development. Run this and `task tools:install` before `task check`. |
 | `deps:dev-tools:lock` | Regenerates `lint/requirements.txt` and `lint/mise.lock` after you edit `lint/requirements.in` or `lint/mise.toml` |
-| `lint:python` | Runs Ruff lint, Ruff format check, and Pyright on the Python outside `piw/`; `scripts/manage_agent_tools.py` also gets Ruff's complexity limit (C901, 10) and Pyright strict mode |
-| `lint:shell` | Runs shellcheck on `bootstrap.sh` |
-| `lint:powershell` | Runs PSScriptAnalyzer on every tracked `.ps1` file, including its Windows PowerShell 5.1 syntax and command checks |
+| `lint:python` | Runs Ruff lint, Ruff format check, and Pyright on Python source; `scripts/manage_agent_tools.py` also gets Ruff's complexity limit (C901, 10) and Pyright strict mode |
+| `lint:shell` | Runs shellcheck on `bootstrap.sh` and `scripts/ensure_mise_tools.sh` |
+| `lint:powershell` | Runs PSScriptAnalyzer on repository scripts outside the starter templates, including its Windows PowerShell 5.1 syntax and command checks |
 | `test:powershell` | Runs the Pester tests for `bootstrap.ps1` in `tests/powershell/` |
 | `tools:install` | Installs the pinned Serena, ast-grep, GitNexus, and local cq |
 | `tools:run TOOL=... -- ...` | Runs a local tool with its arguments in the caller's project or worktree; `TOOL` is any tool in `agent-dependencies.json`, and an unknown name fails with the list of valid names |

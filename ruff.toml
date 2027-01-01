@@ -1,15 +1,12 @@
-# Ruff settings for the Python files outside piw/. Ruff uses the nearest
-# config file, so piw/ keeps using piw/pyproject.toml.
 line-length = 100
 target-version = "py311"
 # Only Python files; ruff 0.16 would otherwise also list ruff.toml.
 include = ["*.py"]
 # These two skill scripts declare Python 3.10 support, so ruff must not suggest newer syntax.
 per-file-target-version = { "skills/clean-stale-worktrees/scripts/worktree_report.py" = "py310", "skills/plc-feature-start/scripts/start_up_preflight.py" = "py310" }
-extend-exclude = ["piw"]
 
 [lint]
-# Same families as piw, plus C901 for the setup script only (see per-file-ignores).
+# Enable C901 for the setup script only (see per-file-ignores).
 select = ["B", "C901", "D", "E", "F", "I", "PERF", "PL", "RUF", "S", "SIM", "TRY", "UP"]
 ignore = [
   "D202",
@@ -31,7 +28,7 @@ max-complexity = 10
 # C901 (complexity over 10) applies to the setup script only; every other file is exempt.
 "!scripts/manage_agent_tools.py" = ["C901"]
 # Tests in any tests/ folder.
-# PLR2004, S101: tests assert and compare against fixed numbers, as in piw.
+# PLR2004, S101: tests assert and compare against fixed numbers.
 # S603, S607: tests and fixtures run tools with fixed arguments on purpose.
 # PLR0917: fixture and check helpers take one positional argument per field they write or compare.
 # RUF001: test data holds typographic dashes and quotes on purpose.

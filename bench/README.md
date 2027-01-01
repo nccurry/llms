@@ -6,7 +6,9 @@ agent finds the skill itself, [test selection](#test-selection) separately.
 
 ## Replay a decision
 
-From the repo root, use Git and Python 3.11+ with the following commands.
+Run `./bootstrap.sh setup` first on Linux or macOS. On Windows, run
+`bootstrap.ps1`. Built-in Task commands use the managed Python runtime.
+Run `task bench:test` for all offline benchmark tests.
 For the repo’s copy of `task`, substitute `./bootstrap.sh` on Linux or macOS
 and `.\.tools\bin\task.cmd` on Windows after [setup](../README.md#set-up-a-computer).
 Check the scorer without a model first.

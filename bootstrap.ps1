@@ -180,7 +180,7 @@ function Invoke-Bootstrap {
             # A bare "powershell" would resolve from the caller's current directory first.
             [void] (Write-TaskCommand -Path (Join-Path $binDirectory 'task.cmd'))
 
-            if ($TaskArguments.Count -eq 0) { $TaskArguments = @('deps:install') }
+            if ($TaskArguments.Count -eq 0) { $TaskArguments = @('setup') }
             $taskResult = Invoke-Mise -MisePath $misePath -WorkingDirectory $repoRoot -Arguments (@('exec', '--', 'task') + $TaskArguments)
             exit $taskResult.ExitCode
         }

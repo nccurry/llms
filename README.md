@@ -1,25 +1,37 @@
-# LLM tools and skills
+<div align="center">
 
-> “Reproduce the reload bug. Fix it so a bad config leaves the last good one
-> in use. Show me the test that failed before the fix and passes now.”
+# <img src="assets/prompt.svg" alt="" width="34" /> llms
 
-For a change that small, try [debug-and-reproduce](skills/debug-and-reproduce/SKILL.md).
-If several people own the fix or it needs more than one release, write down
-what each phase must prove and where the agent should stop.
+**Skills, setup tools and repository starters for coding agents.**
 
-[Install](#set-up-a-computer) · [Update skills](#update-skills) · [Choose a workflow](docs/skill-workflows.md) · [Test a skill](bench/README.md)
+[Get started](#set-up-a-computer) · [Choose a workflow](docs/skill-workflows.md) · [Start a project](templates/repositories/README.md) · [Test a skill](bench/README.md)
+
+[![Check](https://github.com/nccurry/llms/actions/workflows/check.yml/badge.svg)](https://github.com/nccurry/llms/actions/workflows/check.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-238477)](LICENSE)
+
+</div>
+
+Use the same engineering workflows in **Codex, Claude Code, Pi and OpenCode**.
+Install just the skills, or set up the tools and client integrations too.
 
 ## Use the skills
 
-A **Plan-Led Change (PLC)** keeps the goal, checks and next step together.
-Send these as separate prompts in Codex. In Claude Code, use `/skill-name`
-and a [Claude preset](docs/skill-workflows.md#choose-an-execution-model).
+For a small fix, give the agent a failure it can reproduce.
+
+```text
+$debug-and-reproduce Reproduce the reload bug. A bad configuration should
+leave the last good one in use. Show the failing test, then fix the bug.
+```
+
+For a larger change, a **Plan-Led Change (PLC)** keeps the goal, checks
+and next step together. Send these prompts separately in Codex. In Claude
+Code, use `/skill-name` and a [Claude preset](docs/skill-workflows.md#choose-an-execution-model).
 
 ```text
 $plc-planning Plan config reload. Keep the old config if validation fails.
 ```
 
-Review the plan, then name the phases and the stopping point.
+Review the plan, then choose where to stop.
 
 ```text
 $astra-managed-sol-plc-execution Finish P1 on local main, then open a draft PR
@@ -48,36 +60,37 @@ git clone https://github.com/nccurry/llms.git
 cd llms
 ```
 
-Keep the checkout here. The agent tools use its path. Bootstrap downloads
-the pinned setup tools into `.tools/`.
+Keep the checkout here. Installed tools use its path. Bootstrap prepares
+the pinned tools in `.tools/`. Choose `codex`, `claude`, `pi`, `opencode` or
+`all` as the target.
 
-| What you need | Task |
-| --- | --- |
-| Only the skills for one client | `skills:install TARGET=codex` |
-| Tools, skills, configuration and a check for all four clients | `install TARGET=all` |
+### Preview and install skills
 
-Choose your platform below. For skills alone, substitute
-`skills:install TARGET=codex`. Targets are `codex`, `claude`, `pi`,
-`opencode` or `all`.
-
-For a preview, run the first two lines for your platform. Read the report
-before running the third. For a full install without a preview, run only
-the third line.
-
-**Linux or macOS**
+On Linux or macOS, run the first two commands. Review the preview before
+running the third.
 
 ```sh
-./bootstrap.sh
-./bootstrap.sh install:dry-run TARGET=all
-./bootstrap.sh install TARGET=all
+./bootstrap.sh setup
+./bootstrap.sh skills:dry-run TARGET=codex
+./bootstrap.sh skills:install TARGET=codex
 ```
 
-**Windows** uses built-in Windows PowerShell for setup.
+On Windows, run these commands in PowerShell.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1 install:dry-run TARGET=all
-powershell -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1 install TARGET=all
+.\.tools\bin\task.cmd skills:dry-run TARGET=codex
+.\.tools\bin\task.cmd skills:install TARGET=codex
+```
+
+### Set up tools and skills together
+
+After setup, use these commands to preview and apply the full installation.
+On Windows, replace `./bootstrap.sh` with `.\.tools\bin\task.cmd`.
+
+```sh
+./bootstrap.sh install:dry-run TARGET=all
+./bootstrap.sh install TARGET=all
 ```
 
 After a full install, read doctor’s warnings. In Codex, use `/hooks` to
@@ -124,13 +137,8 @@ and keep project rules alongside the code.
 
 ## Development
 
-In the examples, replace `task` with `./bootstrap.sh` on Linux or macOS,
-or `.\.tools\bin\task.cmd` on Windows after bootstrap.
-
-Run `task deps:dev-tools` once, then `task check` for local checks or
-`task ci` to include the package build and smoke test. Use the
-[setup reference](docs/setup.md#setup-commands) for individual commands.
-[piw](piw/README.md) runs Pi sessions in Docker Sandboxes.
+See [Contributing](CONTRIBUTING.md) for the development tools and checks.
+The [setup reference](docs/setup.md) covers individual commands and recovery.
 
 ## Run an agent benchmark on demand
 

@@ -31,7 +31,7 @@ The requirements and their checks are in [SRD.md](SRD.md).
 
 ## Reading order
 
-[Design choices](SADD.md) explain which practices belong in every copy. The [implementation plan](IMPLEMENTATION_PLAN.md) assigns the [shared acceptance cases](FIXTURES.md) to each delivery step. The [research notes](../../../proposals/repository-starters.md) explain the alternatives. This packet defines the delivery scope.
+[Design choices](SADD.md) explain which practices belong in every copy. The [implementation plan](IMPLEMENTATION_PLAN.md) assigns the [shared acceptance cases](FIXTURES.md) to each delivery step. The [research notes](../../../proposals/archive/repository-starters.md) explain the alternatives. This packet defines the delivery scope.
 
 ## Log
 

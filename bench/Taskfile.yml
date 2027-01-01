@@ -3,9 +3,15 @@ version: '3'
 vars:
   BENCH_ARGS: '{{if .CLI_ARGS_LIST}}{{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}{{else}}--help{{end}}'
   BENCH_RUN_DIR: '{{default .USER_WORKING_DIR (env "BENCH_DIR")}}'
-  BENCH_PYTHON: '{{default "python" .BENCH_PYTHON}}'
+  RUNNER_PYTHON: '{{default "python" .BENCH_PYTHON}}'
+  LOCAL_PYTHON: '{{if .BENCH_PYTHON}}{{shellQuote .BENCH_PYTHON}}{{else}}{{.PYTHON}}{{end}}'
 
 tasks:
+  test:
+    desc: Run offline benchmark tests without invoking a model.
+    dir: '{{.TASKFILE_DIR}}'
+    cmd: '{{.LOCAL_PYTHON}} -m unittest discover'
+
   harbor:run:
     desc: Run any Harbor dataset or local task.
     dir: '{{.BENCH_RUN_DIR}}'
@@ -29,7 +35,7 @@ tasks:
   swe-skills:run:
     desc: Run SWE-Skills-Bench from its checkout.
     dir: '{{.BENCH_RUN_DIR}}'
-    cmd: '{{shellQuote .BENCH_PYTHON}} main.py run {{.BENCH_ARGS}}'
+    cmd: '{{shellQuote .RUNNER_PYTHON}} main.py run {{.BENCH_ARGS}}'
 
   swe-cowork:cli:
     desc: Run a SWE-CoWork command from its release directory.
@@ -39,12 +45,12 @@ tasks:
   distdebug:run:
     desc: Run DistDebug-Bench with its configured Python environment.
     dir: '{{.BENCH_RUN_DIR}}'
-    cmd: '{{shellQuote .BENCH_PYTHON}} -m distdebug_bench.run {{.BENCH_ARGS}}'
+    cmd: '{{shellQuote .RUNNER_PYTHON}} -m distdebug_bench.run {{.BENCH_ARGS}}'
 
   distdebug:score:
     desc: Score saved DistDebug-Bench diagnoses.
     dir: '{{.BENCH_RUN_DIR}}'
-    cmd: '{{shellQuote .BENCH_PYTHON}} -m distdebug_bench.score {{.BENCH_ARGS}}'
+    cmd: '{{shellQuote .RUNNER_PYTHON}} -m distdebug_bench.score {{.BENCH_ARGS}}'
 
   skill-evaluator:run:
     desc: Run SkillEvaluator live cases for a local skill.
@@ -55,7 +61,7 @@ tasks:
     desc: Run the discussion-to-reviewed-plan benchmark with the signed-in Codex CLI.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} planning/run.py
+      {{.LOCAL_PYTHON}} planning/run.py
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
@@ -63,7 +69,7 @@ tasks:
     desc: Run the phase execution and delivery benchmark with the signed-in Codex CLI.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} execution/run.py
+      {{.LOCAL_PYTHON}} execution/run.py
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
@@ -72,7 +78,7 @@ tasks:
     desc: Run the MR feedback and CI benchmark with the signed-in Codex CLI.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} -m mr.run
+      {{.LOCAL_PYTHON}} -m mr.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
@@ -81,7 +87,7 @@ tasks:
     desc: Run the checkpoint and fresh-session resume benchmark with the signed-in Codex CLI.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} -m checkpoint.run
+      {{.LOCAL_PYTHON}} -m checkpoint.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
@@ -90,7 +96,7 @@ tasks:
     desc: Replay one coordination decision after a stale handoff.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} report_replay.py coordination
+      {{.LOCAL_PYTHON}} report_replay.py coordination
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
@@ -98,7 +104,7 @@ tasks:
     desc: Replay one wrap-up decision after a merge.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} report_replay.py wrapup
+      {{.LOCAL_PYTHON}} report_replay.py wrapup
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
@@ -106,7 +112,7 @@ tasks:
     desc: Replay one review of repeated and missed checks.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} report_replay.py efficiency
+      {{.LOCAL_PYTHON}} report_replay.py efficiency
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}
 
@@ -114,7 +120,7 @@ tasks:
     desc: Run the troubleshooting and repair benchmark with the signed-in Codex CLI.
     dir: '{{.TASKFILE_DIR}}'
     cmd: >-
-      {{shellQuote .BENCH_PYTHON}} -m debug.run
+      {{.LOCAL_PYTHON}} -m debug.run
       {{if .MODEL}}--model {{shellQuote .MODEL}}{{end}}
       {{if .CONTROL}}--control {{shellQuote .CONTROL}}{{end}}
       {{if .SKILL}}--skill {{shellQuote .SKILL}}{{end}}

@@ -2247,6 +2247,34 @@ def opencode_warnings(probe: Callable[..., subprocess.CompletedProcess[str]]) ->
     return []
 
 
+def claude_warnings(
+    probe: Callable[..., subprocess.CompletedProcess[str]], warnings: list[str]
+) -> None:
+    status = probe("auth", "status", "--json")
+    if not json.loads(status.stdout)["loggedIn"]:
+        warnings.append("Claude: signed out. Run claude auth login to use Claude Code.")
+    check = probe("mcp", "get", "serena")
+    if "folder not trusted" in check.stdout + check.stderr:
+        warnings.append("Claude: run claude in this checkout to review folder trust.")
+    elif check.returncode or not re.search(r"Status:.*\bConnected\b", check.stdout):
+        warnings.append("Claude: check the Serena connection with claude mcp get serena.")
+
+
+def pi_warnings(
+    probe: Callable[..., subprocess.CompletedProcess[str]], warnings: list[str]
+) -> None:
+    reply = probe(
+        "--offline",
+        "--no-session",
+        "--mode",
+        "rpc",
+        request='{"type":"get_available_models"}\n',
+    )
+    reply.check_returncode()
+    if not json.loads(reply.stdout)["data"]["models"]:
+        warnings.append("Pi: no models available. Check your provider or use /login in Pi.")
+
+
 def client_warnings(host: str, binary: str) -> list[str]:
     """Check the caller's client without sending prompts or copying private output."""
 
@@ -2268,25 +2296,9 @@ def client_warnings(host: str, binary: str) -> list[str]:
     warnings: list[str] = []
     try:
         if host == "claude":
-            status = probe("auth", "status", "--json")
-            if not json.loads(status.stdout)["loggedIn"]:
-                warnings.append("Claude: signed out. Run claude auth login to use Claude Code.")
-            check = probe("mcp", "get", "serena")
-            if "folder not trusted" in check.stdout + check.stderr:
-                warnings.append("Claude: run claude in this checkout to review folder trust.")
-            elif check.returncode or not re.search(r"Status:.*\bConnected\b", check.stdout):
-                warnings.append("Claude: check the Serena connection with claude mcp get serena.")
+            claude_warnings(probe, warnings)
         elif host == "pi":
-            reply = probe(
-                "--offline",
-                "--no-session",
-                "--mode",
-                "rpc",
-                request='{"type":"get_available_models"}\n',
-            )
-            reply.check_returncode()
-            if not json.loads(reply.stdout)["data"]["models"]:
-                warnings.append("Pi: no models available. Check your provider or use /login in Pi.")
+            pi_warnings(probe, warnings)
         elif host == "opencode":
             return opencode_warnings(probe)
     except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError):

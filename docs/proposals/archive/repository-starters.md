@@ -1,6 +1,6 @@
 # Repository starters · research for the PLC
 
-Proposed scope for [templates](../../templates/README.md). The [stack notes](repository-starters-stacks.md) link to public examples and describe the sample each starter should prove. The [script guide](repository-starters-scripts.md) covers both bootstrap and everyday helpers.
+Proposed scope for [templates](../../../templates/README.md). The [stack notes](repository-starters-stacks.md) link to public examples and describe the sample each starter should prove. The [script guide](repository-starters-scripts.md) covers both bootstrap and everyday helpers.
 
 **Start with four independently copyable directories** under `templates/repositories/{go,rust,csharp,godot-csharp}/`. Give each one a running example, an offline process test and a measurement. Start with Go to prove the contract, then Rust, C# and the Godot extension of C#. No generator, shared remote includes, sibling repository paths or package publication in the first cut.
 

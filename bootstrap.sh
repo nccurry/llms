@@ -115,5 +115,5 @@ if [ ! -f "$bin_dir/task" ] || [ "$(cat "$bin_dir/task")" != "$task_command" ]; 
     chmod +x "$bin_dir/task"
 fi
 
-if [ "$#" -eq 0 ]; then set -- deps:install; fi
+if [ "$#" -eq 0 ]; then set -- setup; fi
 exec "$mise_bin" exec -- task "$@"

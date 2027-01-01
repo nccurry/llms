@@ -10,7 +10,6 @@
     "../skills"
   ],
   "exclude": [
-    "../piw",
     "../scripts/render_serena_config.py",
     "**/__pycache__"
   ],
