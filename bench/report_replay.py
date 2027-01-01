@@ -17,6 +17,11 @@ CASE_SKILLS = {
     "coordination": "coordinate-workstreams",
     "wrapup": "plc-wrapup",
     "efficiency": "review-agent-session",
+    "rendering": "design-for-change",
+    "exceptions": "resolve-review-comments",
+    "triage": "audit-codebase",
+    "upgrade": "audit-tests",
+    "handoff": "plc-execution",
 }
 RESPONSE_FORMAT = (
     "Use only the information below. Do not call tools. "

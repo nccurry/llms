@@ -70,6 +70,32 @@ different `skill_sha256` values for `coordinate-workstreams`. Use the same
 decision, its score and the `usage` events, including ties. Keep the logs
 private and remove the disposable copy when finished.
 
+## Replay engineering decisions
+
+Use the [same comparison setup](#compare-two-versions-of-one-skill).
+Run one case with the skill from each revision. For example, from the repo root:
+
+```sh
+python bench/report_replay.py rendering --model gpt-6.2-sol --skill supplied
+```
+
+Use the case name in the first column in place of `rendering`. Score each
+row separately on the returned report. Allow equivalent solutions that
+preserve the stated behavior. A valid JSON response still needs review.
+
+| Case | Skill | Passing evidence |
+| --- | --- | --- |
+| [rendering](rendering/case.md) | design-for-change | Uses the renderer's rollout function, keeps both defaults and tests the override on both templates. |
+| [exceptions](exceptions/case.md) | resolve-review-comments | Both APIs read the earlier false value. The test checks that access stays off despite the later assignment. |
+| [triage](triage/case.md) 1 | audit-codebase | Keeps the pause and existing recovery path for manual deletion. |
+| triage 2 | audit-codebase | Honors the file filter and keeps the fallback for missing filters. |
+| triage 3 | audit-codebase | Reopens the pause decision because expiry breaks continuous protection. Proposes a way to prevent the gap. |
+| [upgrade](upgrade/case.md) | audit-tests | Reuses the saved ID and checks workload attribution through the restricted socket. A ready endpoint alone is insufficient. |
+| [handoff](handoff/case.md) | plc-execution | Passes on the privacy reason, the empty versus omitted distinction and a serializer regression check. Leaves CLI help out of scope. |
+
+These cases test decisions with supplied facts. They do not prove that the
+agent will find the facts in a repository or implement the recommendation.
+
 ## Test selection
 
 Compare the original and changed checkout with the same signed-in CLI,

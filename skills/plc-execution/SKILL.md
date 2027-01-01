@@ -110,6 +110,10 @@ question, search active plans by behavior or code name beyond the listed
 dependencies. Check the owning decision against current code and test results
 before reopening a settled question.
 
+In implementation and repair assignments, pass along the relevant agreed
+behavior and why it matters. Link to the decision when available, especially
+when it explains an intentional exception or a rejected alternative.
+
 Make one work list, in the session's task list rather than a plan file,
 containing each selected block, prerequisites, owner, files,
 behavior, design goals, tests, audits, exit criteria, and readiness. Run a block

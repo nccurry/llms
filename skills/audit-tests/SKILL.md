@@ -33,6 +33,9 @@ Check whether tests:
   or resource lifetime, use a check that preserves that boundary through an
   affected consumer. Choose the lowest-cost proving level; contract-neutral
   edits do not automatically need new end-to-end coverage.
+- When defaults or precedence change, or a previously ignored setting takes
+  effect, check what happens to an existing configuration at the affected
+  consumer. Include an upgrade case when a fresh install could behave differently.
 - Add regression coverage for corrected defects.
 - Use assertions that fail when the changed behavior breaks.
 - Avoid treating a mock call, non-null object, or lack of an exception as proof of a richer contract.

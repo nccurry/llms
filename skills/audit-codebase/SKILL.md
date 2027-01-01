@@ -128,8 +128,13 @@ applicability, method, evidence, and result. Distinguish source inspection from
 tests, lint, build, rendered review, and integration runs. Reuse prior evidence
 only after checking that intervening changes do not invalidate it.
 
-The parent checks findings against current source before accepting them. Give
-each accepted finding one ID, original finder, owning specialist, severity,
+The parent checks each finding against current source, supported configurations
+and relevant design decisions. Assess the impact separately from the proposed
+fix. A real difference may be intentional. Reopen a settled decision when new
+evidence shows a broken requirement or material risk. Prefer the smallest
+correction that addresses the cause.
+
+Give each accepted finding one ID, original finder, owning specialist, severity,
 confidence, tight file/line reference, impact, correction, and fix/verification
 reference. Preserve discovery credit when merging duplicates. Completing a
 requirement is acceptance evidence, not an audit discovery.

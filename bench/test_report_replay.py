@@ -30,6 +30,11 @@ class ReportReplayTest(unittest.TestCase):
             "coordination": "coordinate-workstreams",
             "wrapup": "plc-wrapup",
             "efficiency": "review-agent-session",
+            "rendering": "design-for-change",
+            "exceptions": "resolve-review-comments",
+            "triage": "audit-codebase",
+            "upgrade": "audit-tests",
+            "handoff": "plc-execution",
         }
         for case, skill in cases.items():
             with self.subTest(case=case):
