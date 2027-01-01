@@ -6,15 +6,16 @@ as a supported client alongside Codex, Claude Code and OpenCode.
 
 ## Current Work
 
-- Status: In progress
+Historical record as of 8b666a2. The code is the current truth.
+
+- Status: Complete
 - Owner: @nccurry
-- Last updated: 2027-01-01, main at f1a3123
+- Last updated: 2027-01-01, main at 8b666a2
 - Selected work: P1–P5 (REQ-001 through REQ-008)
-- Next action: Check the hosted Linux run and repeat the platform-specific setup checks on Windows and macOS.
-- Blocker: Native Windows and macOS runners are unavailable in the Linux checkout.
+- Next action: None
+- Blocker: None
 - Depends on: None
-- Current state: All five phases landed. Linux checks passed for four clients. Native platform checks remain open.
-- Resume check: Compare `git diff f1a3123 HEAD -- Taskfile.yml scripts mise.toml` before reusing the Linux results.
+- Current state: All five phases landed. Linux checks passed for all four clients. Native setup checks are deferred to the next setup change for each platform.
 
 Where the work lives:
 
@@ -26,11 +27,11 @@ Where the work lives:
 
 | Phase | Name | Owner | State |
 | --- | --- | --- | --- |
-| P1 | Retire piw and remove unused code (REQ-001–002) | @nccurry | Merged — Linux upgrade comparison @ f1a3123 |
-| P2 | Simplify Task, bootstrap and tool pins (REQ-001, REQ-003) | @nccurry | Merged — both setup commands and locks @ f1a3123 |
-| P3 | Simplify installer scripts and helpers (REQ-001, REQ-004) | @nccurry | Merged — client diagnostics and timeout regression @ f1a3123 |
-| P4 | Run checks in CI and fix benchmark discovery (REQ-005–006) | @nccurry | Merged — local CI and both checkpoint controls @ f1a3123 |
-| P5 | Refresh the README, repository layout and contributor guidance (REQ-001, REQ-007–008) | @nccurry | Merged — README previews and local links @ f1a3123 |
+| P1 | Retire piw and remove unused code (REQ-001–002) | @nccurry | Verified — Linux upgrade comparison @ f1a3123 |
+| P2 | Simplify Task, bootstrap and tool pins (REQ-001, REQ-003) | @nccurry | Verified — both setup commands and locks @ f1a3123 |
+| P3 | Simplify installer scripts and helpers (REQ-001, REQ-004) | @nccurry | Verified — client diagnostics and timeout regression @ f1a3123 |
+| P4 | Run checks in CI and fix benchmark discovery (REQ-005–006) | @nccurry | Verified — local CI and both checkpoint controls @ f1a3123 |
+| P5 | Refresh the README, repository layout and contributor guidance (REQ-001, REQ-007–008) | @nccurry | Verified — README previews and local links @ f1a3123 |
 
 ## Done when
 
@@ -87,11 +88,15 @@ On 2027-01-01, compared the implementation in f1a3123 with c91002c on Linux.
   cover six platform combinations. A path containing spaces worked for
   setup, JSON preview and benchmark discovery. An invalid target failed.
   The [Windows checks](../../../setup.md#windows-setup-what-linux-checks-cannot-prove)
-  and a native macOS setup and upgrade remain pending.
+  and native macOS setup and upgrade checks did not run. At the next
+  setup change for either platform, repeat the installation comparison
+  on that platform (REQ-001 and REQ-003).
 - P4. A clean checkout exposed a missing Serena interpreter. Preparing
   the existing tool set fixed the failure. The final local
   `./bootstrap.sh --exit-code ci` passed 301 Python setup and skill tests,
   six launcher tests, 23 PowerShell tests and seven benchmark tests.
+  [Linux CI](https://github.com/nccurry/llms/actions/runs/53185327125)
+  also passed on main at 8b666a2.
   The good control passed, pilot-miss failed as expected and an intentional
   test failure returned a nonzero exit code in a disposable checkout.
 - P5. Checked local links and viewed the header in light and dark themes.
@@ -103,3 +108,4 @@ On 2027-01-01, compared the implementation in f1a3123 with c91002c on Linux.
 
 - 2027-01-01 Created the plan after reviewing the repository, its starters and the current setup and benchmark commands.
 - 2027-01-01 Recorded the implementation and local checks at f1a3123.
+- 2027-01-01 Confirmed Linux CI. @nccurry approved deferring native Windows and macOS checks until the next setup change for each platform because native runners were unavailable.
