@@ -1,7 +1,7 @@
 # Architecture
 
-`app/main.blood` maps command-line arguments to the greeting operation and owns
-usage, exit status and output streams. `greeting/greeting.blood` builds the
+`sample/main.blood` maps command-line arguments to the greeting operation and
+owns usage, exit status and output streams. `greeting/greeting.blood` builds the
 greeting and is shared by the command, the unit tests and the benchmark.
 `scripts/Test-Product.ps1` starts the compiled executable to check the public
 contract.

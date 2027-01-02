@@ -22,7 +22,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $runPath = Join-Path $root "artifacts/bench/$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $runPath -Force | Out-Null
 $samples = 10
-$command = @('--json', 'bench', '--samples', $samples)
+$command = @('--json', 'bench', '--samples', $samples, '--min-ms', 2000)
 $log = Join-Path $runPath 'benchmark.json'
 $errors = Join-Path $runPath 'stderr.txt'
 # Blood writes UTF-8, which the Windows console would otherwise decode as something else.
@@ -52,7 +52,7 @@ if (!$benchmarks.Count -or $invalid.Count) {
 }
 foreach ($benchmark in $benchmarks) {
     $stats = $benchmark.stats
-    '{0}: median {1:N2} ns, 95th percentile {2:N2} ns' -f $benchmark.name, $stats.median_ns_per_iter, $stats.p95_ns_per_iter
+    '{0}: median {1:N2} ns, range {2:N2} to {3:N2} ns' -f $benchmark.name, $stats.median_ns_per_iter, $stats.min_ns_per_iter, $stats.max_ns_per_iter
 }
 
 $bloodVersion = & blood --version

@@ -46,7 +46,12 @@ public static class ProductRunner
         {
             if (job is not null && !AssignProcessToJobObject(job, process.SafeHandle))
             {
-                throw new Win32Exception(Marshal.GetLastPInvokeError(), "Unable to attach the product to its job.");
+                var error = Marshal.GetLastPInvokeError();
+                // A short program can end before it joins the job.
+                if (!process.WaitForExit(Cleanup))
+                {
+                    throw new Win32Exception(error, "Unable to attach the product to its job.");
+                }
             }
 
             process.StandardInput.Close();
@@ -73,7 +78,7 @@ public static class ProductRunner
 
         if (stop.IsCancellationRequested || !completion.Wait(Cleanup))
         {
-            return new ProductResult(failure ?? "left an output stream open", stop.IsCancellationRequested, [], []);
+            return new ProductResult(failure ?? "was interrupted", stop.IsCancellationRequested, [], []);
         }
 
         return new ProductResult(failure ?? $"exit {process.ExitCode}", false, stdout.ToArray(), stderr.ToArray());

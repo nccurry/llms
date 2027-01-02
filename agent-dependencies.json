@@ -60,7 +60,8 @@
   },
   "npm_overrides": {
     "gitnexus": {
-      "glob": "15.0.21"
+      "glob": "15.0.21",
+      "tar": "8.2.4"
     }
   },
   "external_skills": [

@@ -3,7 +3,7 @@
 Sample is a Rust command-line program that prints a greeting. The starter supports
 Linux x64 and Windows x64 and includes a Linux devcontainer.
 
-The sample is one crate with a library and a program.
+The sample is one package with a library crate and a binary crate.
 [greeting](src/lib.rs) builds the greeting, and the example in its doc comment
 runs as a test. The [command](src/main.rs) matches the arguments and owns the
 exit codes.
@@ -11,8 +11,9 @@ exit codes.
 ## Set up a copy
 
 Check the [platform prerequisites](docs/setup.md#native-setup). On Linux, use
-Bash. On Windows, use PowerShell. Read the bootstrap script for your platform
-and the `mise.toml` and `mise.lock` files before running it.
+Bash. On Windows, use PowerShell. Before running the bootstrap script for your
+platform, read it along with `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/`.
 
 If you want to rename the project, do that before the initial commit. For
 example, use `Orchard` in headings and `orchard` for the package and command:
@@ -58,7 +59,7 @@ the rest of this guide uses `task` directly. Otherwise, use the same
 
 1. In `src/lib.rs`, change the greeting prefix from `Hello` to `Welcome`.
 2. Update the matching unit and doctest expectations in that file and the
-   end-to-end expectations in `tests/e2e.rs`. Keep the invalid-input case.
+   end-to-end expectations in `tests/e2e.rs`. Keep the invalid-input cases.
 3. Run `task run -- greet Ada` and look for `Welcome, Ada!`. Run `task check`
    for routine validation and `task ci` for the full suite, including the
    end-to-end test of the executable.

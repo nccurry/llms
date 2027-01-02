@@ -10,8 +10,9 @@ pub fn main() -> u8 needs { std.sys.Env, std.sys.Stdio } fails { std.sys.IoError
     0
 }
 
-/// Also covers the spaces that `trim` leaves, such as a no-break space.
-fn is_blank(text: str) -> bool {
+/// Reports whether `text` is empty or only whitespace, including spaces that `trim` leaves,
+/// such as a no-break space.
+priv fn is_blank(text: str) -> bool {
     for c in text.chars() {
         if !std.text.is_whitespace(c) {
             return false

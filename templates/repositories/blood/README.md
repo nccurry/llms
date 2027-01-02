@@ -4,26 +4,31 @@ Sample is a Blood command-line program that prints a greeting. The starter suppo
 Linux x64 and Windows x64 and includes a Linux devcontainer.
 
 The sample has two packages. [greeting](greeting/greeting.blood) builds the
-greeting with `caps: []`, so it cannot reach files or the network. The
-[command](app/main.blood) lists the access it needs and owns the exit codes.
-Call `std.sys.Fs.read_text` in `greeting` to see the compiler refuse it.
+greeting. Its `caps`, the list of system access a package may use, is empty, so
+it cannot reach files or the network. The [command](sample/main.blood) lists the
+access it needs and owns the exit codes. Call `std.sys.Fs.read_text` in
+`greeting` to see the compiler refuse it.
 
 ## Set up a copy
 
 Check the [platform prerequisites](docs/setup.md#native-setup). On Linux, use
-Bash. On Windows, use PowerShell. Read the bootstrap script for your platform
-and the `mise.toml` and `mise.lock` files before running it.
+Bash. On Windows, use PowerShell. Before running the bootstrap script for your
+platform, read it along with `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/`.
 
 If you want to rename the project, do that before the initial commit. For
-example, use `Orchard` in headings and `orchard` for the package and command:
+example, use `Orchard` in headings and `orchard` for the package, folder and
+command:
 
-1. In `app/package.blood`, change `name` to `"orchard"` and `entry` to
-   `"orchard.main"`.
-2. In `app/main.blood`, change `namespace sample` to `namespace orchard` and
-   `sample` in the usage text to `orchard`.
+1. Move `sample/` to `orchard/` and change `"sample"` to `"orchard"` under
+   `members` in `workspace.blood`.
+2. In `orchard/package.blood`, change `name` to `"orchard"` and `entry` to
+   `"orchard.main"`. In `orchard/main.blood`, change `namespace sample` to
+   `namespace orchard` and `sample` in the usage text to `orchard`.
 3. Change `PRODUCT` in `Taskfile.yml` to `orchard`. The executable and the
    end-to-end test use this name.
-4. Update project names in the README and agent files. Search case-insensitively
+4. Update project names and paths in the README, agent files and
+   [architecture guide](docs/architecture/README.md). Search case-insensitively
    for other product names.
 
 To activate the agent files in this copy, rename `AGENTS.template.md` to

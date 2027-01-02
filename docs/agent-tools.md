@@ -17,13 +17,19 @@ For installation commands, see [Set up a computer](../README.md#set-up-a-compute
 
 Keep native tool versions in mise and agent package and external skill versions in
 `agent-dependencies.json`. Host configurations should use those versions.
-`agent-tools/package-lock.json` records the full npm dependency tree. After changing
-npm tool versions, run `task tools:lock` and review the lockfile before installing.
-The scoped npm override keeps GitNexus on a patched version of `glob` while
-the stable release allows only the affected version. Recheck it when updating
-GitNexus.
-The npm tools install together in a temporary directory. A failed npm run
-leaves the existing tools in place.
+`agent-tools/package-lock.json` records the full npm dependency tree. After changing npm
+tool versions or any override, run `task tools:lock` and review the changes before
+installing. It keeps the indirect npm packages already in the lockfile. To update those too,
+delete `agent-tools/package-lock.json` first. Serena's indirect packages in
+`agent-tools/serena-constraints.txt` move to their latest allowed versions on every run.
+
+The npm overrides under `gitnexus` replace two packages whose allowed versions all have
+security advisories. GitNexus 1.6.12 asks for `glob` 13, and every release from 9.2.0 to
+15.0.13 is affected. Its database package builds with `cmake-js`, which asks for `tar` 7.
+Recheck both when updating GitNexus, and index a small project to check the result.
+
+The npm tools install together in a temporary directory. A failed npm run leaves the
+existing tools in place.
 
 Reviewed Serena security overrides also live in `agent-dependencies.json`. uv applies
 these with `--overrides` because Serena 2.1.0 pins older filelock and Werkzeug versions.

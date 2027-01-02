@@ -45,9 +45,9 @@ clearing generated output.
 ## Worker settings
 
 Local defaults and CI use `BUILD_JOBS=2`. Blood has one limit, `BLOOD_JOBS`, for
-compiling and for running tests, and the tasks set it from `BUILD_JOBS`. For
-example, run `task build BUILD_JOBS=1` or `task test BUILD_JOBS=1` to reduce
-concurrent work.
+compiling and for running tests, and the tasks set it from `BUILD_JOBS`. They
+ignore a `BLOOD_JOBS` of your own. For example, run `task build BUILD_JOBS=1` or
+`task test BUILD_JOBS=1` to reduce concurrent work.
 
 Set `BUILD_JOBS` in your environment to adjust the default for a shell. Task
 command-line values take precedence, then environment values, then repository

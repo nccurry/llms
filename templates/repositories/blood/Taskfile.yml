@@ -14,12 +14,12 @@ vars:
 
 env:
   MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
-  # A tool in someone's own mise configuration is not in this lock, and would stop setup.
+  # No such file exists, so mise skips the user's own configuration. Its tools are not in this lock and would stop setup.
   MISE_GLOBAL_CONFIG_FILE: '{{.ROOT_DIR}}/.tools/no-global-mise.toml'
   MISE_AUTO_INSTALL: 'false'
   MISE_EXEC_AUTO_INSTALL: 'false'
-  # Blood uses this one limit for compiling and for running tests.
-  BLOOD_JOBS: '{{.BUILD_JOBS | default "2"}}'
+  # mise.toml passes this to Blood, which uses it for compiling and for running tests.
+  STARTER_BUILD_JOBS: '{{.BUILD_JOBS | default "2"}}'
 
 tasks:
   default:
@@ -51,6 +51,7 @@ tasks:
     cmds:
       - task: sdk
       - task: workers
+      # The lock check needs the packages, so fetch them first.
       - '{{.BLOOD}} pkg fetch'
       - task: deps:check
 

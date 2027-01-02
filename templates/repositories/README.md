@@ -18,10 +18,9 @@ For an existing repository, start with the [adoption checklist](ADOPTION.md).
 
 Bootstrap installs the pinned tools through mise and runs `task setup`. Use
 `task doctor` to diagnose the checkout, `task check` during development and
-`task ci` to include the product tests that run in CI. Benchmarks and live
-dependency audits run separately. Blood has no source formatter or dependency
-audit. Its `task format` covers only the scripts, and it has no `task
-deps:audit`.
+`task ci` to include the end-to-end tests. Benchmarks and live dependency audits
+run separately. Blood has no source formatter or dependency audit. Its
+`task format` covers only the scripts, and it has no `deps:audit` task.
 
 When extending a copy, put commands in its Taskfile. Move branching and
 cleanup into a local script when needed. Keep provider configuration focused

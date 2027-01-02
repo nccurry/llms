@@ -11,11 +11,12 @@
 
 First setup needs network access for tool installation and dependency restore.
 
-Review the platform bootstrap, `mise.toml` and `mise.lock` before running
-bootstrap. The script downloads and verifies the pinned mise executable and
-installs the Task version needed to enter `task setup`. Setup installs the
-remaining pinned tools, runs doctor and restores dependencies. Rerunning
-bootstrap is supported. Shell profile changes are unnecessary.
+Review the platform bootstrap, `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/` before running bootstrap. The script downloads and verifies the
+pinned mise executable and installs the Task version needed to enter
+`task setup`. Setup installs the remaining pinned tools, runs doctor and
+restores dependencies. Rerunning bootstrap is supported. Shell profile changes
+are unnecessary.
 
 Use the [README invocations](../README.md#set-up-a-copy) in a fresh shell to
 run any Task command. For example, pass `doctor` in place of

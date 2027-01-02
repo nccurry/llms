@@ -11,8 +11,9 @@ so its tests and benchmark run without the engine. The
 ## Set up a copy
 
 Check the [platform prerequisites](docs/setup.md#native-setup). On Linux, use
-Bash. On Windows, use PowerShell. Read the bootstrap script for your platform
-and the `mise.toml` and `mise.lock` files before running it.
+Bash. On Windows, use PowerShell. Before running the bootstrap script for your
+platform, read it along with `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/`.
 
 If you want to rename the project, do that before the initial commit. For
 example, use `Orchard` for solution, project, namespace and assembly names:

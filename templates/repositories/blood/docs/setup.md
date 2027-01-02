@@ -22,11 +22,12 @@ building if the program has to run on an older one.
 
 First setup needs network access for tool installation and dependency restore.
 
-Review the platform bootstrap, `mise.toml` and `mise.lock` before running
-bootstrap. The script downloads and verifies the pinned mise executable and
-installs the Task version needed to enter `task setup`. Setup installs the
-remaining pinned tools, runs doctor and restores dependencies. Rerunning
-bootstrap is supported. Shell profile changes are unnecessary.
+Review the platform bootstrap, `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/` before running bootstrap. The script downloads and verifies the
+pinned mise executable and installs the Task version needed to enter
+`task setup`. Setup installs the remaining pinned tools, runs doctor and
+restores dependencies. Rerunning bootstrap is supported. Shell profile changes
+are unnecessary.
 
 Use the [README invocations](../README.md#set-up-a-copy) in a fresh shell to
 run any Task command. For example, pass `doctor` in place of
@@ -71,10 +72,11 @@ To add one of Blood's own packages:
 
 1. Run `task blood -- pkg search <words>` to find it and
    `task blood -- guide packages` to see the format.
-2. Add it to `deps` in the `package.blood` that needs it, with only the `caps`
-   it needs. That package's own `caps` must include them too.
-3. Run `task blood -- pkg lock`. If it asks for a `Grant`, add that under
-   `grants` in `workspace.blood` and run it again.
+2. In the `package.blood` that needs it, add it to `deps` with only the `caps`
+   it needs. Include those in the file's top-level `caps` too.
+3. Run `task blood -- pkg lock`. If it asks for a `Grant`, which gives an
+   indirect dependency system access, review that access, add it under `grants`
+   in `workspace.blood` and run the command again.
 4. Review `package.blood`, `workspace.blood` and `package.lock` together.
 
 Run `task deps:restore` to fetch the recorded dependencies and `task deps:check`

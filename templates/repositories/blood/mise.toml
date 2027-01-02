@@ -18,6 +18,8 @@ lockfile_platforms = ["linux-x64", "windows-x64"]
 BLOOD_TOOLCHAIN_AUTO = "0"
 # An inherited value would replace the pinned version.
 BLOOD_TOOLCHAIN = false
+# Task cannot replace an inherited BLOOD_JOBS, so the limit is set here.
+BLOOD_JOBS = "{{ env.STARTER_BUILD_JOBS | default(value=2) }}"
 
 [tools]
 task = "3.55.0"

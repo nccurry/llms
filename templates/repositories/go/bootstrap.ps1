@@ -2,14 +2,14 @@
 .SYNOPSIS
 Installs the pinned mise and Task, then runs setup for this checkout.
 .DESCRIPTION
-Review mise.toml and mise.lock before running this script.
+Review mise.toml, mise.lock, Taskfile.yml and scripts/ before running this script.
 #>
 param()
 
 if ($args.Count -gt 0) {
     if ($args.Count -eq 1 -and $args[0] -in '-h', '--help') {
         'Usage: bootstrap.ps1'
-        'Review mise.toml and mise.lock before running setup.'
+        'Review mise.toml, mise.lock, Taskfile.yml and scripts/ before running setup.'
         exit 0
     }
     [Console]::Error.WriteLine('Usage: bootstrap.ps1')

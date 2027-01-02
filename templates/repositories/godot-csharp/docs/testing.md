@@ -28,8 +28,8 @@ VSTest selects unit or end-to-end cases through the xUnit v3 adapter. Each
 required suite must run at least one test, and a skipped test fails it. See
 `artifacts/test/` for unit reports and `artifacts/e2e/` for end-to-end reports
 and each launch's stdout, stderr, exit status and any verified result file. Each
-Linux run replaces the package under `artifacts/export/linux/`. Rerun a failure
-with `task test:e2e`.
+Linux run replaces the exported game under `artifacts/export/linux/`. Rerun a
+failure with `task test:e2e`.
 
 To prove the test detects a regression, make the counter advance twice without
 changing the expected result. Run the same check before and after restoring it.

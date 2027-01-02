@@ -18,10 +18,11 @@ output. At the deadline, the test stops the program and its child processes
 using a process group on Linux and a Job Object on Windows.
 
 The required suites run through VSTest with the xUnit v3 adapter. Unit tests
-exclude the `Suite=E2E` trait and the end-to-end suite selects it. An empty test
-run or a report with skipped cases fails the Task. See `artifacts/test/` for
-unit reports and `artifacts/e2e/` for end-to-end reports, including each child's
-stdout, stderr and status. Rerun a failure with `task test:e2e`.
+exclude the `Suite=E2E` trait and the end-to-end suite selects it. Each required
+suite must run at least one test, and a skipped test fails it. See
+`artifacts/test/` for unit reports and `artifacts/e2e/` for end-to-end reports,
+including each child's stdout, stderr and status. Rerun a failure with
+`task test:e2e`.
 
 To prove the test detects a regression, change the greeting without changing
 the expected end-to-end output and run the same check before and after restoring

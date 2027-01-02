@@ -11,8 +11,9 @@ Add a case to `GreetingResult` to see the compiler flag an incomplete match.
 ## Set up a copy
 
 Check the [platform prerequisites](docs/setup.md#native-setup). On Linux, use
-Bash. On Windows, use PowerShell. Read the bootstrap script for your platform
-and the `mise.toml` and `mise.lock` files before running it.
+Bash. On Windows, use PowerShell. Before running the bootstrap script for your
+platform, read it along with `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/`.
 
 If you want to rename the project, do that before the initial commit. For
 example, use `Orchard` for solution, project, namespace and command names:
@@ -60,8 +61,8 @@ the rest of this guide uses `task` directly. Otherwise, use the same
 
 1. In `src/Sample/Greeting.cs`, change the greeting prefix from `Hello` to
    `Welcome`.
-2. Update the matching unit and end-to-end expectations in `tests/Sample.Tests/`.
-   Keep the invalid-input case.
+2. Update the matching unit and end-to-end expectations in
+   `tests/Sample.Tests/`. Keep the invalid-input cases.
 3. Run `task run -- greet Ada` and look for `Welcome, Ada!`. Run `task check`
    for routine validation and `task ci` for the full suite, including the
    end-to-end test of the published application.

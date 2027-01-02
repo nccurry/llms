@@ -4,19 +4,19 @@
 
 - On Linux x64, use glibc 2.39 or newer for the pinned Lychee binary. The
   devcontainer uses Debian trixie. Install Bash, Git, curl, GNU core utilities,
-  util-linux, ICU and OpenSSL.
+  util-linux and PowerShell's runtime libraries, including ICU and OpenSSL.
 - On Windows x64, use Git, `curl.exe` and either Windows PowerShell 5.1 or
-  PowerShell 7 to start bootstrap. The mise .NET installer also needs
-  Windows PowerShell on PATH.
+  PowerShell 7 to start bootstrap. The mise .NET installer also needs Windows
+  PowerShell on PATH. The pins include a native Windows Lychee binary.
 
 First setup needs network access for tool installation and dependency restore.
 
-Review the platform bootstrap, `mise.toml` and `mise.lock` before running
-bootstrap. The script downloads and verifies the pinned mise executable and
-installs the Task version needed to enter `task setup`. Setup installs the
-remaining pinned tools, including Godot .NET, runs doctor and restores
-dependencies. Rerunning bootstrap is supported. Shell profile changes are
-unnecessary.
+Review the platform bootstrap, `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/` before running bootstrap. The script downloads and verifies the
+pinned mise executable and installs the Task version needed to enter
+`task setup`. Setup installs the remaining pinned tools, including Godot .NET,
+runs doctor and restores dependencies. Rerunning bootstrap is supported. Shell
+profile changes are unnecessary.
 
 Use the [README invocations](../README.md#set-up-a-copy) in a fresh shell to
 run any Task command. For example, pass `doctor` in place of

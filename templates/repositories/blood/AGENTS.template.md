@@ -1,8 +1,8 @@
 # Sample agent instructions
 
-- Use the commands in [Taskfile.yml](Taskfile.yml). Run `task check` for
-  routine validation and `task ci` for the full suite, including the
-  end-to-end test. Use `task format` for intentional formatting changes.
+- Use the commands in [Taskfile.yml](Taskfile.yml). Run `task check` for routine
+  validation and `task ci` for the full suite, including the end-to-end tests.
+  Use `task format` for intentional formatting changes.
 - Change unit and end-to-end expectations together when changing the command's
   output. Keep stdout, stderr and exit status checks in the end-to-end tests.
 - Follow the [setup guide](docs/setup.md) for the pinned tools. Keep dependency
@@ -28,6 +28,6 @@
   `greeting` at `caps: []`.
 - Add a new package to `members` in `workspace.blood`. Blood neither checks nor
   tests a package that is missing there, and does not say so.
-- A bad index or an integer overflow ends the program. Check input before you
-  index or calculate with it.
+- An out-of-range index or an integer overflow ends the program. Check input
+  before you index or calculate with it.
 - Keep C code, if you ever need it, in one package of its own.

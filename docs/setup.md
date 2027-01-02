@@ -147,15 +147,17 @@ requires an existing Python runtime.
 
 ## Update tool versions
 
-For native tool updates, edit `mise.toml`, then refresh `mise.lock` with this
-checkout's mise binary. `vars.mise_version` selects the bootstrap release. Keep exact
-version pins and review lockfile changes. `deps:check` reports updates without applying them.
+For native tool updates, edit `mise.toml`, then refresh `mise.lock` with this checkout's
+mise binary. `vars.mise_version` selects the bootstrap release. Change the six
+`mise_sha256_*` values with it, from the release's `SHASUMS256.txt`. Keep exact version pins
+and review lockfile changes. `deps:check` reports updates without applying them.
 
 ### Development tools
 
 | To change | Edit |
 | --- | --- |
 | Python lint tools | `lint/requirements.in` |
+| tomlkit | `agent-runtime.txt` and `lint/requirements.in` together |
 | ShellCheck or PowerShell | `lint/mise.toml` |
 | Pester or PSScriptAnalyzer | Version and package SHA-256 in `lint/powershell-modules.json` |
 

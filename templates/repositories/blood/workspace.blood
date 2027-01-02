@@ -1,4 +1,4 @@
 Workspace {
     toolchain: "0.0.30"
-    members: ["app", "greeting"]
+    members: ["greeting", "sample"]
 }

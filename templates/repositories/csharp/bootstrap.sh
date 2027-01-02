@@ -3,7 +3,7 @@ set -euo pipefail
 
 main() {
   if [[ ${1:-} == --help || ${1:-} == -h ]]; then
-    printf '%s\n' 'Usage: bootstrap.sh' 'Review mise.toml and mise.lock before running setup.'
+    printf '%s\n' 'Usage: bootstrap.sh' 'Review mise.toml, mise.lock, Taskfile.yml and scripts/ before running setup.'
     return
   fi
   if (($# != 0)); then

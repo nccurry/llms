@@ -11,8 +11,8 @@ Keep the greeting in a package with `caps: []`. The compiler then refuses file
 and network access.
 
 Run the end-to-end tests from PowerShell, which the other scripts already use.
-Its runner compares raw bytes and stops every process the program started.
-Revisit that when Blood's own process library can do both.
+Its runner keeps the output of a program that hangs and stops every process it
+leaves behind. Revisit that when Blood's `std.sys` can do both.
 
 Add a decision here when a change has a lasting trade-off. Record the choice,
 the reason and when to revisit it.

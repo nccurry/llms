@@ -1,8 +1,8 @@
 # Sample agent instructions
 
-- Use the commands in [Taskfile.yml](Taskfile.yml). Run `task check` for
-  routine validation and `task ci` for the full suite, including the
-  end-to-end test. Use `task format` for intentional formatting changes.
+- Use the commands in [Taskfile.yml](Taskfile.yml). Run `task check` for routine
+  validation and `task ci` for the full suite, including the end-to-end tests.
+  Use `task format` for intentional formatting changes.
 - Change unit and end-to-end expectations together when changing the command's
   output. Keep stdout, stderr and exit status checks in the end-to-end tests.
 - Follow the [setup guide](docs/setup.md) for the pinned tools. Keep dependency
