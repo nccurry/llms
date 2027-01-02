@@ -13,6 +13,6 @@ indent_style = tab
 indent_style = space
 indent_size = 2
 
-[*.ps1]
+[*.{cs,ps1}]
 indent_style = space
 indent_size = 4

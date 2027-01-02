@@ -9,11 +9,13 @@ namespace Sample.Tests;
 public sealed class PublishedGreetingTests
 {
     [Theory]
-    [InlineData("ada", "Ada", "Hello, Ada!", 0)]
-    [InlineData("unicode", "Zoë Lee", "Hello, Zoë Lee!", 0)]
-    [InlineData("missing", null, "", 2)]
-    [InlineData("blank", "   ", "", 2)]
-    public async Task RunsPublishedProgram(string testCase, string? name, string greeting, int expectedExit)
+    [InlineData("ada", new[] { "greet", "Ada" }, "Hello, Ada!", 0)]
+    [InlineData("unicode", new[] { "greet", "Zoë Lee" }, "Hello, Zoë Lee!", 0)]
+    [InlineData("blank", new[] { "greet", "   " }, "", 2)]
+    [InlineData("missing", new[] { "greet" }, "", 2)]
+    [InlineData("unknown", new[] { "unknown", "Ada" }, "", 2)]
+    [InlineData("extra", new[] { "greet", "Ada", "extra" }, "", 2)]
+    public async Task RunsPublishedProgram(string testCase, string[] arguments, string greeting, int expectedExit)
     {
         var binary = RequiredPath("STARTER_E2E_BINARY");
         var dotnet = RequiredPath("STARTER_E2E_DOTNET");
@@ -36,10 +38,9 @@ public sealed class PublishedGreetingTests
                 UseShellExecute = false
             };
             startInfo.ArgumentList.Add(binary);
-            startInfo.ArgumentList.Add("greet");
-            if (name is not null)
+            foreach (var argument in arguments)
             {
-                startInfo.ArgumentList.Add(name);
+                startInfo.ArgumentList.Add(argument);
             }
 
             startInfo.Environment.Clear();

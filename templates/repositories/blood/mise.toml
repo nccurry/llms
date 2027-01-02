@@ -1,0 +1,31 @@
+[vars]
+mise_version = "2026.12.23"
+mise_sha256_linux_x64 = "de056bf64d652e1c35b1454f1ac17f4eea1ca03338aa05ec25aaba031509291b"
+mise_sha256_windows_x64 = "8b39a301da966a0b9f1055abceac9791ef99608f83fd547ca9304b2253c9d974"
+mise_sha256_windows_exe = "46a53aaf2e8d393604cf3b7e1b453215a1e271551c14124a8692730e46f22a26"
+mise_sha256_windows_shim = "87a53f5905971c3adf70c610433192632ebd0638639b14ebb545acdfd4323788"
+
+[settings]
+activate_aggressive = true
+auto_install = false
+exec_auto_install = false
+not_found_auto_install = false
+not_found_system_fallback = false
+lockfile_platforms = ["linux-x64", "windows-x64"]
+
+[env]
+# Stops Blood from downloading another compiler when workspace.blood names a different version.
+BLOOD_TOOLCHAIN_AUTO = "0"
+# An inherited value would replace the pinned version.
+BLOOD_TOOLCHAIN = false
+# Task cannot replace an inherited BLOOD_JOBS, so the limit is set here.
+BLOOD_JOBS = "{{ env.STARTER_BUILD_JOBS | default(value=2) }}"
+
+[tools]
+task = "3.55.0"
+"github:anomalyco/blood" = "0.0.30"
+powershell = "7.7.1"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+actionlint = "1.7.12"
+lychee = "0.25.0"

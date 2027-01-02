@@ -12,11 +12,12 @@
 
 First setup needs network access for tool installation and dependency restore.
 
-Review the platform bootstrap, `mise.toml` and `mise.lock` before running
-bootstrap. The script downloads and verifies the pinned mise executable and
-installs the Task version needed to enter `task setup`. Setup installs the
-remaining pinned tools, runs doctor and restores dependencies. Rerunning
-bootstrap is supported. Shell profile changes are unnecessary.
+Review the platform bootstrap, `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/` before running bootstrap. The script downloads and verifies the
+pinned mise executable and installs the Task version needed to enter
+`task setup`. Setup installs the remaining pinned tools, runs doctor and
+restores dependencies. Rerunning bootstrap is supported. Shell profile changes
+are unnecessary.
 
 Use the [README invocations](../README.md#set-up-a-copy) in a fresh shell to
 run any Task command. For example, pass `doctor` in place of
@@ -24,6 +25,9 @@ run any Task command. For example, pass `doctor` in place of
 installing anything. Follow the recovery command in its diagnostic if a tool
 is missing. If bootstrap was interrupted, resolve the reported error and
 rerun the same script.
+
+The tasks ignore your global mise configuration, because a tool listed there is
+missing from this project's lock and would stop setup.
 
 ## Updating tools and dependencies
 
@@ -46,7 +50,7 @@ recorded dependencies and `task deps:check` to verify them. Validation reports
 drift without rewriting the files.
 
 Run `task deps:audit` separately. The audit uses a live vulnerability
-database, so an unavailable database is a failed audit. Run the product tests
+database, so an unavailable database is a failed audit. Run the end-to-end tests
 offline after setup and build to verify the executable without downloads.
 
 ## Devcontainer and GitHub

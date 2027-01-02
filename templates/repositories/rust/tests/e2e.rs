@@ -39,6 +39,14 @@ fn greeting_contract() {
         ),
         ("blank", &["greet", "   "][..], 2, "", usage.as_str()),
         ("missing", &["greet"][..], 2, "", usage.as_str()),
+        ("unknown", &["unknown", "Ada"][..], 2, "", usage.as_str()),
+        (
+            "extra",
+            &["greet", "Ada", "extra"][..],
+            2,
+            "",
+            usage.as_str(),
+        ),
     ] {
         run_product(&binary, &reports, case, args)
             .unwrap_or_else(|error| panic!("{case}: {error} ({})", reports.display()))

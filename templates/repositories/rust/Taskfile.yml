@@ -13,6 +13,8 @@ vars:
 
 env:
   MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
+  # No such file exists, so mise skips the user's own configuration. Its tools are not in this lock and would stop setup.
+  MISE_GLOBAL_CONFIG_FILE: '{{.ROOT_DIR}}/.tools/no-global-mise.toml'
   MISE_AUTO_INSTALL: 'false'
   MISE_EXEC_AUTO_INSTALL: 'false'
   STARTER_BUILD_JOBS: '{{.BUILD_JOBS | default "2"}}'
@@ -130,7 +132,7 @@ tasks:
       - task: test:product
 
   ci:
-    desc: Run all required checks including the external process test
+    desc: Run all required checks, including the end-to-end tests
     cmds:
       - task: check
       - task: test:product

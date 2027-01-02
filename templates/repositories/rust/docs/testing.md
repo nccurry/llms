@@ -7,23 +7,22 @@
 | `task check` | Dependency, format, lint, build, unit and docs checks in order |
 | `task ci` | Routine checks followed by the end-to-end suite |
 
-The process tests check `greet Ada`, `greet "Zoë Lee"`, `greet "   "` and `greet`.
-Valid names print one greeting to stdout and exit zero with empty stderr.
-A missing or whitespace-only name
-prints usage to stderr, leaves stdout empty and exits 2. Each run uses an
-isolated working directory and can run without network access once built.
-Each executable invocation has a five-second deadline and up to one
-additional second for cleanup. The test writes each stream directly to a
-report file. At the deadline, a process group on Linux or a Job Object on
-Windows stops the child tree.
+The end-to-end tests check `greet Ada`, `greet "Zoë Lee"`, `greet "   "`,
+`greet`, an unknown command and an extra argument. Valid names print one
+greeting to stdout and exit zero with empty stderr. The other cases print usage
+to stderr, leave stdout empty and exit 2. Each run uses an isolated working
+directory and can run without network access once built. Each executable
+invocation has a five-second deadline and up to one additional second for
+cleanup. At the deadline, the test stops the program and its child processes
+using a process group on Linux and a Job Object on Windows.
 
-Each required suite must run at least one test. Inspect the Cargo reports
-under `artifacts/test/` for unit and doctest failures.
-The `e2e` Cargo feature selects the external process suite.
-Ordinary `cargo test` runs the routine tests and doctests.
+Each required suite must run at least one test, and an ignored test fails it.
+Inspect the Cargo reports under `artifacts/test/` for unit and doctest failures.
+The `e2e` Cargo feature selects the end-to-end suite. Ordinary `cargo test` runs
+the routine tests and doctests.
 
-For a product failure, inspect the separate streams and status in
+For an end-to-end failure, inspect the separate streams and status in
 `artifacts/e2e/`, then rerun `task test:e2e`. To prove the test detects a
-regression, change the greeting without changing the expected process output
+regression, change the greeting without changing the expected end-to-end output
 and run the same check before and after restoring it. See the
 [README](../README.md#make-your-first-edit) for the first-edit workflow.

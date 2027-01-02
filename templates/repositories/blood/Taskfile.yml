@@ -1,0 +1,176 @@
+version: '3'
+
+vars:
+  PRODUCT: sample
+  MISE: './.tools/bin/mise{{exeExt}}'
+  PWSH: '{{.MISE}} exec -- pwsh -NoProfile -NonInteractive -File'
+  WORK: >-
+    {{.MISE}} exec --{{if not (or (eq (lower (env "CI")) "true") (eq (env "CI") "1"))}}
+    pwsh -NoProfile -NonInteractive -CommandWithArgs
+    './scripts/Invoke-Background.ps1 -Run; exit $LASTEXITCODE' --{{end}}
+  WORK_PS: '{{.WORK}} pwsh -NoProfile -NonInteractive -File'
+  BLOOD: '{{.WORK}} blood'
+  BINARY: './artifacts/bin/{{.PRODUCT}}{{exeExt}}'
+
+env:
+  MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
+  # No such file exists, so mise skips the user's own configuration. Its tools are not in this lock and would stop setup.
+  MISE_GLOBAL_CONFIG_FILE: '{{.ROOT_DIR}}/.tools/no-global-mise.toml'
+  MISE_AUTO_INSTALL: 'false'
+  MISE_EXEC_AUTO_INSTALL: 'false'
+  # mise.toml passes this to Blood, which uses it for compiling and for running tests.
+  STARTER_BUILD_JOBS: '{{.BUILD_JOBS | default "2"}}'
+
+tasks:
+  default:
+    desc: List available commands
+    cmds:
+      - task --list
+
+  doctor:
+    desc: Report tools, checkout and worker limits
+    cmds:
+      - task: workers
+      - '{{.PWSH}} scripts/Get-Doctor.ps1'
+
+  setup:
+    desc: Install locked tools and restore dependencies
+    cmds:
+      - task: workers
+      - '{{.MISE}} lock --check'
+      - '{{.MISE}} install --locked'
+      # Blood refuses to read its guide from a folder that the group can change, as on Ubuntu.
+      - cmd: chmod go-w "$({{.MISE}} where github:anomalyco/blood)"
+        platforms: [linux]
+      - '{{.PWSH}} scripts/Install-ScriptTools.ps1'
+      - task: doctor
+      - task: deps:restore
+
+  deps:restore:
+    desc: Restore the recorded Blood dependencies
+    cmds:
+      - task: sdk
+      - task: workers
+      # The lock check needs the packages, so fetch them first.
+      - '{{.BLOOD}} pkg fetch'
+      - task: deps:check
+
+  deps:check:
+    desc: Check tool and Blood dependency locks without writing
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.MISE}} lock --check'
+      - '{{.BLOOD}} pkg lock --frozen'
+
+  format:
+    desc: Format Bash and PowerShell source (Blood has no formatter yet)
+    cmds:
+      - '{{.MISE}} exec -- shfmt -i 2 -w bootstrap.sh scripts/*.sh'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format'
+
+  format:check:
+    desc: Check formatting without writing
+    cmds:
+      - '{{.MISE}} exec -- shfmt -i 2 -d bootstrap.sh scripts/*.sh'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode format-check'
+
+  lint:
+    desc: Check Blood, shell scripts and the GitHub workflow
+    cmds:
+      - task: sdk
+      - task: workers
+      # Also reports everything that blood check does.
+      - '{{.BLOOD}} lint --dead'
+      - '{{.MISE}} exec -- shellcheck bootstrap.sh scripts/*.sh'
+      - '{{.MISE}} exec -- actionlint .github/workflows/check.yml'
+      - '{{.WORK_PS}} scripts/Test-Scripts.ps1 -Mode lint'
+
+  build:
+    desc: Build the sample executable
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.BLOOD}} build {{.PRODUCT}}.main --release -o "{{.BINARY}}"'
+
+  run:
+    desc: Build and run the sample with arguments after --
+    cmds:
+      - task: build
+      - '{{.BINARY}} {{range .CLI_ARGS_LIST}}{{shellQuote .}} {{end}}'
+
+  test:
+    desc: Run Blood unit tests
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.WORK_PS}} scripts/Test-Blood.ps1'
+
+  docs:check:
+    desc: Check local docs links and Task command references
+    cmds:
+      - '{{.PWSH}} scripts/Test-Docs.ps1'
+
+  check:
+    desc: Run dependency, format, lint, build, unit and docs checks
+    cmds:
+      - task: workers
+      - task: deps:check
+      - task: format:check
+      - task: lint
+      - task: build
+      - task: test
+      - task: docs:check
+
+  test:adhoc:
+    desc: Run a background check (pass the executable and arguments after --)
+    preconditions:
+      - sh: 'test {{len .CLI_ARGS_LIST}} -gt 0'
+        msg: Pass an executable after --.
+    cmds:
+      - '{{.WORK}}{{range .CLI_ARGS_LIST}} {{shellQuote .}}{{end}}'
+
+  test:e2e:
+    desc: Build and exercise the sample in an isolated process
+    cmds:
+      - task: build
+      - task: test:product
+
+  ci:
+    desc: Run all required checks, including the end-to-end tests
+    cmds:
+      - task: check
+      - task: test:product
+
+  bench:
+    desc: Save repeated measurements and benchmark metadata
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.PWSH}} scripts/Measure-Greeting.ps1'
+
+  blood:
+    desc: Run the pinned Blood with arguments after --, as in task blood -- guide language
+    silent: true
+    cmds:
+      - task: sdk
+      - task: workers
+      - '{{.BLOOD}}{{range .CLI_ARGS_LIST}} {{shellQuote .}}{{end}}'
+
+  sdk:
+    internal: true
+    run: once
+    preconditions:
+      - sh: '{{.MISE}} which blood'
+        msg: The pinned Blood release is missing. Run task setup.
+
+  workers:
+    internal: true
+    preconditions:
+      - sh: 'exit {{if regexMatch "^[1-9][0-9]{0,8}$" (.BUILD_JOBS | default "2")}}0{{else}}2{{end}}'
+        msg: BUILD_JOBS must be a positive integer below one billion. Run task doctor BUILD_JOBS=2.
+
+  test:product:
+    internal: true
+    cmds:
+      - '{{.WORK_PS}} scripts/Test-Product.ps1 -Binary "{{.BINARY}}"'

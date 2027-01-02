@@ -1,24 +1,26 @@
 # Repository starters
 
-Choose one directory to copy. Go, Rust and C# build the same greeting CLI.
-Godot C# builds a counter game. All four include local checks, a devcontainer
-and CI examples.
+Choose one directory to copy. Go, Rust, C# and Blood build the same greeting
+CLI. Godot C# builds a counter game. All five include local checks, a
+devcontainer and CI examples.
 
 | Starter | Directory | Build and test tools |
 | --- | --- | --- |
 | [Go](go/README.md) | `go` | Go modules, golangci-lint and go test |
 | [Rust](rust/README.md) | `rust` | Cargo, rustfmt and Clippy |
 | [C#](csharp/README.md) | `csharp` | .NET SDK and xUnit |
+| [Blood](blood/README.md) | `blood` | Blood packages, compiler checks and tests |
 | [Godot C#](godot-csharp/README.md) | `godot-csharp` | Godot .NET, xUnit and Linux export |
 
 For an existing repository, start with the [adoption checklist](ADOPTION.md).
 
 ## Development loop
 
-Bootstrap installs the pinned tools through mise and runs `task setup`.
-Use `task doctor` to diagnose the checkout, `task check` during development
-and `task ci` to include the product tests that run in CI. Benchmarks
-and live dependency audits run separately.
+Bootstrap installs the pinned tools through mise and runs `task setup`. Use
+`task doctor` to diagnose the checkout, `task check` during development and
+`task ci` to include the end-to-end tests. Benchmarks and live dependency audits
+run separately. Blood has no source formatter or dependency audit. Its
+`task format` covers only the scripts, and it has no `deps:audit` task.
 
 When extending a copy, put commands in its Taskfile. Move branching and
 cleanup into a local script when needed. Keep provider configuration focused

@@ -77,7 +77,7 @@ class PinnedModuleTests(unittest.TestCase):
     def test_the_pester_runner_loads_the_pinned_copy(self):
         result = self.powershell("-File", str(ROOT / "lint/run_pester.ps1"))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn(f"Pester 6.2.0 from {MODULES}", result.stdout)
+        self.assertIn(f"Pester 6.3.0 from {MODULES}", result.stdout)
         self.assertNotIn("decoy", result.stdout + result.stderr)
 
 

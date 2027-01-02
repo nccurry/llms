@@ -1,0 +1,5 @@
+/// Builds the greeting. `caps: []` gives it no access to files or the network.
+Package {
+    name: "greeting"
+    caps: []
+}

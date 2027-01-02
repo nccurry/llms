@@ -15,7 +15,7 @@ as real instructions; drop `.template` when you copy them.
 | [CLAUDE.template.md](CLAUDE.template.md) | `CLAUDE.md` | Makes Claude Code load `AGENTS.md` |
 | [llms.template.txt](llms.template.txt) | `llms.txt` | Short map of the repository ([format](https://llmstxt.org/)) |
 | [scoped-AGENTS.template.md](scoped-AGENTS.template.md) | `<folder>/AGENTS.md` | Extra rules for one folder |
-| [languages/](languages/) | Paste into `AGENTS.md` | Rules for Go, Rust, .NET, or infrastructure |
+| [languages/](languages/) | Paste into `AGENTS.md` | Rules for Go, Rust, .NET, Blood, or infrastructure |
 
 ## How the files fit together
 

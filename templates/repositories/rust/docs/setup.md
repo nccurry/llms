@@ -13,11 +13,12 @@
 
 First setup needs network access for tool installation and dependency restore.
 
-Review the platform bootstrap, `mise.toml` and `mise.lock` before running
-bootstrap. The script downloads and verifies the pinned mise executable and
-installs the Task version needed to enter `task setup`. Setup installs the
-remaining pinned tools, runs doctor and restores dependencies. Rerunning
-bootstrap is supported. Shell profile changes are unnecessary.
+Review the platform bootstrap, `mise.toml`, `mise.lock`, `Taskfile.yml` and
+`scripts/` before running bootstrap. The script downloads and verifies the
+pinned mise executable and installs the Task version needed to enter
+`task setup`. Setup installs the remaining pinned tools, runs doctor and
+restores dependencies. Rerunning bootstrap is supported. Shell profile changes
+are unnecessary.
 
 Use the [README invocations](../README.md#set-up-a-copy) in a fresh shell to
 run any Task command. For example, pass `doctor` in place of
@@ -31,6 +32,9 @@ under its starter-specific data directory, which doctor reports. These
 directories can be reused across copies. Set `STARTER_RUSTUP_HOME` and
 `STARTER_CARGO_HOME` before bootstrap if you need to choose different locations.
 Use separate mise data directories too when testing different rustup homes.
+
+The tasks ignore your global mise configuration, because a tool listed there is
+missing from this project's lock and would stop setup.
 
 ## Updating tools and dependencies
 
@@ -56,7 +60,7 @@ drift without rewriting the files.
 Run `task deps:audit` separately. Cargo-deny first refreshes the RustSec
 database, then checks the lock. An unavailable database fails the refresh.
 To test a mirror, set `db-urls` and an isolated `db-path` under
-`[advisories]` in `deny.toml`. Run the product tests
+`[advisories]` in `deny.toml`. Run the end-to-end tests
 offline after setup and build to verify the executable without downloads.
 
 ## Devcontainer and GitHub

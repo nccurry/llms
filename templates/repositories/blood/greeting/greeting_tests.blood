@@ -1,0 +1,9 @@
+namespace greeting
+
+test "greets Ada" {
+    assert greet("Ada") == "Hello, Ada!"
+}
+
+test "greets a name with spaces and Unicode" {
+    assert greet("Zoë Lee") == "Hello, Zoë Lee!"
+}

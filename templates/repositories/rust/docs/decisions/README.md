@@ -6,7 +6,7 @@ checks change.
 
 Use Rust's standard library for parsing the command and testing the greeting.
 Keep process management and Criterion dependencies in the test and benchmark
-targets. Revisit argument parsing when the command needs shared conventions
+targets. Revisit argument parsing when the program has several commands
 or more options.
 
 Add a decision here when a change has a lasting trade-off. Record the choice,
