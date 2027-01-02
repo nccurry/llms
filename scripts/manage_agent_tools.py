@@ -33,7 +33,22 @@ from typing import Any, NamedTuple, Protocol, cast
 ROOT = Path(__file__).resolve().parents[1]
 
 
-TOOLS = ROOT / ".tools" / "agent-tools"
+def user_data_home() -> Path:
+    """Return the per-user data folder that mise and uv also use."""
+    if os.name == "nt":
+        return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local")
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+
+
+# Agents use these tools in every repository, so they live outside this checkout.
+TOOLS = user_data_home() / "agent-tools"
+# The scripts that agent configuration starts; tools:install copies them out of the checkout.
+LAUNCHER_FILES = (
+    "run_serena.py",
+    "run_gitnexus.mjs",
+    "run_gitnexus_hook.mjs",
+    "quote_powershell.mjs",
+)
 
 
 BACKUP_RUNS_KEPT = 60
@@ -61,7 +76,7 @@ MANIFEST = ROOT / "agent-dependencies.json"
 NPM_RUNNERS = ("native", "node")
 
 # Names that become file names or command arguments stay plain: no separators, drive letters or
-# leading dashes, so a manifest entry cannot reach outside .tools or add an option.
+# leading dashes, so a manifest entry cannot reach outside TOOLS or add an option.
 PLAIN_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 PACKAGE_NAME = re.compile(r"^(@[A-Za-z0-9][A-Za-z0-9._-]*/)?[A-Za-z0-9][A-Za-z0-9._-]*$")
 VERSION_TEXT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+!-]*$")
@@ -255,13 +270,23 @@ def tools() -> dict[str, Tool]:
     return parse_tools(manifest())
 
 
+def uv_directories() -> dict[str, str]:
+    """Return uv's default per-user folders, written out to replace older configured values."""
+    if os.name == "nt":
+        python = Path(os.environ.get("APPDATA") or Path.home() / "AppData/Roaming") / "uv/python"
+        cache = user_data_home() / "uv/cache"
+    else:
+        python = user_data_home() / "uv/python"
+        cache = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "uv"
+    return {"UV_PYTHON_INSTALL_DIR": str(python), "UV_CACHE_DIR": str(cache)}
+
+
 def tool_env() -> dict[str, str]:
     env = os.environ.copy()
     env.update(
         UV_TOOL_DIR=str(TOOLS / "uv"),
         UV_TOOL_BIN_DIR=str(TOOLS / "bin"),
-        UV_PYTHON_INSTALL_DIR=str(ROOT / ".tools" / "python"),
-        UV_CACHE_DIR=str(ROOT / ".tools" / "uv-cache"),
+        **uv_directories(),
         npm_config_cache=str(TOOLS / "npm-cache"),
         # The committed lock must resolve from the public registry only.
         npm_config_userconfig=os.devnull,
@@ -356,7 +381,7 @@ def node_command() -> str:
 
 
 def npm_command() -> list[str]:
-    node = Path(node_command())
+    node = Path(node_command()).resolve()
     candidates = [
         node.parent / "node_modules/npm/bin/npm-cli.js",
         node.parent.parent / "lib/node_modules/npm/bin/npm-cli.js",
@@ -797,8 +822,50 @@ def download(url: str) -> bytes:
         return response.read()
 
 
+def link_directory(link: Path, target: Path) -> None:
+    """Point link at target. Windows gets a junction, which needs no special rights."""
+    if link.is_dir() and link.resolve() == target.resolve():
+        return
+    link.parent.mkdir(parents=True, exist_ok=True)
+    if os.name == "nt":
+        if os.path.lexists(link):
+            link.rmdir()
+        run(["cmd.exe", "/d", "/c", "mklink", "/J", str(link), str(target)], timeout=30)
+        return
+    staged = link.with_name(f".{link.name}-{os.getpid()}")
+    staged.symlink_to(target, target_is_directory=True)
+    staged.replace(link)
+
+
+def launcher(name: str) -> Path:
+    return TOOLS / "launchers" / name
+
+
+def runtime_link(name: str) -> Path:
+    """Return the folder of a program mise installed, at a path that no update changes."""
+    return TOOLS / "runtime" / name
+
+
+def install_launchers() -> None:
+    for name in LAUNCHER_FILES:
+        source = ROOT / "scripts" / name
+        update_file(launcher(name), source.read_text(encoding="utf-8"))
+
+
+def link_powershell() -> None:
+    """Link the PowerShell that lint/mise.toml pins, when mise has installed it."""
+    pins = ROOT / "lint/mise.toml"
+    if not pins.is_file():
+        return
+    version = tomllib.loads(pins.read_text(encoding="utf-8"))["tools"]["powershell"]
+    data = Path(os.environ.get("MISE_DATA_DIR") or user_data_home() / "mise")
+    folder = data / "installs/powershell" / version
+    if folder.is_dir():
+        link_directory(runtime_link("powershell"), folder)
+
+
 def record_runtime() -> None:
-    """Write the runtime receipt: where Node, uv and the real Task are."""
+    """Link Node, uv and the real Task at stable paths, and write the receipt of those paths."""
     if not shutil.which("node"):
         raise RuntimeError("Node is missing. Run ./bootstrap.sh deps:install first.")
     TOOLS.mkdir(parents=True, exist_ok=True)
@@ -808,6 +875,12 @@ def record_runtime() -> None:
     if runtime["task"] and Path(runtime["task"]).parent == wrappers:
         mise = wrappers / ("mise.exe" if os.name == "nt" else "mise")
         runtime["task"] = run([str(mise), "which", "task"], timeout=30)
+    for name, command in runtime.items():
+        if command:
+            executable = Path(command)
+            link_directory(runtime_link(name), executable.parent)
+            runtime[name] = str(runtime_link(name) / executable.name)
+    link_powershell()
     update_file(TOOLS / "runtime.json", json.dumps(runtime, indent=2) + "\n")
 
 
@@ -835,6 +908,7 @@ def install_tool(tool: Tool, installed_types: set[str]) -> dict[str, Any]:
 
 def install() -> dict[str, Any]:
     record_runtime()
+    install_launchers()
     installed_types: set[str] = set()
     return {"tools": [install_tool(tool, installed_types) for tool in tools().values()]}
 
@@ -950,7 +1024,7 @@ def serena_home() -> Path:
 
 
 def serena_launch_command() -> list[str]:
-    return [str(uv_python(tools()["serena"])), str(ROOT / "scripts/run_serena.py")]
+    return [str(uv_python(tools()["serena"])), str(launcher("run_serena.py"))]
 
 
 def serena_configuration(*, apply: bool = False, dry_run: bool = False) -> dict[str, Any]:
@@ -994,13 +1068,11 @@ def serena_configuration(*, apply: bool = False, dry_run: bool = False) -> dict[
 
 
 def serena_path(path: str) -> str:
-    """Keep a working system pwsh, otherwise use the checkout's locked installation."""
-    pins = ROOT / "lint/mise.toml"
-    if shutil.which("pwsh", path=path) or not pins.is_file():
+    """Keep a working system pwsh, otherwise use the pinned installation."""
+    folder = runtime_link("powershell")
+    if shutil.which("pwsh", path=path) or not folder.is_dir():
         return path
-    version = tomllib.loads(pins.read_text(encoding="utf-8"))["tools"]["powershell"]
-    folder = ROOT / ".tools/lint-mise/data/installs/powershell" / version
-    return os.pathsep.join([str(folder), path]) if folder.is_dir() else path
+    return os.pathsep.join([str(folder), path])
 
 
 def servers() -> dict[str, Any]:
@@ -1030,7 +1102,7 @@ def servers() -> dict[str, Any]:
         "gitnexus": {
             "command": node_command(),
             "args": [
-                str(ROOT / "scripts/run_gitnexus.mjs"),
+                str(launcher("run_gitnexus.mjs")),
                 node_script("gitnexus"),
                 "mcp",
             ],
@@ -1177,7 +1249,7 @@ def gitnexus_hook_launch(adapter: HostAdapter) -> dict[str, Any]:
     _, hook = hook_files(adapter)
     arguments = [
         Path(node_command()).as_posix(),
-        (ROOT / "scripts/run_gitnexus_hook.mjs").as_posix(),
+        launcher("run_gitnexus_hook.mjs").as_posix(),
         (TOOLS / "gitnexus-indexes").as_posix(),
         hook.as_posix(),
         Path(node_script("gitnexus")).as_posix(),
@@ -2131,6 +2203,7 @@ def configure_host(adapter: HostAdapter) -> dict[str, Any]:
 def configure(target: str) -> dict[str, Any]:
     require_standard_profiles(target)
     require_pinned_tools()
+    install_launchers()
     serena = serena_configuration(apply=True)
     results = [configure_host(adapter_for(host)) for host in selected_hosts(target)]
     return {

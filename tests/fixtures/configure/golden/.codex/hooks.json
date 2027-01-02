@@ -8,8 +8,8 @@
             "type": "command",
             "timeout": 10,
             "statusMessage": "Checking GitNexus index freshness...",
-            "command": "{NODE_DIR}/node {REPO}/scripts/run_gitnexus_hook.mjs {TOOLS}/gitnexus-indexes {HOME}/.codex/hooks/gitnexus/gitnexus-hook.cjs {TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js",
-            "commandWindows": "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand [decoded: & '{NODE_DIR}/node' '{REPO}/scripts/run_gitnexus_hook.mjs' '{TOOLS}/gitnexus-indexes' '{HOME}/.codex/hooks/gitnexus/gitnexus-hook.cjs' '{TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js']"
+            "command": "{NODE_DIR}/node {TOOLS}/launchers/run_gitnexus_hook.mjs {TOOLS}/gitnexus-indexes {HOME}/.codex/hooks/gitnexus/gitnexus-hook.cjs {TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js",
+            "commandWindows": "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand [decoded: & '{NODE_DIR}/node' '{TOOLS}/launchers/run_gitnexus_hook.mjs' '{TOOLS}/gitnexus-indexes' '{HOME}/.codex/hooks/gitnexus/gitnexus-hook.cjs' '{TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js']"
           }
         ]
       }

@@ -60,8 +60,8 @@ git clone https://github.com/nccurry/llms.git
 cd llms
 ```
 
-Keep the checkout here. Installed tools use its path. Bootstrap prepares
-the pinned tools in `.tools/`. Choose `codex`, `claude`, `pi`, `opencode` or
+Bootstrap installs the pinned tools in [per-user folders](docs/setup.md#how-setup-works)
+that your other repositories can share. Choose `codex`, `claude`, `pi`, `opencode` or
 `all` as the target.
 
 ### Preview and install skills

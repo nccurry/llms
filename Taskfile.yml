@@ -11,9 +11,8 @@ vars:
   LINT_PYTHON: '{{.LINT_BIN}}/python{{if eq OS "windows"}}.exe{{end}}'
   # lint/mise.toml pins shellcheck and PowerShell apart from mise.toml. MISE_LINT runs mise with
   # lint/ as the working directory, so it reads lint/mise.toml. MISE_CEILING_PATHS stops it
-  # reading the root mise.toml above it, and its own data directory keeps these tools out of the
-  # shim folder in .tools/mise/data: a mise install rebuilds every shim in the folder it uses.
-  MISE_LINT: 'MISE_DATA_DIR="{{.ROOT_DIR}}/.tools/lint-mise/data" MISE_CEILING_PATHS="{{.ROOT_DIR}}" {{.MISE}} -C "{{.ROOT_DIR}}/lint"'
+  # reading the root mise.toml above it.
+  MISE_LINT: 'MISE_CEILING_PATHS="{{.ROOT_DIR}}" {{.MISE}} -C "{{.ROOT_DIR}}/lint"'
   PSMODULES: '{{.ROOT_DIR}}/.tools/powershell-modules'
   PS_PINS:
     sh: 'cat "{{.ROOT_DIR}}/lint/powershell-modules.json"'
@@ -24,19 +23,17 @@ vars:
   OUTPUT: '{{default "text" .OUTPUT}}'
 
 env:
-  MISE_DATA_DIR: '{{.ROOT_DIR}}/.tools/mise/data'
-  MISE_CACHE_DIR: '{{.ROOT_DIR}}/.tools/mise/cache'
+  # Tools go to mise's and uv's own per-user folders, which every repository shares. These two
+  # only keep the user's global mise settings from adding tools here.
   MISE_CONFIG_DIR: '{{.ROOT_DIR}}/.tools/mise/config'
-  MISE_STATE_DIR: '{{.ROOT_DIR}}/.tools/mise/state'
   MISE_SYSTEM_CONFIG_DIR: '{{.ROOT_DIR}}/.tools/mise/system'
   MISE_CEILING_PATHS: '{{dir .ROOT_DIR}}'
   MISE_TMP_DIR: '{{.ROOT_DIR}}/.tools/tmp'
-  UV_PYTHON_INSTALL_DIR: '{{.ROOT_DIR}}/.tools/python'
-  UV_CACHE_DIR: '{{.ROOT_DIR}}/.tools/uv-cache'
   LLMS_CALLER_CWD: '{{default .USER_WORKING_DIR .LLMS_CALLER_CWD}}'
   # Read the caller's PATH inline: a shared var resolved here to an empty PATH.
   LLMS_ORIGINAL_PATH: '{{default (env "PATH") (env "LLMS_ORIGINAL_PATH")}}'
-  PATH: '{{.ROOT_DIR}}/.tools/bin{{if eq OS "windows"}};{{else}}:{{end}}{{.ROOT_DIR}}/.tools/mise/data/shims{{if eq OS "windows"}};{{default "C:/Windows" .SystemRoot}}/System32;{{default "C:/Windows" .SystemRoot}}/System32/WindowsPowerShell/v1.0;{{else}}:{{end}}{{default (env "PATH") (env "LLMS_ORIGINAL_PATH")}}'
+  # Keep .tools/bin out of it: mise points the shared shims at the first mise on PATH.
+  PATH: '{{if eq OS "windows"}}{{default "C:/Windows" .SystemRoot}}/System32;{{default "C:/Windows" .SystemRoot}}/System32/WindowsPowerShell/v1.0;{{end}}{{default (env "PATH") (env "LLMS_ORIGINAL_PATH")}}'
 
 includes:
   bench: ./bench/Taskfile.yml
@@ -61,11 +58,9 @@ tasks:
     desc: Install the native prerequisites pinned by mise.
     preconditions:
       - sh: '{{.MISE}} --version'
-        msg: Run bootstrap.sh or bootstrap.ps1 to prepare project-local mise and Task.
+        msg: Run bootstrap.sh or bootstrap.ps1 to prepare the pinned mise and Task.
     cmds:
-      # mise points every shim at the mise it runs from, so a checkout sharing another's data
-      # directory must not install into it (see the script). Windows has no sh and copies its shims.
-      - '{{if eq OS "windows"}}{{.MISE}} install --locked --yes{{else}}sh "{{.ROOT_DIR}}/scripts/ensure_mise_tools.sh" {{.MISE}} install --locked --yes{{end}}'
+      - '{{.MISE}} install --locked --yes'
 
   deps:dev-tools:
     desc: Install the development-only tools (Python lint tools, shellcheck, PowerShell 7, Pester, PSScriptAnalyzer); not part of deps:install.
@@ -177,7 +172,7 @@ tasks:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       LLMS_REQUIRE_PINNED_TOOLS: '{{.REQUIRE_PINNED_TOOLS | default ""}}'
-    cmd: '{{.PYTHON}} -m unittest tests.test_agent_setup tests.test_install_skills tests.test_host_adapters tests.test_configure_end_to_end tests.test_tool_installers tests.test_windows_branches tests.test_install_powershell_modules tests.test_powershell_runners tests.test_ensure_mise_tools tests.test_run_serena'
+    cmd: '{{.PYTHON}} -m unittest tests.test_agent_setup tests.test_install_skills tests.test_host_adapters tests.test_configure_end_to_end tests.test_tool_installers tests.test_windows_branches tests.test_install_powershell_modules tests.test_powershell_runners tests.test_run_serena'
 
   test:agent-launchers:
     desc: Check pinned GitNexus launchers and emitted refresh commands.
@@ -214,13 +209,13 @@ tasks:
       - '"{{.LINT_BIN}}/pyright" --warnings -p lint/pyrightconfig.json'
 
   lint:shell:
-    desc: Run shellcheck on bootstrap.sh and the other shell script; needs deps:dev-tools first.
+    desc: Run shellcheck on bootstrap.sh; needs deps:dev-tools first.
     preconditions:
       - sh: '{{.MISE_LINT}} which shellcheck'
         msg: Run `task deps:dev-tools` to install shellcheck.
     cmds:
       - '{{.MISE_LINT}} exec -- shellcheck --version'
-      - '{{.MISE_LINT}} exec -- shellcheck ../bootstrap.sh ../scripts/ensure_mise_tools.sh'
+      - '{{.MISE_LINT}} exec -- shellcheck ../bootstrap.sh'
 
   lint:powershell:
     desc: Run PSScriptAnalyzer (with the Windows PowerShell 5.1 checks) on repository scripts; needs deps:dev-tools first.

@@ -58,7 +58,7 @@ all read the entry; the install, command, version and lock code in
 Setup checks every entry when it reads the file and stops with a message such as
 `tools:install: agent-dependencies.json tools.gitnexus.installer must be one of uv, npm, github-release`
 before it downloads or writes anything. It also refuses names and paths that could leave
-`.tools`: the tool name, `bin` and `extra_bins` must be plain names (letters, digits, `.`,
+the `agent-tools` folder: the tool name, `bin` and `extra_bins` must be plain names (letters, digits, `.`,
 `_`, `-`, starting with a letter or digit); `package` must be a package name; `entry`
 must stay inside the package; and `version`, `python` and override versions must look like
 versions.
@@ -73,7 +73,10 @@ new installer record in `INSTALLERS` in the same file.
 
 ## Agent configuration
 
-Agent launchers point to this checkout. If it moves, rerun `agents:configure`.
+The tools and their launch scripts live in `~/.local/share/agent-tools`
+(`%LOCALAPPDATA%\agent-tools` on Windows), so agents keep working when this checkout moves.
+Agent configuration names paths there that stay the same when a version changes. Rerun
+`agents:configure` after changing what setup writes, not after every version update.
 Managed Codex tools use `~/.codex`. Setup rejects a custom `CODEX_HOME` before making
 changes; skills-only installation still supports custom destinations.
 
@@ -208,7 +211,7 @@ commercial licensing with its maintainers before using it for commercial work.
 
 Build an index explicitly with `--index-only` and a unique `--name` for the
 canonical checkout path. Setup stores separate indexes under
-`.tools/agent-tools/gitnexus-indexes`, outside the project being inspected.
+`gitnexus-indexes` in that `agent-tools` folder, outside the project being inspected.
 Use a current primary checkout's index for background context and label its
 revision. For branch-specific callers, flows, or impact, verify the index path,
 indexed revision, and source content against the target checkout. If the

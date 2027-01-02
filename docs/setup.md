@@ -6,13 +6,25 @@
 
 | Part | What it does |
 |---|---|
-| `bootstrap.sh` / `bootstrap.ps1` | Downloads a checksum-verified, pinned mise and Task into `.tools/`, then passes its arguments to Task |
+| `bootstrap.sh` / `bootstrap.ps1` | Downloads a checksum-verified, pinned mise and Task, then passes its arguments to Task |
 | `mise.toml` / `mise.lock` | Pin Task, uv, and Node, with their download checksums |
 | `Taskfile.yml` | Defines the install, check, development, and update commands |
 | `scripts/` | Install skills and tools, and merge agent configuration |
 
-Downloaded tools and setup files stay in the ignored `.tools/` folder. Bootstrap
-leaves your shell profile, PATH, and global mise setup unchanged.
+Tools go in per-user folders that every repository shares. Each repository still
+pins its own versions, and mise and uv keep those side by side.
+
+| Folder on Linux and macOS | What it holds |
+|---|---|
+| `~/.local/share/mise` | Task, Node, uv, PowerShell and ShellCheck, and each pinned mise under `bootstrap/` |
+| `~/.local/share/uv`, `~/.cache/uv` | Python and its package cache |
+| `~/.local/share/agent-tools` | Serena, GitNexus, ast-grep and cq, their launch scripts and indexes, and configuration backups |
+
+On Windows, `mise` and `agent-tools` are in `%LOCALAPPDATA%`. `XDG_DATA_HOME`,
+`XDG_CACHE_HOME` and `MISE_DATA_DIR` move these folders as usual. The ignored
+`.tools/` folder holds only what this checkout needs: a link to its pinned mise, the
+Task wrapper, lint packages and fetched skills. Bootstrap leaves your shell profile,
+PATH, and global mise settings unchanged.
 uv manages Python and reads the version from
 [`.python-version`](../.python-version).
 
@@ -55,7 +67,7 @@ Linux, or the prefix you chose when installing with npm.
 | `deps:dev-tools` | Install the pinned lint tools, PowerShell, Pester and PSScriptAnalyzer for development. Run this and `task tools:install` before `task check`. |
 | `deps:dev-tools:lock` | Regenerates `lint/requirements.txt` and `lint/mise.lock` after you edit `lint/requirements.in` or `lint/mise.toml` |
 | `lint:python` | Runs Ruff lint, Ruff format check, and Pyright on Python source; `scripts/manage_agent_tools.py` also gets Ruff's complexity limit (C901, 10) and Pyright strict mode |
-| `lint:shell` | Runs shellcheck on `bootstrap.sh` and `scripts/ensure_mise_tools.sh` |
+| `lint:shell` | Runs shellcheck on `bootstrap.sh` |
 | `lint:powershell` | Runs PSScriptAnalyzer on repository scripts outside the starter templates, including its Windows PowerShell 5.1 syntax and command checks |
 | `test:powershell` | Runs the Pester tests for `bootstrap.ps1` in `tests/powershell/` |
 | `tools:install` | Installs the pinned Serena, ast-grep, GitNexus, and local cq |
@@ -130,8 +142,7 @@ actual files. A preview shows prospective paths. The install report gives
 the paths used. Preserve backups until you’ve checked the restored files.
 
 Fix the reported error, preview, then retry. To roll back a version, run
-`skills:install` from a checkout of the known good revision. If you moved
-the tools checkout, rerun `agents:configure` there.
+`skills:install` from a checkout of the known good revision.
 
 Each target has an ownership record beside its skills folder, for example
 `~/.claude/.skills-installed.json`. Previously managed skills removed from
@@ -168,14 +179,9 @@ from `deps:check`. PowerShell checks import the pinned modules by exact path.
 
 ### Shared worktrees
 
-On Unix, bootstrap and `deps:tools` check whether another checkout owns
-`.tools/mise/data`. A linked worktree can use existing shims. If a tool
-is missing, run `./bootstrap.sh deps:tools` in the checkout named in the
-error. Installing from a temporary worktree could leave shims pointing
-at a binary that disappears when you remove the worktree.
-
-Lint tools use `.tools/lint-mise/data`. If you linked the entire `.tools`
-folder, run `tools:install` and `deps:dev-tools` in its owning checkout.
+Worktrees use the same per-user tools, so removing one breaks nothing. There is one
+installed copy of each agent tool. Running `tools:install` in a worktree that changes
+a pin changes it for every agent; run it again in the main checkout to go back.
 
 ## Windows setup: what Linux checks cannot prove
 
@@ -189,8 +195,7 @@ Windows itself. These behaviors need a Windows host:
 - Windows PowerShell 5.1 at runtime. The Linux checks run PowerShell 7 and only read the 5.1
   command list; they cannot catch a difference in behavior.
 - The ACLs that `scripts/set_private_permissions.ps1` writes.
-- `deps:tools` when `.tools/mise/data` is a junction to another checkout's data. On Linux, a
-  script refuses to install into a shared directory; on Windows that step is skipped, and nothing has run it.
+- The hard links to the shared mise, and the junctions under `agent-tools\runtime`.
 - Codex running the Windows hook commands through `cmd`: the Serena hook command line and the
   GitNexus `commandWindows` value that starts Windows PowerShell with `-EncodedCommand`.
 
@@ -218,14 +223,11 @@ PowerShell 5.1 window in the checkout, and the `cmd` commands in a `cmd.exe` win
    `set "PATH=<checkout>\.tools\bin;%PATH%"`, then `task --version`, then `task` with no
    arguments. Both should run through the bootstrap and print Task output, not a parse error from
    `cmd`. Use `task` for the next steps in this window.
-4. Run `task deps:tools` twice. The second run should finish without an error. Then check a
-   junction: make a second checkout (for example `git worktree add ..\llms-second`), and in it
-   run `cmd /c mklink /J .tools\mise\data <first checkout>\.tools\mise\data` (create `.tools\mise`
-   first), then `powershell -NoProfile -ExecutionPolicy Bypass -File .\bootstrap.ps1 deps:tools`.
-   It should end without an error. Back in the first checkout, run
-   `.tools\mise\data\shims\node.exe --version`; it should still print Node's version. Remove the
-   junction (`rmdir .tools\mise\data` removes only the link) and the second checkout afterwards.
-5. Run `task tools:install`, `task agents:configure TARGET=codex` and `task doctor TARGET=codex`.
+4. Run `task deps:tools` twice. The second run should finish without an error. Then
+   `fsutil hardlink list .tools\bin\mise.exe` should also name the copy under
+   `%LOCALAPPDATA%\mise\bootstrap`, when both are on the same drive.
+5. Run `task tools:install` twice. `dir "%LOCALAPPDATA%\agent-tools\runtime"` should list
+   junctions for `node`, `uv` and `task`. Then run `task agents:configure TARGET=codex` and `task doctor TARGET=codex`.
    `doctor` should report no problems.
 6. Read the Codex hook commands with PowerShell and run each one by hand in a `cmd.exe` window.
    List them with:
@@ -238,7 +240,7 @@ PowerShell 5.1 window in the checkout, and the `cmd` commands in a `cmd.exe` win
 7. Check the ACLs on something setup always restricts. When setup updates a config file that
    already exists, it keeps that file's own ACL, so `config.toml` is not a good check on a profile
    that already had one. Backups are always restricted: run
-   `icacls .tools\agent-tools\config-backups` and then `icacls` on the newest folder inside it.
+   `icacls "%LOCALAPPDATA%\agent-tools\config-backups"` and then `icacls` on the newest folder inside it.
    Only your account and `SYSTEM` should appear, and inheritance should be off. If there is no
    `config-backups` folder, setup updated no existing file (a fresh profile): then
    `icacls "%USERPROFILE%\.codex\config.toml"` shows the ACL of a file setup created, with the same

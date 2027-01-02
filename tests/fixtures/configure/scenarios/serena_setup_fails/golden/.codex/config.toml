@@ -10,23 +10,23 @@ args = ["--stdio"]
 
 [mcp_servers.serena]
 command = "{TOOLS}/uv/serena-agent/bin/python"
-args = ["{REPO}/scripts/run_serena.py", "--project-from-cwd", "--context", "codex", "--open-web-dashboard", "false"]
+args = ["{TOOLS}/launchers/run_serena.py", "--project-from-cwd", "--context", "codex", "--open-web-dashboard", "false"]
 startup_timeout_sec = 60
 
 [mcp_servers.serena.env]
 PATH = "{TOOLS}/bin:{NODE_DIR}:{UV_DIR}:{TASK_DIR}:{CLIENT_DIR}"
-UV_PYTHON_INSTALL_DIR = "{REPO}/.tools/python"
-UV_CACHE_DIR = "{REPO}/.tools/uv-cache"
+UV_PYTHON_INSTALL_DIR = "{DATA}/uv/python"
+UV_CACHE_DIR = "{CACHE}/uv"
 SERENA_HOME = "{HOME}/.serena"
 
 [mcp_servers.gitnexus]
 command = "{NODE_DIR}/node"
-args = ["{REPO}/scripts/run_gitnexus.mjs", "{TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js", "mcp"]
+args = ["{TOOLS}/launchers/run_gitnexus.mjs", "{TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js", "mcp"]
 
 [mcp_servers.gitnexus.env]
 PATH = "{TOOLS}/bin:{NODE_DIR}:{UV_DIR}:{TASK_DIR}:{CLIENT_DIR}"
-UV_PYTHON_INSTALL_DIR = "{REPO}/.tools/python"
-UV_CACHE_DIR = "{REPO}/.tools/uv-cache"
+UV_PYTHON_INSTALL_DIR = "{DATA}/uv/python"
+UV_CACHE_DIR = "{CACHE}/uv"
 GITNEXUS_STORAGE_ROOT = "{TOOLS}/gitnexus-indexes"
 
 [mcp_servers.cq]
@@ -35,8 +35,8 @@ args = ["mcp"]
 
 [mcp_servers.cq.env]
 PATH = "{TOOLS}/bin:{NODE_DIR}:{UV_DIR}:{TASK_DIR}:{CLIENT_DIR}"
-UV_PYTHON_INSTALL_DIR = "{REPO}/.tools/python"
-UV_CACHE_DIR = "{REPO}/.tools/uv-cache"
+UV_PYTHON_INSTALL_DIR = "{DATA}/uv/python"
+UV_CACHE_DIR = "{CACHE}/uv"
 CQ_ADDR = ""
 
 [agents]

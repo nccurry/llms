@@ -28,6 +28,7 @@ import pinned_powershell  # noqa: E402 - needs the path line above
 # ASCII single quotes.
 NODE = "C:/Program Files/Tools/node.exe"
 REPOSITORY = "C:/Users/O\u2019Brien/My 'Repos'/llms"
+DATA = "C:/Users/O\u2019Brien/My 'Data'/Local"
 HOME = "C:/Users/O\u2019Brien"
 # Not "C:/Windows", which the code falls back to, so the tests show it reads SystemRoot.
 SYSTEM_ROOT = "D:/WinNT"
@@ -54,7 +55,7 @@ class WindowsBranchTests(unittest.TestCase):
             patch.object(setup, "os", WindowsOs()),
             patch.dict(os.environ, {"SystemRoot": SYSTEM_ROOT}),
             patch.object(setup, "ROOT", Path(REPOSITORY)),
-            patch.object(setup, "TOOLS", Path(REPOSITORY) / ".tools/agent-tools"),
+            patch.object(setup, "TOOLS", Path(DATA) / "agent-tools"),
             patch.object(Path, "home", return_value=Path(HOME)),
             patch.object(setup, "node_command", return_value=NODE),
         ]
@@ -74,12 +75,11 @@ class WindowsBranchTests(unittest.TestCase):
 
     def test_codex_serena_hook_keeps_quotes_in_a_path_with_spaces_inside_one_pair_of_quotes(self):
         # cmd.exe gives ' and the typographic apostrophe no meaning; only the space needs quoting.
-        with patch.object(setup, "TOOLS", Path(REPOSITORY) / ".tools/agent-tools"):
+        with patch.object(setup, "TOOLS", Path(DATA) / "agent-tools"):
             hook = setup.serena_hook(setup.adapter_for("codex"), "remind")
         self.assertEqual(
             hook["command"],
-            f'"{native(f"{REPOSITORY}/.tools/agent-tools/bin/serena-hooks.exe")}"'
-            " remind --client=codex",
+            f'"{native(f"{DATA}/agent-tools/bin/serena-hooks.exe")}" remind --client=codex',
         )
 
     def test_claude_serena_hook_keeps_the_command_and_arguments_apart(self):
@@ -89,15 +89,15 @@ class WindowsBranchTests(unittest.TestCase):
         self.assertEqual(hook["args"], ["remind", "--client=claude-code"])
 
     def gitnexus_codex_launch(self):
-        entry = f"{REPOSITORY}/.tools/agent-tools/npm/node_modules/gitnexus/dist/cli/index.js"
+        entry = f"{DATA}/agent-tools/npm/node_modules/gitnexus/dist/cli/index.js"
         with patch.object(setup, "tool_command", return_value=[NODE, entry]):
             return setup.gitnexus_hook_launch(setup.adapter_for("codex")), entry
 
     def expected_words(self, entry):
         return [
             NODE,
-            f"{REPOSITORY}/scripts/run_gitnexus_hook.mjs",
-            f"{REPOSITORY}/.tools/agent-tools/gitnexus-indexes",
+            f"{DATA}/agent-tools/launchers/run_gitnexus_hook.mjs",
+            f"{DATA}/agent-tools/gitnexus-indexes",
             f"{HOME}/.codex/hooks/gitnexus/gitnexus-hook.cjs",
             entry,
         ]
@@ -121,7 +121,7 @@ class WindowsBranchTests(unittest.TestCase):
                 for word in words
             ),
         )
-        self.assertIn("O\u2019\u2019Brien/My ''Repos''/llms", script)
+        self.assertIn("O\u2019\u2019Brien/My ''Data''/Local", script)
 
     def test_gitnexus_command_windows_parses_back_to_the_exact_paths(self):
         pwsh = pinned_powershell.require_pwsh(self)

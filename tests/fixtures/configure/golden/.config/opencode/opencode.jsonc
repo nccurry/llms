@@ -17,7 +17,7 @@
       "type": "local",
       "command": [
         "{TOOLS}/uv/serena-agent/bin/python",
-        "{REPO}/scripts/run_serena.py",
+        "{TOOLS}/launchers/run_serena.py",
         "--project-from-cwd",
         "--context",
         "ide",
@@ -26,8 +26,8 @@
       ],
       "environment": {
         "PATH": "{TOOLS}/bin:{NODE_DIR}:{UV_DIR}:{TASK_DIR}:{CLIENT_DIR}",
-        "UV_PYTHON_INSTALL_DIR": "{REPO}/.tools/python",
-        "UV_CACHE_DIR": "{REPO}/.tools/uv-cache",
+        "UV_PYTHON_INSTALL_DIR": "{DATA}/uv/python",
+        "UV_CACHE_DIR": "{CACHE}/uv",
         "SERENA_HOME": "{HOME}/.serena"
       }
     },
@@ -35,14 +35,14 @@
       "type": "local",
       "command": [
         "{NODE_DIR}/node",
-        "{REPO}/scripts/run_gitnexus.mjs",
+        "{TOOLS}/launchers/run_gitnexus.mjs",
         "{TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js",
         "mcp"
       ],
       "environment": {
         "PATH": "{TOOLS}/bin:{NODE_DIR}:{UV_DIR}:{TASK_DIR}:{CLIENT_DIR}",
-        "UV_PYTHON_INSTALL_DIR": "{REPO}/.tools/python",
-        "UV_CACHE_DIR": "{REPO}/.tools/uv-cache",
+        "UV_PYTHON_INSTALL_DIR": "{DATA}/uv/python",
+        "UV_CACHE_DIR": "{CACHE}/uv",
         "GITNEXUS_STORAGE_ROOT": "{TOOLS}/gitnexus-indexes"
       }
     },
@@ -54,8 +54,8 @@
       ],
       "environment": {
         "PATH": "{TOOLS}/bin:{NODE_DIR}:{UV_DIR}:{TASK_DIR}:{CLIENT_DIR}",
-        "UV_PYTHON_INSTALL_DIR": "{REPO}/.tools/python",
-        "UV_CACHE_DIR": "{REPO}/.tools/uv-cache",
+        "UV_PYTHON_INSTALL_DIR": "{DATA}/uv/python",
+        "UV_CACHE_DIR": "{CACHE}/uv",
         "CQ_ADDR": ""
       }
     }

@@ -43,10 +43,15 @@ if ($args.Count -gt 0) {
         $bin = Join-Path $PSScriptRoot '.tools/bin'
         $mise = Join-Path $bin 'mise.exe'
         $installedShim = Join-Path $bin 'mise-shim.exe'
-        New-Item -ItemType Directory -Force -Path $bin | Out-Null
-        if (!(Test-Path -LiteralPath $mise -PathType Leaf) -or !(Test-Path -LiteralPath $installedShim -PathType Leaf) -or
-            (Get-FileHash -LiteralPath $mise).Hash -ne $exeHash -or (Get-FileHash -LiteralPath $installedShim).Hash -ne $shimHash) {
-            $scratch = Join-Path $bin ("download." + [guid]::NewGuid().ToString('N'))
+        # Checkouts that pin the same mise share one copy, beside the tools that mise installs.
+        $miseData = if ($env:MISE_DATA_DIR) { $env:MISE_DATA_DIR } else { Join-Path $env:LOCALAPPDATA 'mise' }
+        $shared = Join-Path $miseData "bootstrap/$version"
+        $sharedMise = Join-Path $shared 'mise.exe'
+        $sharedShim = Join-Path $shared 'mise-shim.exe'
+        New-Item -ItemType Directory -Force -Path $bin, $shared | Out-Null
+        if (!(Test-Path -LiteralPath $sharedMise -PathType Leaf) -or !(Test-Path -LiteralPath $sharedShim -PathType Leaf) -or
+            (Get-FileHash -LiteralPath $sharedMise).Hash -ne $exeHash -or (Get-FileHash -LiteralPath $sharedShim).Hash -ne $shimHash) {
+            $scratch = Join-Path $shared ("download." + [guid]::NewGuid().ToString('N'))
             New-Item -ItemType Directory -Path $scratch | Out-Null
             try {
                 $asset = "mise-v$version-windows-x64.zip"
@@ -67,12 +72,20 @@ if ($args.Count -gt 0) {
                 if ((Get-FileHash -LiteralPath $executable.FullName).Hash -ne $exeHash -or (Get-FileHash -LiteralPath $shim).Hash -ne $shimHash) {
                     throw 'The mise executable or shim failed SHA-256 verification.'
                 }
-                Move-Item -LiteralPath $shim -Destination $installedShim -Force
-                Move-Item -LiteralPath $executable.FullName -Destination $mise -Force
+                Move-Item -LiteralPath $shim -Destination $sharedShim -Force
+                Move-Item -LiteralPath $executable.FullName -Destination $sharedMise -Force
             }
             finally {
                 Remove-Item -LiteralPath $scratch -Recurse -Force
             }
+        }
+        foreach ($pair in @(@($sharedMise, $mise, $exeHash), @($sharedShim, $installedShim, $shimHash))) {
+            $source, $link, $hash = $pair
+            if ((Test-Path -LiteralPath $link -PathType Leaf) -and (Get-FileHash -LiteralPath $link).Hash -eq $hash) { continue }
+            if (Test-Path -LiteralPath $link) { Remove-Item -LiteralPath $link -Force }
+            # Another drive cannot take a hard link.
+            try { New-Item -ItemType HardLink -Path $link -Value $source | Out-Null }
+            catch { Copy-Item -LiteralPath $source -Destination $link }
         }
 
         & $mise trust --quiet mise.toml

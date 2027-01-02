@@ -59,7 +59,7 @@ class TempManifestCase(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "repo"
-        self.tools = self.root / ".tools/agent-tools"
+        self.tools = Path(self.temp.name) / "data/agent-tools"
         (self.root / "agent-tools").mkdir(parents=True)
         self.tools.mkdir(parents=True)
         self.manifest_path = self.root / "agent-dependencies.json"
@@ -124,6 +124,27 @@ NEW_UV_TOOL = {
     "python": "3.12",
     "dependency_overrides": {"urllib3": "2.8.0"},
 }
+
+
+class StablePathTests(TempManifestCase):
+    """Agent configuration keeps working after an update, without this checkout."""
+
+    def test_a_runtime_link_keeps_its_path_when_the_version_changes(self) -> None:
+        link = setup.runtime_link("node")
+        for version in ("1.0.0", "2.0.0"):
+            installed = self.root / "installs" / version
+            installed.mkdir(parents=True)
+            (installed / "node").write_text(version, encoding="utf-8")
+            setup.link_directory(link, installed)
+            self.assertEqual((link / "node").read_text(encoding="utf-8"), version)
+
+    def test_configured_servers_do_not_name_the_checkout(self) -> None:
+        with (
+            patch.object(setup, "ROOT", setup.Path("/checkout-of-llms")),
+            patch.object(setup, "node_command", return_value="/node"),
+            patch.dict(os.environ, {"PATH": "", "LLMS_ORIGINAL_PATH": ""}),
+        ):
+            self.assertNotIn("/checkout-of-llms", json.dumps(setup.servers()))
 
 
 class FifthNpmToolTests(TempManifestCase):
@@ -927,15 +948,8 @@ class TaskfileQuotingTests(unittest.TestCase):
         self.assertIn("--tool {{shellQuote .TOOL}}", self.tools_run_command())
         self.assertNotIn("{{.TOOL}}", self.tools_run_command())
 
-    def pinned_task(self) -> str | None:
-        found = shutil.which("task")
-        if found:
-            return found
-        candidates = sorted((ROOT / ".tools/mise/data/installs/task").glob("*/task"))
-        return str(candidates[-1]) if candidates else None
-
     def test_shell_metacharacters_in_tool_arrive_as_one_argument(self) -> None:
-        task = self.pinned_task()
+        task = shutil.which("task")
         if task is None:
             self.skipTest("the pinned Task is not installed")
         command = self.tools_run_command().replace(

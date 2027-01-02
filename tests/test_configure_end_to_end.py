@@ -8,7 +8,7 @@ the script's functions can be renamed or split without touching this test.
 The temporary repository holds a copy of `scripts/` (everything in it),
 `agent-dependencies.json`, and a read-only link to `skills/`. Setup code must
 stay under `scripts/`, or this test must be told about the new place. The
-fake tools folder (`.tools/agent-tools`), the home and the PATH folders are
+fake tools folder (`agent-tools` in the data folder), the home and the PATH folders are
 built from scratch in the sandbox.
 
 What is faked: the upstream installers and version probes (serena, cq,
@@ -19,7 +19,7 @@ fake_gitnexus_cli.js).
 What is real: the setup script, and Node with the pinned `jsonc-parser`
 package, which the script and the GitNexus stand-in use to edit opencode.jsonc
 without losing comments. They come from the pinned install in this checkout
-(`.tools/agent-tools`). The tests are skipped when they are missing, unless
+(`agent-tools` in your data folder). The tests are skipped when they are missing, unless
 LLMS_REQUIRE_PINNED_TOOLS is set, which makes a missing install a failure.
 
 The main run (class ConfigureEndToEndTests) seeds tests/fixtures/configure/seed,
@@ -56,7 +56,8 @@ GOLDEN = FIXTURES / "golden"
 SCENARIOS = FIXTURES / "scenarios"
 FAKE_TOOLS = FIXTURES / "fake_upstream_tools.py"
 FAKE_GITNEXUS_CLI = FIXTURES / "fake_gitnexus_cli.js"
-PINNED = REPO_ROOT / ".tools/agent-tools"
+DATA_HOME = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+PINNED = DATA_HOME / "agent-tools"
 REGEN_HINT = "after an approved change, run the tests with LLMS_WRITE_GOLDEN=1 and review the diff"
 POSIX_ONLY = "the fake tools are shell scripts; setup is checked on POSIX only"
 
@@ -159,7 +160,9 @@ class Sandbox:
         self.options = options
         self.home = self.root / "home"
         self.repo = self.root / "repo"
-        self.tools = self.repo / ".tools/agent-tools"
+        self.data = self.root / "data"
+        self.cache = self.root / "cache"
+        self.tools = self.data / "agent-tools"
         self.node_dir = self.root / "runtime/node"
         self.uv_dir = self.root / "runtime/uv"
         self.task_dir = self.root / "runtime/task"
@@ -169,6 +172,8 @@ class Sandbox:
         self.manifest = self.repo / "agent-dependencies.json"
         self.env = {
             "HOME": str(self.home),
+            "XDG_DATA_HOME": str(self.data),
+            "XDG_CACHE_HOME": str(self.cache),
             "PATH": str(self.client_dir),
             "LLMS_ORIGINAL_PATH": str(self.client_dir),
             "SERENA_HOME": str(self.home / ".serena"),
@@ -326,6 +331,8 @@ class Sandbox:
         text = ENCODED_COMMAND.sub(decode, text)
         for path, placeholder in (
             (self.tools, "{TOOLS}"),
+            (self.data, "{DATA}"),
+            (self.cache, "{CACHE}"),
             (self.repo, "{REPO}"),
             (self.home, "{HOME}"),
             (self.node_dir, "{NODE_DIR}"),

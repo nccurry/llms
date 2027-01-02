@@ -15,7 +15,7 @@ main() {
     return 1
   fi
 
-  local root version checksum bin scratch
+  local root version checksum bin shared scratch
   root=$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
   cd -- "$root"
   export MISE_CEILING_PATHS
@@ -30,8 +30,11 @@ main() {
 
   bin="$root/.tools/bin"
   mkdir -p -- "$bin"
-  if [[ ! -f $bin/mise ]] || ! printf '%s  %s\n' "$checksum" "$bin/mise" | sha256sum --check --status; then
-    scratch=$(mktemp -d "$bin/download.XXXXXXXX")
+  # Checkouts that pin the same mise share one copy, beside the tools that mise installs.
+  shared="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/bootstrap/$version"
+  if [[ ! -f $shared/mise ]] || ! printf '%s  %s\n' "$checksum" "$shared/mise" | sha256sum --check --status; then
+    mkdir -p -- "$shared"
+    scratch=$(mktemp -d "$shared/download.XXXXXXXX")
     # Keep the cleanup path in the subshell so it is still defined when the trap runs.
     (
       trap 'rm -rf -- "$scratch"' EXIT
@@ -45,10 +48,14 @@ main() {
         exit 1
       fi
       chmod +x "$scratch/mise"
-      mv -f -- "$scratch/mise" "$bin/mise"
+      mv -f -- "$scratch/mise" "$shared/mise"
     )
   fi
-  chmod +x "$bin/mise"
+  if ! cmp --silent -- "$shared/mise" "$bin/mise"; then
+    # Another file system cannot take a hard link.
+    ln -f -- "$shared/mise" "$bin/mise" 2>/dev/null ||
+      { cp -- "$shared/mise" "$bin/mise.new" && mv -f -- "$bin/mise.new" "$bin/mise"; }
+  fi
   "$bin/mise" trust --quiet mise.toml
   "$bin/mise" install --locked task
   "$bin/mise" exec -- task setup

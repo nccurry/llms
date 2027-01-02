@@ -25,7 +25,7 @@
             "statusMessage": "Checking GitNexus index freshness...",
             "command": "{NODE_DIR}/node",
             "args": [
-              "{REPO}/scripts/run_gitnexus_hook.mjs",
+              "{TOOLS}/launchers/run_gitnexus_hook.mjs",
               "{TOOLS}/gitnexus-indexes",
               "{HOME}/.claude/hooks/gitnexus/gitnexus-hook.cjs",
               "{TOOLS}/npm/node_modules/gitnexus/dist/cli/index.js"

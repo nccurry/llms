@@ -93,9 +93,7 @@ function Invoke-Bootstrap {
     $environmentBefore = @{}
     $environmentNames = @(
         'PATH', 'PSModulePath', 'LLMS_ORIGINAL_PATH', 'LLMS_CALLER_CWD',
-        'MISE_DATA_DIR', 'MISE_CACHE_DIR', 'MISE_CONFIG_DIR', 'MISE_STATE_DIR',
-        'MISE_SYSTEM_CONFIG_DIR', 'MISE_CEILING_PATHS', 'MISE_TMP_DIR',
-        'UV_PYTHON_INSTALL_DIR', 'UV_CACHE_DIR'
+        'MISE_CONFIG_DIR', 'MISE_SYSTEM_CONFIG_DIR', 'MISE_CEILING_PATHS', 'MISE_TMP_DIR'
     )
     foreach ($name in $environmentNames) {
         $environmentBefore[$name] = [Environment]::GetEnvironmentVariable($name, 'Process')
@@ -119,40 +117,42 @@ function Invoke-Bootstrap {
             default { throw "Unsupported CPU: $architecture" }
         }
 
-        $env:MISE_DATA_DIR = Join-Path $repoRoot '.tools/mise/data'
-        $env:MISE_CACHE_DIR = Join-Path $repoRoot '.tools/mise/cache'
+        # Tools go to mise's and uv's own per-user folders, which every repository shares.
         $env:MISE_CONFIG_DIR = Join-Path $repoRoot '.tools/mise/config'
-        $env:MISE_STATE_DIR = Join-Path $repoRoot '.tools/mise/state'
         $env:MISE_SYSTEM_CONFIG_DIR = Join-Path $repoRoot '.tools/mise/system'
         $env:MISE_CEILING_PATHS = Split-Path $repoRoot -Parent
         $env:MISE_TMP_DIR = Join-Path $repoRoot '.tools/tmp'
-        $env:UV_PYTHON_INSTALL_DIR = Join-Path $repoRoot '.tools/python'
-        $env:UV_CACHE_DIR = Join-Path $repoRoot '.tools/uv-cache'
         $binDirectory = Join-Path $repoRoot '.tools/bin'
         New-Item -ItemType Directory -Force $binDirectory, $env:MISE_TMP_DIR | Out-Null
         $windowsCommands = Join-Path $env:SystemRoot 'System32'
         $windowsPowerShell = Join-Path $windowsCommands 'WindowsPowerShell/v1.0'
-        $env:PATH = "$binDirectory;$windowsCommands;$windowsPowerShell;$env:PATH"
+        $env:PATH = "$windowsCommands;$windowsPowerShell;$env:PATH"
 
         $configuration = [IO.File]::ReadAllText((Join-Path $repoRoot 'mise.toml'))
         $miseVersion = Get-PinnedMiseVersion -Configuration $configuration
         $miseChecksum = Get-PinnedMiseChecksum -Configuration $configuration -Platform $platform
         $misePath = Join-Path $binDirectory 'mise.exe'
         $miseShimPath = Join-Path $binDirectory 'mise-shim.exe'
+        # Checkouts that pin the same mise share one copy.
+        $miseData = if ($env:MISE_DATA_DIR) { $env:MISE_DATA_DIR } else { Join-Path $env:LOCALAPPDATA 'mise' }
+        $sharedDirectory = Join-Path $miseData "bootstrap/$miseVersion"
+        $sharedMise = Join-Path $sharedDirectory 'mise.exe'
+        $sharedShim = Join-Path $sharedDirectory 'mise-shim.exe'
+        New-Item -ItemType Directory -Force $sharedDirectory | Out-Null
         $installedVersion = ''
-        if (Test-Path -LiteralPath $misePath) {
-            $versionResult = Invoke-Mise -MisePath $misePath -WorkingDirectory $repoRoot -Arguments @('--version') -CaptureOutput
+        if (Test-Path -LiteralPath $sharedMise) {
+            $versionResult = Invoke-Mise -MisePath $sharedMise -WorkingDirectory $repoRoot -Arguments @('--version') -CaptureOutput
             if ($versionResult.ExitCode -eq 0) { $installedVersion = $versionResult.Output.Trim().Split(' ')[0] }
         }
 
-        if ($installedVersion -ne $miseVersion -or -not (Test-Path -LiteralPath $miseShimPath)) {
+        if ($installedVersion -ne $miseVersion -or -not (Test-Path -LiteralPath $sharedShim)) {
             $temporaryDirectory = Join-Path $env:MISE_TMP_DIR "mise-$([guid]::NewGuid().ToString('N'))"
             New-Item -ItemType Directory $temporaryDirectory | Out-Null
             try {
                 $asset = "mise-v$miseVersion-$platform.zip"
                 $release = "https://github.com/jdx/mise/releases/download/v$miseVersion"
                 $archive = Join-Path $temporaryDirectory $asset
-                Write-Information "Installing project-local mise $miseVersion" -InformationAction Continue
+                Write-Information "Installing mise $miseVersion" -InformationAction Continue
                 Invoke-WebRequest -UseBasicParsing -Uri "$release/$asset" -OutFile $archive
                 if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $miseChecksum) {
                     throw "Release checksum verification failed for $asset."
@@ -162,12 +162,20 @@ function Invoke-Bootstrap {
                 if ($null -eq $executable) { throw "mise.exe was not found in $asset." }
                 $shim = Join-Path $executable.DirectoryName 'mise-shim.exe'
                 if (-not (Test-Path -LiteralPath $shim)) { throw "mise-shim.exe was not found in $asset." }
-                Copy-Item -LiteralPath $executable.FullName -Destination $misePath -Force
-                Copy-Item -LiteralPath $shim -Destination $miseShimPath -Force
+                Copy-Item -LiteralPath $executable.FullName -Destination $sharedMise -Force
+                Copy-Item -LiteralPath $shim -Destination $sharedShim -Force
             }
             finally {
                 Remove-Item -LiteralPath $temporaryDirectory -Recurse -Force
             }
+        }
+        foreach ($pair in @(@($sharedMise, $misePath), @($sharedShim, $miseShimPath))) {
+            $source, $link = $pair
+            if ((Test-Path -LiteralPath $link) -and (Get-FileHash -LiteralPath $link).Hash -eq (Get-FileHash -LiteralPath $source).Hash) { continue }
+            if (Test-Path -LiteralPath $link) { Remove-Item -LiteralPath $link -Force }
+            # Another drive cannot take a hard link.
+            try { New-Item -ItemType HardLink -Path $link -Value $source | Out-Null }
+            catch { Copy-Item -LiteralPath $source -Destination $link }
         }
 
         Push-Location $repoRoot

@@ -10,7 +10,9 @@ import { quotePowerShell } from '../scripts/quote_powershell.mjs';
 const root = path.resolve(import.meta.dirname, '..');
 const runner = path.join(root, 'scripts/run_gitnexus.mjs');
 const hookRunner = path.join(root, 'scripts/run_gitnexus_hook.mjs');
-const gitnexus = path.join(root, '.tools/agent-tools/npm/node_modules/gitnexus');
+const dataHome = (process.platform === 'win32' ? process.env.LOCALAPPDATA : process.env.XDG_DATA_HOME)
+  || path.join(os.homedir(), '.local/share');
+const gitnexus = path.join(dataHome, 'agent-tools/npm/node_modules/gitnexus');
 const upstreamHook = path.join(gitnexus, 'hooks/claude/gitnexus-hook.cjs');
 
 function fixture(t) {
@@ -156,7 +158,7 @@ test('CLI launcher preserves an explicit storage root and forwards the exit code
 
 // The PowerShell the setup installs (`task deps:dev-tools`), or any pwsh on PATH, if it runs.
 function findPowerShell() {
-  const installs = path.join(root, '.tools/lint-mise/data/installs/powershell');
+  const installs = path.join(process.env.MISE_DATA_DIR || path.join(dataHome, 'mise'), 'installs/powershell');
   const names = process.platform === 'win32' ? ['pwsh.exe'] : ['pwsh'];
   const candidates = existsSync(installs)
     ? readdirSync(installs).flatMap((version) => names.map((name) => path.join(installs, version, name)))

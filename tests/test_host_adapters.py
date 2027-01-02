@@ -349,7 +349,7 @@ class RichHostTests(HostTestCase):
         [gitnexus_hook] = hooks["PostToolUse"][0]["hooks"]
         self.assertEqual(gitnexus_hook["command"], "/managed/node")
         self.assertEqual(
-            gitnexus_hook["args"][0], (setup.ROOT / "scripts/run_gitnexus_hook.mjs").as_posix()
+            gitnexus_hook["args"][0], setup.launcher("run_gitnexus_hook.mjs").as_posix()
         )
         for guess in (".richhost", ".rich/hooks.json", ".rich/settings.json"):
             self.assertFalse((self.home / guess).exists(), guess)

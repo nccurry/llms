@@ -381,19 +381,17 @@ class DoctorTests(unittest.TestCase):
     def test_serena_uses_launcher_path_and_can_fall_back_to_pinned_pwsh(self):
         with (
             tempfile.TemporaryDirectory() as folder,
-            patch.object(setup, "ROOT", Path(folder)),
+            patch.object(setup, "TOOLS", Path(folder) / "agent-tools"),
             patch.object(setup, "required_tool_paths", return_value=set()),
         ):
             root = Path(folder)
-            (root / "lint").mkdir()
-            (root / "lint/mise.toml").write_text('[tools]\npowershell = "7.6.10"')
             path = root / "profile"
             path.mkdir()
             env = {"env": {"PATH": str(path)}}
             check = setup.server_environment_problems
             args = (setup.CODEX, root / "config.toml", "serena", env)
             self.assertIn("pwsh", check(*args, env)[0])
-            pinned = root / ".tools/lint-mise/data/installs/powershell/7.6.10"
+            pinned = setup.runtime_link("powershell")
             pinned.mkdir(parents=True)
             binary = pinned / ("pwsh.exe" if os.name == "nt" else "pwsh")
             binary.touch(mode=0o755)

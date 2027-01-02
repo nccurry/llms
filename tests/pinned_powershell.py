@@ -9,12 +9,19 @@ import json
 import os
 import shutil
 import subprocess
+import tomllib
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-# The PowerShell that `task deps:dev-tools` installs, in its own mise data directory.
-INSTALLS = ROOT / ".tools/lint-mise/data/installs/powershell"
+PINS = tomllib.loads((ROOT / "lint/mise.toml").read_text(encoding="utf-8"))["tools"]
+DATA_HOME = Path(
+    os.environ.get("LOCALAPPDATA" if os.name == "nt" else "XDG_DATA_HOME")
+    or Path.home() / ".local/share"
+)
+# The PowerShell that `task deps:dev-tools` installs.
+MISE_DATA = Path(os.environ.get("MISE_DATA_DIR") or DATA_HOME / "mise")
+INSTALL = MISE_DATA / "installs/powershell" / PINS["powershell"]
 
 # Parses a script without running it and prints the value of each word on its command line.
 # Windows writes console output in the OEM code page unless told otherwise; the caller reads UTF-8.
@@ -46,7 +53,7 @@ def runs(pwsh):
 
 def find_pwsh():
     """Return the pinned PowerShell, else a `pwsh` on PATH, if it runs; otherwise None."""
-    candidates = [*sorted(INSTALLS.glob("*/pwsh")), *sorted(INSTALLS.glob("*/pwsh.exe"))]
+    candidates = [INSTALL / "pwsh", INSTALL / "pwsh.exe"]
     on_path = shutil.which("pwsh")
     if on_path:
         candidates.append(Path(on_path))
